@@ -62,6 +62,14 @@ visibility before launch.
   cannot read another school (these catch "IDOR" bugs, the most common serious
   bug in apps like this)
 
+**Known dependency advisories**
+
+- Next.js 16.4.3, which the repository pins as `next-16.4.3.tgz` at the root,
+  is reported by `next build` as affected by a known security vulnerability.
+  The upgrade is deferred until the rest of the dependency audit, so the
+  advisory will stay printed on every build. `pnpm audit`, Dependabot and this
+  section are how it is tracked; settle it before the public launch, not after.
+
 **Suggested build order**
 
 1. `ci.yml` and branch protection

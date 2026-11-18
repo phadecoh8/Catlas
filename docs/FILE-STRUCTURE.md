@@ -263,9 +263,12 @@ catlas/
 │   │   │   │   ├── assistant-privacy.test.ts
 │   │   │   │   ├── auth-flow.test.ts
 │   │   │   │   ├── bulk-import.test.ts
+│   │   │   │   ├── errors.test.ts
 │   │   │   │   ├── graduation.test.ts
 │   │   │   │   ├── level-rollover.test.ts
 │   │   │   │   ├── newsletter.test.ts
+│   │   │   │   ├── pagination.test.ts
+│   │   │   │   ├── passwords.test.ts
 │   │   │   │   ├── retention.test.ts
 │   │   │   │   ├── role-access.test.ts
 │   │   │   │   ├── scoping.test.ts
@@ -605,7 +608,8 @@ catlas/
 │       │   ├── login-form.test.tsx
 │       │   ├── newsletter-form.test.tsx
 │       │   ├── offline-cache.test.ts
-│       │   └── waitlist-form.test.tsx
+│       │   ├── waitlist-form.test.tsx
+│       │   └── waitlist-route.test.ts
 │       ├── .env.example
 │       ├── components.json
 │       ├── eslint.config.mjs

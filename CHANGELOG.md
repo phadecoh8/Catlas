@@ -7,6 +7,13 @@ Changelog, and versions follow Semantic Versioning.
 
 ### Added
 
+- Tests for the code that exists: token signing and verification, password
+  hashing, the error and pagination contracts, the role and auth middleware, the
+  student login form, the waitlist form and the waitlist route
+- A longer timeout for the bcrypt tests, so parallel CI runs do not fail on the
+  default five-second limit
+- `it.todo` entries for the features whose modules are still stubs, so the
+  intent is recorded and nothing pretends to pass untested code
 - `LICENSE` with the Catlas Parent-Project Attribution License 1.0: forks and
   reuse, including commercial use, are allowed only while they credit Catlas as
   the parent project

@@ -2,7 +2,7 @@
 
 The owner is new to this area. Explain each step in plain language when you add it.
 
-**The repository is public for now.** The licence still forbids using the code, but anyone can read it. Never commit real student data, real phone numbers, private photos or secrets. Review the visibility before launch.
+**The repository is public for now.** The licence allows others to fork and reuse the code if they credit Catlas as the parent project (`LICENSE`), so assume that anything committed here will be read and reused. Never commit real student data, real phone numbers, private photos or secrets. Review the visibility before launch.
 
 **GitHub setup (settings, not code)**
 - Protect `main`: no direct pushes, pull request required, CI checks must pass before merging.

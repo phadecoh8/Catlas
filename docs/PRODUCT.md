@@ -119,7 +119,7 @@ The landing page is built before the app and lives at `/`. It uses the documente
 ## App pages and features
 
 - **Splash screen:** shows the logo and name for a moment when the app first loads.
-- **Login:** school selection, JAMB Reg. No or matric number and password, a **Continue as guest** button, email verification, forgot and reset password, forced password change for temporary passwords, the two-factor screens for senior roles, admin entry.
+- **Login:** school selection, email address and password, a **Continue as guest** button, email verification, forgot and reset password, forced password change for temporary passwords, the two-factor screens for senior roles, admin entry.
 - **App shell:** every student app page uses the same header and footer. The header shows the Catlas logo and name, a time-of-day greeting with the signed-in user's surname in Africa/Lagos time, notifications, a theme menu and a profile button that opens Account. The theme menu opens the available theme choices. Settings also links to a dedicated Theme page.
 - **Homepage:** the Go somewhere shortcuts open Near me, Central Library details, Labs by faculty, and Saved places. It also includes Events and Announcements sections, alongside recent searches, the Next class card, a Legend row of faculty tiles, and Category cards of building types. HODs and department committees post for their department, Deans for their faculty, and the VC for the whole school. Students see items scoped to their school and academic scope.
 - **Near me:** the home shortcut opens nearby search. It uses the user's location to find and show nearby campus buildings, ordered by distance. Ask for location permission when needed and explain when location is unavailable.

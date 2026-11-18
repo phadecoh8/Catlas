@@ -98,7 +98,7 @@ Defaults; the owner can change them.
 - REST under `/api/v1`, one error format, paginated lists; store time in UTC and show it in Africa/Lagos (details in `docs/API.md`)
 - Keep the home page and search usable on slow 3G; respect low data mode
 - No emojis, in any file
-- Catlas is proprietary: do not change `LICENSE` or add open-source licence headers
+- Catlas is source-available under a custom licence (`LICENSE`) that lets others fork and build on it only if they credit Catlas as the parent project. Do not change `LICENSE` without the owner's approval, and do not add open-source licence headers
 - Check the licence of every new dependency and avoid copyleft licences (GPL, AGPL) in shipped code
 
 ### Readable code style

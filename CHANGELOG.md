@@ -5,6 +5,7 @@ All notable changes to Catlas are recorded here. The format follows Keep a Chang
 ## [Unreleased]
 
 ### Added
+- `LICENSE` with the Catlas Parent-Project Attribution License 1.0: forks and reuse, including commercial use, are allowed only while they credit Catlas as the parent project
 - Rebuilt the landing page around the animated campus route, product discovery, class updates, and staggered scroll reveals
 - Mobile-first Catlas landing page with an animated walking route and arrival notification preview
 - Responsive landing page with countdown, animated route illustration, FAQ, waitlist form and optional newsletter
@@ -31,4 +32,5 @@ All notable changes to Catlas are recorded here. The format follows Keep a Chang
 ### Decided
 - Stack: Next.js, Express, PostgreSQL with Drizzle, Auth.js, Resend, Cloudinary, Google Maps (2D)
 - First hosting on Vercel, moving up later
-- Proprietary licence
+- Licence: Catlas Parent-Project Attribution License 1.0, which allows forks and reuse, including commercial use, only with clear credit to Catlas as the parent project
+- Auth: students sign in with email and password, and JAMB and matric numbers identify enrollment rather than acting as login names. Auth.js stays as the encrypted session cookie around Supabase Auth for students and Express for dashboard roles

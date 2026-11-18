@@ -1,0 +1,246 @@
+CATLAS PARENT-PROJECT ATTRIBUTION LICENSE
+Version 1.0
+
+Copyright (c) 2026 Fadero Joshua (phadecoh).
+All rights reserved except as expressly granted below.
+
+Parent project: Catlas
+https://github.com/phadecoh8/Catlas
+
+This license applies to the software, source code, documentation, design
+files, images, text and every other file in this repository (together, "the
+Software"), unless a file carries its own license notice.
+
+Read this license before you copy, fork, modify or use the Software. By doing
+any of those things you accept these terms.
+
+A short summary sits at the end. The summary is a courtesy and has no legal
+effect; only sections 1 to 10 are the terms.
+
+
+1. DEFINITIONS
+
+1.1 "Owner" means Fadero Joshua (phadecoh), the author and copyright holder of
+    the Software.
+
+1.2 "Software" means the material described in the paragraph above.
+
+1.3 "Derived Project" means any project, product, application, service or
+    repository that copies, forks, modifies, extends, merges, adapts,
+    translates, distributes or otherwise builds on the Software or on a
+    substantial part of it, in source or compiled form.
+
+1.4 "Fork" means a copy of this repository hosted or stored anywhere,
+    including on a code hosting platform.
+
+1.5 "Parent Project" means Catlas, as published by the Owner at the address
+    given at the top of this file.
+
+1.6 "Attribution Notice" means the credit described in section 3.
+
+1.7 "Commercial Use" means use intended for or directed toward commercial
+    advantage or monetary compensation, including paid products, paid
+    services, advertising-supported products and client work.
+
+
+2. GRANT OF RIGHTS
+
+2.1 Subject to full compliance with this license, the Owner grants you a
+    worldwide, non-exclusive, royalty-free, revocable license to:
+
+    (a) use, run and study the Software;
+    (b) copy and redistribute the Software, in source or compiled form;
+    (c) modify the Software and create Derived Projects;
+    (d) publish and distribute Derived Projects;
+    (e) use the Software and Derived Projects for Commercial Use;
+    (f) distribute Derived Projects under a license of your own choosing,
+        provided that every recipient still receives this file and remains
+        bound by sections 3 and 4.
+
+2.2 This license does not transfer ownership of the Software. The Owner keeps
+    all rights not expressly granted here.
+
+2.3 You may not sublicense the Software itself under different terms. You may
+    license your own additions to a Derived Project as you wish, and you may
+    license the Derived Project as a whole as you wish, but the parts that come
+    from the Software stay under this license.
+
+2.4 Nothing in this license limits any right you have under applicable law,
+    including fair dealing and fair use.
+
+
+3. CONDITION: CREDIT CATLAS AS THE PARENT PROJECT
+
+This section is the central condition of the license. The rights in section 2
+are granted only while you comply with it.
+
+3.1 Every Fork and every Derived Project must clearly credit Catlas as the
+    parent project, and must credit the Owner as its author.
+
+3.2 Source and repository credit. Keep this file unchanged at the root of the
+    Fork or Derived Project, and keep the following notice visible there, in a
+    NOTICE or README file:
+
+        This project is built on Catlas, the parent project created by
+        Fadero Joshua (phadecoh).
+        https://github.com/phadecoh8/Catlas
+
+    You may add your own copyright line below that notice. You may not remove,
+    shorten or hide it.
+
+3.3 Documentation credit. The first-read document of the Fork or Derived
+    Project (normally README.md, or the equivalent for your platform) must
+    contain, in a clearly visible place and in plain language, a statement that
+    it is built on Catlas as the parent project, together with the name of the
+    Owner and the working link above.
+
+3.4 Product credit. The running product must show the credit where an end user
+    can reasonably find it: an About, Credits or Legal page, or the footer of
+    every page. For a mobile or desktop application, a single About or Credits
+    screen is enough. The credit must include a working link to the Parent
+    Project.
+
+3.5 Public statements. Any article, blog post, video, talk, store listing,
+    funding pitch, portfolio entry or similar public statement that presents
+    the Fork or Derived Project must describe Catlas as the parent project.
+
+3.6 The credit must be legible to a normal reader. Do not hide it in a
+    collapsed section, comment, generated file, source map, minified bundle,
+    image alt text or metadata. Do not remove it during a build step. Do not
+    make it unreadable through colour, size or placement.
+
+3.7 A Derived Project must not present itself as the original Catlas, as an
+    official release of Catlas, or as endorsed by the Owner, unless the Owner
+    has agreed in writing.
+
+3.8 The credit requirement survives any relicensing, redistribution, merger or
+    renaming of your project, and it passes to everyone you distribute to.
+
+
+4. BRANDING AND TRADEMARKS
+
+4.1 This license does not grant any right to the names "Catlas", "Catlas -
+    Campus Navigation System", the Catlas logo, the cat characters or any other
+    trade mark, trade name, service mark or brand asset of the Owner.
+
+4.2 You may use the word "Catlas" only to state truthfully that your project is
+    built on the Parent Project, as section 3 requires, and in references to
+    this license.
+
+4.3 A Fork or Derived Project published to end users must use its own name,
+    its own logo and its own application icons. Do not ship the Catlas logo,
+    favicon or app icons as your own identity.
+
+4.4 Do not use "Catlas" or a confusingly similar name in a domain name,
+    application store listing, package name, social media handle or company
+    name without the Owner's written permission.
+
+4.5 All goodwill in the Catlas brand belongs to the Owner.
+
+
+5. CONTRIBUTIONS
+
+5.1 Contributions are accepted by invitation from the Owner only. Do not open
+    unsolicited pull requests that add features or files the Owner has not
+    asked for.
+
+5.2 By submitting a contribution to the Parent Project, you assign to the Owner
+    all right, title and interest in that contribution, including copyright,
+    worldwide and for the full term of protection, unless you have a separate
+    written agreement with the Owner.
+
+5.3 To the extent an assignment is not effective, you grant the Owner a
+    perpetual, worldwide, irrevocable, royalty-free, transferable and
+    sublicensable license to use, reproduce, modify, distribute and license the
+    contribution, in any form and for any purpose.
+
+5.4 You confirm that you have the right to grant what section 5.2 and section
+    5.3 describe, and that your contribution is your own original work or is
+    properly licensed for this use.
+
+5.5 The Owner is not obliged to use, keep or credit a contribution.
+
+
+6. DISCLAIMER OF WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE, ACCURACY AND NON-INFRINGEMENT. THE
+OWNER DOES NOT WARRANT THAT THE SOFTWARE WILL BE UNINTERRUPTED, ERROR-FREE,
+SECURE OR SUITABLE FOR ANY PARTICULAR PURPOSE.
+
+Campus locations, routes and building details shown by the Software may be
+incomplete or out of date. Do not rely on the Software where an error could
+cause injury, loss of life, or legal or financial harm.
+
+
+7. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE OWNER IS NOT LIABLE FOR ANY DIRECT,
+INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY OR CONSEQUENTIAL DAMAGES, OR FOR ANY
+LOSS OF PROFITS, DATA, GOODWILL OR BUSINESS, ARISING FROM OR IN CONNECTION WITH
+THE SOFTWARE OR THIS LICENSE, WHETHER IN CONTRACT, TORT, NEGLIGENCE OR
+OTHERWISE, EVEN IF THE OWNER WAS ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+WHERE LIABILITY CANNOT BE EXCLUDED, THE OWNER'S TOTAL LIABILITY IS LIMITED TO
+THE GREATER OF THE AMOUNT YOU PAID THE OWNER FOR THE SOFTWARE OR ONE UNITED
+STATES DOLLAR.
+
+
+8. TERMINATION
+
+8.1 Your rights under this license end automatically if you breach any term of
+    it, including the attribution condition in section 3.
+
+8.2 If the Owner notifies you of a breach, your rights are restored if you cure
+    the breach within 30 days of that notice, or on the Owner's written
+    decision.
+
+8.3 On termination you must stop distributing the Software and any Derived
+    Project that contains it, and delete or destroy the copies you hold, except
+    for one archival copy kept only to prove the breach or to comply with law.
+
+8.4 Sections 3, 4, 5, 6, 7, 9 and 10 survive termination.
+
+8.5 Ending your rights does not end the rights of anyone who received the
+    Software from you and who is complying with this license.
+
+
+9. GOVERNING LAW
+
+9.1 This license is governed by the laws of the Federal Republic of Nigeria,
+    without regard to its conflict of law rules.
+
+9.2 The courts of the Federal Republic of Nigeria have exclusive jurisdiction
+    over any dispute arising from this license.
+
+
+10. GENERAL
+
+10.1 If a provision of this license is held unenforceable, it is limited or
+     removed only as far as necessary, and the rest stays in force.
+
+10.2 This file, Version 1.0, is the complete agreement about the Software. The
+     Owner may publish later versions at the Parent Project. Later versions
+     apply only to versions of the Software released with or after them.
+
+10.3 No waiver of a term is effective unless the Owner gives it in writing, and
+     a single waiver does not waive that term again.
+
+10.4 If this license and another agreement conflict, the other agreement wins
+     only if the Owner signed it in writing.
+
+10.5 This license is not legal advice. If you plan to build a business on the
+     Software, have a lawyer read it first.
+
+
+SUMMARY (NOT BINDING)
+
+You may read, run, copy, fork, change and ship this project, including for
+money. In exchange, you must credit Catlas as the parent project, credit
+Fadero Joshua (phadecoh) as its author, and keep a working link to
+https://github.com/phadecoh8/Catlas in your repository, your README and your
+product. You may not use the Catlas name, logo or cat characters as your own
+brand. The software comes with no warranty.
+
+For the binding terms, read sections 1 to 10.

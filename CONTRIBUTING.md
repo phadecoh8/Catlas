@@ -1,6 +1,6 @@
 # Contributing to Catlas
 
-Catlas is proprietary software (see `LICENSE`). Contributions are by invitation from the owner only.
+Catlas is source-available under the Catlas Parent-Project Attribution License 1.0 (see `LICENSE`). Anyone may fork and build on it with credit; contributions to this repository are by invitation from the owner only.
 
 By contributing you agree that your contribution is assigned to the owner, as described in section 5 of `LICENSE`, unless you have a separate written agreement.
 
@@ -29,7 +29,7 @@ By contributing you agree that your contribution is assigned to the owner, as de
 - Only class governors post classes and assignments.
 - Use design tokens and the icon package; do not hardcode colours or fonts.
 - Check the licence of any new dependency. Avoid GPL and AGPL.
-- Do not change `LICENSE` or add open-source licence headers.
+- Do not change `LICENSE` or add open-source licence headers. The licence requires forks to credit Catlas as the parent project.
 
 ## Tests
 

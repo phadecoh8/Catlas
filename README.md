@@ -26,8 +26,8 @@ A navigation platform for higher institutions in Nigeria. Students and visitors 
 
 | User | Login | Access |
 |---|---|---|
-| Fresher | JAMB Reg. No | Full campus. Green "not fully verified" badge until a matric number is added |
-| Student | Matric number | Full campus. Blue "fully verified" badge |
+| Fresher | Email and password | Full campus. Green "not fully verified" badge until a matric number is added |
+| Student | Email and password | Full campus. Blue "fully verified" badge |
 | Visitor | Continue as guest button (no account) | A demo page with only the locations the school chose; no classroom, bookmarks or notifications |
 | Class governor | Personal login | Posts classes and assignments; sees students in own department and level |
 | HOD and committee | Personal login | Sees students in own department, one section per level; posts department announcements and events; cannot post classes |
@@ -236,4 +236,4 @@ The product logo is `Four columns.png` at the repository root. The website uses 
 
 ## License
 
-Proprietary. All rights reserved. See `LICENSE`. The repository is public for now, but the licence still forbids using the code.
+Source-available under the Catlas Parent-Project Attribution License 1.0 (`LICENSE`). You may read, run, copy, fork, change and ship this project, including for money, as long as you credit Catlas as the parent project and Fadero Joshua (phadecoh) as its author, with a working link to https://github.com/phadecoh8/Catlas, in your repository, your README and your product. The Catlas name, logo and cat characters stay with the owner and may not be reused as another brand. There is no warranty.

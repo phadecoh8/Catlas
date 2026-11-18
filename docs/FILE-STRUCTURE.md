@@ -631,6 +631,7 @@ catlas/
 ├── CODEX.md
 ├── CONTRIBUTING.md
 ├── GEMINI.md
+├── LICENSE
 ├── README.md
 ├── SECURITY.md
 ├── package.json
@@ -647,4 +648,5 @@ Notes:
 - The cat SVG components (crying, happy, calm) live in `apps/web/src/components/cats/`. The product logo is `apps/web/public/logo.png`, copied from the owner's `Four columns.png` at the repository root; the favicon, app icons and social preview image are in the same public folder.
 - Self-hosted fonts (Arimo and Tinos) are in `apps/web/public/fonts/` and declared in `apps/web/src/styles/fonts.css`.
 - Agent instruction files at the root: `AGENTS.md` is the main file. `CLAUDE.md`, `GEMINI.md` and `CODEX.md` point to it.
+- `LICENSE` is the Catlas Parent-Project Attribution License 1.0. It allows forking and reuse, including commercial use, only while the fork credits Catlas as the parent project and keeps the Catlas brand out of its own identity.
 

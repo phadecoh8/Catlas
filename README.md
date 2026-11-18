@@ -48,7 +48,7 @@ Every user picks their **school** at login and lands in that school's own space.
 
 ## Pages
 
-- **Landing page:** header with logo and Join waitlist button, hero with a small blurred launch countdown under the early access button, looping map animation (SVG), how it works (Search, Navigate, Arrive), about section, FAQ, and footer. The Get early access and Join the waitlist buttons link to the waitlist page at `/join`.
+- **Landing page:** a white and blue, map-centered introduction with an animated 2D walking route, place-search preview, Search/See inside/Find your way steps, building details, class updates, visitor access, FAQ, and waitlist links at `/join`.
 - **Login:** school selection, JAMB Reg. No or matric number and password, a Continue as guest button, email verification, password reset, admin entry
 - **App pages:** a shared Catlas logo header with a time-of-day greeting and the signed-in user's surname, notifications and an Account profile button; a shared footer with Home, Search, Classroom, Settings and Catline
 - **Homepage:** Near me, Central Library, Labs by faculty and Saved shortcuts; Events and Announcements sections. Near me searches nearby campus buildings from the user's device location.

@@ -2,15 +2,12 @@
 
 import {
   ArrowUpRight,
-  Bell,
-  Check,
   Clock3,
   MapPin,
-  Navigation,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-// The CSS loop (progress bar and phone) runs for 8 seconds, so the
+// The CSS route and arrival indicator run for 8 seconds, so the
 // numbers and the route line are driven from JavaScript against the
 // same cycle.
 const ROUTE_SECONDS = 8;
@@ -107,7 +104,7 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
-// Mirrors the progress-route keyframes in globals.css so the distance
+// Mirrors the progress-route keyframes in landing.css so the distance
 // follows the moving bar: 8 percent until second 0.4, rising to 100
 // percent at second 6.08, a short hold, then a reset for the next loop.
 function remainingFractionAt(seconds: number): number {
@@ -199,9 +196,11 @@ export function MapAnimation() {
       .connection;
     const lowData = connection?.saveData === true;
     const demo = markerCard.current?.parentElement;
+    const container = demo?.parentElement;
 
     if (demo && lowData) {
       demo.dataset.lowData = "true";
+      container?.setAttribute("data-low-data", "true");
     }
 
     function placeRoute(route: SVGPathElement, remaining: number, consumed: number) {
@@ -325,31 +324,40 @@ export function MapAnimation() {
         >
           <MapPin size={31} fill="currentColor" /><span />
         </div>
-        <div className="map-compass"><Navigation size={15} fill="currentColor" /></div>
-        <div className="map-zoom">+<span>−</span></div>
-        <div className="map-scale">50 m</div>
       </div>
       <div className="route-info-card">
-        <div className="route-info-top"><span className="route-status"><span /> WALKING ROUTE</span><span className="route-badge"><Clock3 size={13} /> {formatTimeLeft(walking.secondsLeft)}</span></div>
-        <div className="route-destination"><span className="route-destination-icon"><MapPin size={19} /></span><div><small>YOUR DESTINATION</small><strong>FUOYE Ikole Campus</strong></div><ArrowUpRight className="destination-arrow" size={17} /></div>
-        <div className="route-progress"><span /></div>
-        <div className="route-meta"><span>{walking.metresLeft} m away</span><span>{walking.velocity.toFixed(1)} m/s</span></div>
-      </div>
-      <div className="arrival-phone" aria-hidden="true">
-        <div className="phone-frame">
-          <div className="phone-island" />
-          <div className="phone-status"><span>9:41</span><span>●●● ◖ ▰</span></div>
-          <div className="phone-app-header"><span className="phone-back">‹</span><span>YOUR ROUTE</span><span className="phone-menu">•••</span></div>
-          <div className="phone-map">
-            <span className="phone-road phone-road-a" /><span className="phone-road phone-road-b" />
-            <span className="phone-route" /><span className="phone-start"><i /></span>
-            <span className="phone-destination"><MapPin size={21} fill="currentColor" /></span>
-          </div>
-          <div className="phone-arrival-toast"><span className="arrival-check"><Check size={17} /></span><span><strong>You’ve arrived!</strong><small>FUOYE Ikole Campus is here.</small></span><Bell size={13} /></div>
-          <div className="phone-bottom"><span className="phone-bottom-pin"><MapPin size={16} /></span><span><small>DESTINATION</small><strong>Ikole Campus</strong></span><span className="phone-minutes">Now</span></div>
-          <div className="phone-home-indicator" />
+        <div className="route-info-top">
+          <span className="route-status">
+            <span />
+            {" "}
+            WALKING ROUTE
+          </span>
+          <span className="route-badge">
+            <Clock3 size={13} />
+            {" "}
+            {formatTimeLeft(walking.secondsLeft)}
+          </span>
         </div>
-        <span className="phone-label">ARRIVAL NOTIFICATION</span>
+        <div className="route-destination">
+          <span className="route-destination-icon">
+            <MapPin size={19} />
+          </span>
+          <div>
+            <small>YOUR DESTINATION</small>
+            <strong>FUOYE Ikole Campus</strong>
+          </div>
+          <ArrowUpRight
+            className="destination-arrow"
+            size={17}
+          />
+        </div>
+        <div className="route-progress">
+          <span />
+        </div>
+        <div className="route-meta">
+          <span>{walking.metresLeft} m away</span>
+          <span>{walking.velocity.toFixed(1)} m/s</span>
+        </div>
       </div>
       <span className="demo-map-attribution">Illustrative campus map</span>
     </div>

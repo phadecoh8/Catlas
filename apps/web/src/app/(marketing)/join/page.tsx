@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function JoinPage() {
   return (
-    <main>
+    <main className="landing-page">
       <header className="site-header">
         <a
           aria-label="Catlas home"
@@ -39,7 +39,6 @@ export default function JoinPage() {
       </header>
 
       <section className="join-page-section">
-        <div className="join-glow" />
         <div className="join-form-card">
           <span className="eyebrow">EARLY ACCESS</span>
           <h1>Join the Catlas waitlist</h1>

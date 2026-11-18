@@ -1,70 +1,67 @@
 import {
-  BookOpen,
-  Building2,
-  Check,
+  GraduationCap,
   MapPin,
-  Sparkles,
-  ArrowRight,
 } from "lucide-react";
-import Link from "next/link";
+import { RevealItem } from "@/components/landing/reveal";
 
 export function About() {
   return (
     <section
-      className="about-section"
+      className="audience-section"
       id="about"
     >
-      <div className="about-art">
-        <span className="about-ripple ripple-a" aria-hidden="true" />
-        <span className="about-ripple ripple-b" aria-hidden="true" />
-        <span className="about-ripple ripple-c" aria-hidden="true" />
-        <div className="about-ring ring-one" />
-        <div className="about-ring ring-two" />
-        <div className="about-center">
-          <Building2 size={36} />
-          <span>YOUR CAMPUS</span>
-        </div>
-        <span className="about-node node-one">
-          <BookOpen size={16} />
-        </span>
-        <span className="about-node node-two">
-          <MapPin size={16} />
-        </span>
-        <span className="about-node node-three">
-          <Sparkles size={16} />
-        </span>
-      </div>
-      <div className="about-copy">
-        <span className="eyebrow">MADE FOR CAMPUS LIFE</span>
+      <div className="audience-heading">
+        <span className="eyebrow">ONE CAMPUS, MANY DESTINATIONS</span>
         <h2>
-          More than a map.
-          <br />
-          <em>A campus companion.</em>
+          A clearer campus day <em>for everyone.</em>
         </h2>
         <p>
-          From your first lecture to your last stop of the day, Catlas helps
-          students and visitors move around campus with confidence.
+          Whether you study here or are visiting, Catlas helps you find the
+          places your school has mapped for you.
         </p>
-        <ul className="about-list">
-          <li>
-            <span><Check size={13} /></span>
-            Find buildings, rooms and campus landmarks
-          </li>
-          <li>
-            <span><Check size={13} /></span>
-            See what is inside before you set off
-          </li>
-          <li>
-            <span><Check size={13} /></span>
-            Keep up with class updates and deadlines
-          </li>
-        </ul>
-        <Link
-          className="text-link about-link"
-          href="/join"
+      </div>
+
+      <div className="audience-grid">
+        <RevealItem
+          className="audience-reveal"
+          delay={0.08}
         >
-          Be part of what&apos;s next <ArrowRight size={16} />
-        </Link>
+          <article className="audience-card student-audience">
+            <span className="audience-icon">
+              <GraduationCap
+                aria-hidden="true"
+                size={20}
+              />
+            </span>
+            <span className="audience-label">FOR STUDENTS</span>
+            <h3>Find your next class. Keep up with changes.</h3>
+            <p>
+              Search buildings and rooms, follow a walking route, and see
+              class updates and assignment details for your department and
+              level.
+            </p>
+          </article>
+        </RevealItem>
+
+        <RevealItem
+          className="audience-reveal"
+          delay={0.22}
+        >
+          <article className="audience-card visitor-audience">
+            <span className="audience-icon">
+              <MapPin
+                aria-hidden="true"
+                size={20}
+              />
+            </span>
+            <span className="audience-label">FOR VISITORS</span>
+            <h3>Arrive knowing where you are going.</h3>
+            <p>
+              Browse the locations your school has opened to visitors and get
+              directions without creating an account.
+            </p>
+          </article>
+        </RevealItem>
       </div>
     </section>
   );

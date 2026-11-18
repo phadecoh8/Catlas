@@ -1,27 +1,20 @@
-import {
-  MapPin,
-  Navigation,
-  Search,
-} from "lucide-react";
+import { RevealItem } from "@/components/landing/reveal";
 
 const steps = [
   {
     number: "01",
-    title: "Search your campus",
-    description: "Find a lecture hall, office, lab or landmark in seconds.",
-    Icon: Search,
+    title: "Search",
+    description: "Look up a building, room or campus landmark.",
   },
   {
     number: "02",
-    title: "Follow your route",
-    description: "See your location, walking time and a clear route to the door.",
-    Icon: Navigation,
+    title: "See inside",
+    description: "Check the building details and what is mapped there.",
   },
   {
     number: "03",
-    title: "Know when you arrive",
-    description: "Get a helpful arrival message and details about the place.",
-    Icon: MapPin,
+    title: "Find your way",
+    description: "Follow the 2D walking route to your destination.",
   },
 ];
 
@@ -31,27 +24,26 @@ export function HowItWorks() {
       className="steps-section"
       id="how-it-works"
     >
-      <div className="section-heading centered-heading">
-        <span className="eyebrow">THREE STEPS. ZERO LOST TIME.</span>
+      <div className="section-heading">
+        <span className="eyebrow">HOW IT WORKS</span>
         <h2>
-          Your next place is <em>closer than you think.</em>
+          From &quot;where is it?&quot; to <em>on your way.</em>
         </h2>
       </div>
+
       <div className="steps-grid">
-        {steps.map(({ number, title, description, Icon }) => (
-          <article
-            className="step-card"
-            key={number}
+        {steps.map((step, index) => (
+          <RevealItem
+            className="step-reveal"
+            delay={index * 0.12}
+            key={step.number}
           >
-            <div className="step-top">
-              <span>{number}</span>
-              <span className="step-icon">
-                <Icon size={19} />
-              </span>
-            </div>
-            <h3>{title}</h3>
-            <p>{description}</p>
-          </article>
+            <article className="step-card">
+              <span className="step-number">{step.number}</span>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+            </article>
+          </RevealItem>
         ))}
       </div>
     </section>

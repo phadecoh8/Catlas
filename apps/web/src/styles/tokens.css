@@ -19,8 +19,8 @@
   --cat-nose: #f0a2a8;
   --color-border: #343840;
   --color-muted: #a3a7b0;
-  --font-heading: "Times New Roman", Tinos, Times, serif;
-  --font-body: Arial, Arimo, Helvetica, sans-serif;
+  --font-heading: "Tinos", "Times New Roman", Times, serif;
+  --font-body: "Arimo", Arial, Helvetica, sans-serif;
 }
 
 [data-theme="sepia"] {

@@ -53,7 +53,7 @@ Waitlist entries are stored in a separate Supabase project. The landing page pos
 1. **Repository.** Create the public GitHub repository, add the docs and root files (`package.json`, `pnpm-workspace.yaml`, `.gitignore`, `.prettierrc`, `.prettierignore`). In GitHub settings: protect `main`, turn on secret scanning with push protection, Dependabot alerts, code scanning and private vulnerability reporting. Done when `main` cannot be pushed to directly.
 2. **CI first.** Add `.github/workflows/ci.yml`, `security.yml`, `dependabot.yml`, `CODEOWNERS` (start with `* @phadecoh8`) and the pull request template. Done when a test pull request runs lint, tests, build, Gitleaks and the dependency audit.
 3. **Frontend scaffold.** Next.js (App Router, strict TypeScript), Tailwind, shadcn/ui, lucide-react, Motion, ESLint with Stylistic rules, Vitest. Download Arimo and Tinos as `.woff2` into `public/fonts/` with their licence text. Write `tokens.css`, `fonts.css` and `globals.css`. Done when a blank page shows the right fonts and colours, in light and dark mode.
-4. **Sections, mobile first.** Build header, hero, animation section, how it works, about, FAQ, newsletter and footer from `src/content/`. Use the supplied logo and a placeholder hero photo. Add `not-found.tsx` with the crying cat. Done when every section matches the design on a 390 px screen and on desktop.
+4. **Sections, mobile first.** Build the header, map-centered hero, how it works, product details, FAQ, newsletter and footer from `src/content/`. Use the supplied logo. Add `not-found.tsx` with the crying cat. Done when every section works on a 390 px screen and on desktop.
 5. **Cats and the map animation.** Make the crying, happy and calm cat SVG components and the looping map animation (an SVG animated with Motion; static when reduced motion is on or low data mode is set). Done when the animation loops smoothly and does not load Google Maps.
 6. **Backend slice.** Build the remaining backend files listed above. Validate every input with Zod. Newsletter: double opt-in with a confirmation email, an unsubscribe link in every email, and pending signups deleted after 7 days.
 7. **Connect the waitlist.** The dialog posts to the Next.js route, which validates required consent, a honeypot field and minimum fill time before saving to Supabase. It reports duplicate registrations and shows a plain success message ("You are on the list").
@@ -84,9 +84,9 @@ The rest of the variables in `AGENTS.md` are not needed yet.
 Items marked (confirm) are public statements you must be happy to make.
 
 **Hero**
-- Headline: Find any place on campus. Know what is inside.
-- Sentence: Catlas shows you the building, what is inside it, and the walking route to get there.
-- Button: Join waitlist
+- Headline: Know where to go. Get there with Catlas.
+- Sentence: Find campus places, see what is inside each building, and follow a clear walking route to your destination.
+- Button: Join the waitlist
 
 **Animation caption:** Pick a place. Follow the red trail. Arrive.
 

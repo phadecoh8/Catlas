@@ -1,41 +1,37 @@
 import {
   ArrowDown,
   ArrowRight,
-  ShieldCheck,
+  Sparkle,
 } from "lucide-react";
 import Link from "next/link";
-import { HeroCountdown } from "@/components/landing/hero-countdown";
+import { MapAnimation } from "@/components/landing/map-animation";
 import { ScrollLink } from "@/components/landing/scroll-link";
-import { Hero3DAnimation } from "@/components/landing/hero-3d-animation";
 
 export function Hero() {
   return (
     <section className="hero-section" id="top">
-      <div className="hero-grid" />
       <div className="hero-content">
-        <span className="eyebrow">
-          <span className="pulse-dot" /> CAMPUS, WITHOUT THE GUESSWORK
-        </span>
+        <span className="eyebrow">YOUR CAMPUS, MADE EASIER</span>
         <h1>
-          Find your place.
+          Know where to go.
           <br />
-          <em>Find your way.</em>
+          <em>Get there with Catlas.</em>
         </h1>
         <p className="hero-copy">
-          The campus guide that takes you from searching for a place to
-          walking right through its doors.
+          Find campus places, see what is inside each building, and follow a
+          clear walking route to your destination.
         </p>
         <div className="hero-actions">
           <Link
             className="button"
             href="/join"
           >
-            Get early access
+            Join the waitlist
             <ArrowRight aria-hidden="true" size={17} />
           </Link>
           <ScrollLink
             className="text-link"
-            targetId="route-demo"
+            targetId="how-it-works"
           >
             <span className="play-dot">
               <ArrowDown size={14} />
@@ -43,24 +39,16 @@ export function Hero() {
             See how it works
           </ScrollLink>
         </div>
-        <HeroCountdown />
-        <div className="hero-proof">
-          <span className="proof-icon">
-            <ShieldCheck size={16} />
-          </span>
-          <span>Built for the wayfinding needs of African campuses</span>
-        </div>
       </div>
 
-      <Hero3DAnimation />
-
-      <ScrollLink
-        aria-label="Scroll to route demo"
-        className="scroll-hint"
-        targetId="route-demo"
-      >
-        <span /> SCROLL TO EXPLORE
-      </ScrollLink>
+      <div className="hero-visual">
+        <Sparkle
+          aria-hidden="true"
+          className="hero-sparkle"
+          size={26}
+        />
+        <MapAnimation />
+      </div>
     </section>
   );
 }

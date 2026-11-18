@@ -5,7 +5,8 @@ All notable changes to Catlas are recorded here. The format follows Keep a Chang
 ## [Unreleased]
 
 ### Added
-- Dark, mobile-first Catlas landing page with a 2D animated walking route and arrival notification preview
+- Rebuilt the landing page around the animated campus route, product discovery, class updates, and staggered scroll reveals
+- Mobile-first Catlas landing page with an animated walking route and arrival notification preview
 - Responsive landing page with countdown, animated route illustration, FAQ, waitlist form and optional newsletter
 - Separate PostgreSQL waitlist and newsletter tables with validation and double opt-in routes
 - Founder sign-in with an HTTP-only signed cookie and a protected paginated waitlist dashboard

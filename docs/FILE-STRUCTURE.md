@@ -447,6 +447,7 @@ catlas/
 │       │   │   │   └── page.tsx
 │       │   │   ├── error.tsx
 │       │   │   ├── globals.css
+│       │   │   ├── landing.css
 │       │   │   ├── layout.tsx
 │       │   │   ├── loading.tsx
 │       │   │   ├── not-found.tsx
@@ -498,15 +499,19 @@ catlas/
 │       │   │   ├── landing/
 │       │   │   │   ├── about.tsx
 │       │   │   │   ├── faq.tsx
+│       │   │   │   ├── hero-3d-animation.tsx
 │       │   │   │   ├── hero.tsx
-│       │   │   │   ├── hero-countdown.tsx
 │       │   │   │   ├── honeypot-field.tsx
 │       │   │   │   ├── how-it-works.tsx
 │       │   │   │   ├── landing-footer.tsx
 │       │   │   │   ├── landing-header.tsx
+│       │   │   │   ├── landing-page.tsx
 │       │   │   │   ├── map-animation.tsx
 │       │   │   │   ├── newsletter-form.tsx
+│       │   │   │   ├── product-preview.tsx
+│       │   │   │   ├── reveal.tsx
 │       │   │   │   ├── scroll-link.tsx
+│       │   │   │   ├── stats-strip.tsx
 │       │   │   │   └── waitlist-form.tsx
 │       │   │   ├── layout/
 │       │   │   │   ├── app-shell.tsx

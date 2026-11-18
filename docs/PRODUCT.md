@@ -91,13 +91,12 @@ Rules:
 
 ## Landing page (build this first)
 
-The landing page is built before the app and lives at `/`. The owner provides the design; copy the layout exactly.
+The landing page is built before the app and lives at `/`. It uses the documented white, blue, ash and black palette and a map-centered layout.
 
 - **Header:** logo and site name on the left; a **Join waitlist** button on the right.
-- **Hero:** a short description of what Catlas is about, with a background image that shows the Catlas concept. Under the early access button sits a small countdown to launch; it stays blurred and blocked from the pointer until the owner is ready to show the date.
-- **Animation section:** a short animation, repeating over and over, of a map showing the user's location and the final destination, and the user reaching it. Build it as an SVG animation with Motion, not a video (decided). It must not load Google Maps.
+- **Hero:** a clear description of Catlas and a 2D animated map showing the user's location, destination, walking route and arrival. Under the waitlist button sits a small countdown to launch; it stays blurred and blocked from the pointer until the owner is ready to show the date. The map animation must not load Google Maps.
 - **How it works strip:** three short steps with icons: Search, Navigate, Arrive. It explains the product at a glance.
-- **About section:** who Catlas is for, how it is used, and how it benefits them.
+- **About section:** explain building details, visitor access, class changes and assignment details, as well as who Catlas is for.
 - **FAQ section:** the agent writes the questions people are most likely to ask about the product. The same text feeds the Catlas AI assistant (see the Catlas AI assistant section).
 - **Newsletter:** a signup box where people subscribe with their email to get updates. Use double opt-in: send a confirmation email and add the address only after the link is clicked. Every newsletter email has an unsubscribe link. Subscribers are stored in the separate Supabase project.
 - **Footer** (follow the footer layout of fildtek.com): name, description, social icons (Instagram, Threads, LinkedIn, GitHub, X), and links to the privacy policy, feedback and other necessary pages. If the icon package has no brand icons, ask before adding another package.

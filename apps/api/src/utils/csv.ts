@@ -1,4 +1,6 @@
-import { parse } from "csv-parse";
+import {
+  parse,
+} from 'csv-parse';
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
@@ -8,9 +10,7 @@ export function isFileTooLarge(size: number): boolean {
   return size > MAX_FILE_BYTES;
 }
 
-export async function parseCsv(
-  text: string,
-): Promise<CsvRow[]> {
+export async function parseCsv(text: string): Promise<CsvRow[]> {
   const parser = parse(text, {
     bom: true,
     columns: true,
@@ -36,7 +36,8 @@ export function neutraliseCell(value: string): string {
 }
 
 function neutraliseRow(row: CsvRow): CsvRow {
-  const safe: CsvRow = {};
+  const safe: CsvRow = {
+  };
 
   for (const [key, value] of Object.entries(row)) {
     safe[key] = neutraliseCell(String(value));

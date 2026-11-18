@@ -1,9 +1,9 @@
 export type SiteActivityType =
-  | "AUTH"
-  | "AI"
-  | "ENROLLMENT"
-  | "ADMIN_ACTION"
-  | "SYSTEM";
+  | 'AUTH'
+  | 'AI'
+  | 'ENROLLMENT'
+  | 'ADMIN_ACTION'
+  | 'SYSTEM';
 
 export type SiteActivity = {
   id: string;
@@ -13,18 +13,18 @@ export type SiteActivity = {
   detail: string;
 };
 
-const STORAGE_KEY = "catlas-important-activity-v2";
-const ACTIVITY_EVENT = "catlas:site-activity";
+const STORAGE_KEY = 'catlas-important-activity-v2';
+const ACTIVITY_EVENT = 'catlas:site-activity';
 const MAX_ENTRIES = 300;
 const MAX_DETAIL_LENGTH = 180;
 
 function isSiteActivityType(value: unknown): value is SiteActivityType {
   return (
-    value === "AUTH" ||
-    value === "AI" ||
-    value === "ENROLLMENT" ||
-    value === "ADMIN_ACTION" ||
-    value === "SYSTEM"
+    value === 'AUTH' ||
+    value === 'AI' ||
+    value === 'ENROLLMENT' ||
+    value === 'ADMIN_ACTION' ||
+    value === 'SYSTEM'
   );
 }
 
@@ -35,16 +35,14 @@ function readActivity(): SiteActivity[] {
     const parsed: unknown = JSON.parse(stored);
     if (!Array.isArray(parsed)) return [];
 
-    return parsed.filter(
-      (entry): entry is SiteActivity =>
-        typeof entry === "object" &&
+    return parsed.filter((entry): entry is SiteActivity =>
+      typeof entry === 'object' &&
         entry !== null &&
-        typeof entry.id === "string" &&
+        typeof entry.id === 'string' &&
         isSiteActivityType(entry.type) &&
-        typeof entry.timestamp === "string" &&
-        typeof entry.route === "string" &&
-        typeof entry.detail === "string",
-    );
+        typeof entry.timestamp === 'string' &&
+        typeof entry.route === 'string' &&
+        typeof entry.detail === 'string');
   } catch {
     return [];
   }
@@ -62,7 +60,7 @@ export function getSiteActivity() {
 export function recordImportantActivity(
   type: SiteActivityType,
   detail: string,
-  route = typeof window === "undefined" ? "/" : window.location.pathname,
+  route = typeof window === 'undefined' ? '/' : window.location.pathname,
 ) {
   try {
     const activity: SiteActivity = {
@@ -70,7 +68,8 @@ export function recordImportantActivity(
       type,
       timestamp: new Date().toISOString(),
       route: route.slice(0, 120),
-      detail: detail.replace(/[\r\n\t]+/g, " ").trim().slice(0, MAX_DETAIL_LENGTH),
+      detail: detail.replace(/[\r\n\t]+/g, ' ').trim()
+        .slice(0, MAX_DETAIL_LENGTH),
     };
     const next = [activity, ...readActivity()].slice(0, MAX_ENTRIES);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -94,9 +93,9 @@ export function subscribeToSiteActivity(onChange: () => void) {
     if (event.key === STORAGE_KEY || event.key === null) onChange();
   };
   window.addEventListener(ACTIVITY_EVENT, onChange);
-  window.addEventListener("storage", handleStorage);
+  window.addEventListener('storage', handleStorage);
   return () => {
     window.removeEventListener(ACTIVITY_EVENT, onChange);
-    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener('storage', handleStorage);
   };
 }

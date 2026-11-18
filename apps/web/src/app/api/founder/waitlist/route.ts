@@ -1,5 +1,9 @@
-import { auth } from "@/lib/auth";
-import { NextResponse } from "next/server";
+import {
+  auth,
+} from '@/lib/auth';
+import {
+  NextResponse,
+} from 'next/server';
 
 type WaitlistEntry = {
   id: string;
@@ -18,14 +22,14 @@ export async function GET() {
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
   if (
-    session?.user.role !== "founder" ||
+    session?.user.role !== 'founder' ||
     !supabaseUrl ||
     !publishableKey ||
     !supabaseSecretKey
   ) {
     return NextResponse.json(
       {
-        message: "Founder sign-in is required.",
+        message: 'Founder sign-in is required.',
       },
       {
         status: 401,
@@ -33,7 +37,7 @@ export async function GET() {
     );
   }
 
-  const projectUrl = supabaseUrl.replace(/\/$/, "");
+  const projectUrl = supabaseUrl.replace(/\/$/, '');
 
   let waitlistResponse: Response;
 
@@ -45,13 +49,13 @@ export async function GET() {
           apikey: supabaseSecretKey,
           Authorization: `Bearer ${supabaseSecretKey}`,
         },
-        cache: "no-store",
+        cache: 'no-store',
       },
     );
   } catch {
     return NextResponse.json(
       {
-        message: "We could not load waitlist entries.",
+        message: 'We could not load waitlist entries.',
       },
       {
         status: 502,
@@ -62,7 +66,7 @@ export async function GET() {
   if (!waitlistResponse.ok) {
     return NextResponse.json(
       {
-        message: "We could not load waitlist entries.",
+        message: 'We could not load waitlist entries.',
       },
       {
         status: 502,

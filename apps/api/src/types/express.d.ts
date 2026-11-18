@@ -1,4 +1,6 @@
-import type { AccessTokenClaims } from "../utils/tokens.js";
+import type {
+  AccessTokenClaims,
+} from '../utils/tokens.js';
 
 declare global {
   namespace Express {

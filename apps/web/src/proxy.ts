@@ -1,12 +1,9 @@
-// TODO: apps/web/src/middleware.ts
 import {
-    NextResponse,
-    type NextRequest,
+  NextResponse,
 } from 'next/server';
 
-export function proxy(
-    request: NextRequest,
-    url: string,
-) {
-    return NextResponse.next();
+// TODO: refresh the Supabase session here, per docs/ARCHITECTURE.md.
+
+export function proxy() {
+  return NextResponse.next();
 }

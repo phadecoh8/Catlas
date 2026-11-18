@@ -1,32 +1,34 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import Link from 'next/link';
+import {
+  ArrowLeft,
+} from 'lucide-react';
 
 const announcements = [
   {
-    title: "Faculty town hall",
-    author: "Dean, Faculty of Engineering",
-    date: "05 Nov 2026",
+    title: 'Faculty town hall',
+    author: 'Dean, Faculty of Engineering',
+    date: '05 Nov 2026',
     paragraphs: [
-      "Join us on Friday to discuss faculty plans",
-      "and share your ideas for the semester.",
+      'Join us on Friday to discuss faculty plans',
+      'and share your ideas for the semester.',
     ],
   },
   {
-    title: "Lab access update",
-    author: "Dean, Faculty of Engineering",
-    date: "04 Nov 2026",
+    title: 'Lab access update',
+    author: 'Dean, Faculty of Engineering',
+    date: '04 Nov 2026',
     paragraphs: [
-      "The Mechatronics Lab will close at 4 pm.",
-      "Normal opening hours resume on Monday.",
+      'The Mechatronics Lab will close at 4 pm.',
+      'Normal opening hours resume on Monday.',
     ],
   },
   {
-    title: "Course registration",
-    author: "Dean, Faculty of Engineering",
-    date: "03 Nov 2026",
+    title: 'Course registration',
+    author: 'Dean, Faculty of Engineering',
+    date: '03 Nov 2026',
     paragraphs: [
-      "Complete your course registration this week.",
-      "Visit your adviser if you need assistance.",
+      'Complete your course registration this week.',
+      'Visit your adviser if you need assistance.',
     ],
   },
 ];

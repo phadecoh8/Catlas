@@ -1,23 +1,29 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   ArrowLeft,
   ChevronRight,
   FlaskConical,
-} from "lucide-react";
+} from 'lucide-react';
 
 const facultyLabs: Record<
   string,
   {
     title: string;
-    labs: { name: string; href: string }[];
+    labs: {
+      name: string;
+      href: string
+    }[];
   }
 > = {
   engineering: {
-    title: "Faculty of Engineering Labs",
-    labs: [{ name: "MTE Lab", href: "/location/mte-lab" }],
+    title: 'Faculty of Engineering Labs',
+    labs: [{
+      name: 'MTE Lab',
+      href: '/location/mte-lab',
+    }],
   },
   ciesa: {
-    title: "Faculty of CIESA Labs",
+    title: 'Faculty of CIESA Labs',
     labs: [],
   },
 };
@@ -25,11 +31,15 @@ const facultyLabs: Record<
 export default async function FacultyLabsPage({
   params,
 }: {
-  params: Promise<{ faculty: string }>;
+  params: Promise<{
+    faculty: string
+  }>;
 }) {
-  const { faculty } = await params;
+  const {
+    faculty,
+  } = await params;
   const facultyContent = facultyLabs[faculty];
-  const title = facultyContent?.title ?? "Faculty labs";
+  const title = facultyContent?.title ?? 'Faculty labs';
   const labs = facultyContent?.labs ?? [];
 
   return (
@@ -42,7 +52,9 @@ export default async function FacultyLabsPage({
       </div>
       {labs.length > 0 ? (
         <section aria-label={title} className="settings-section">
-          {labs.map(({ name, href }) => (
+          {labs.map(({
+            name, href,
+          }) => (
             <Link className="settings-link-row" href={href} key={href}>
               <span className="preference-icon orange">
                 <FlaskConical aria-hidden="true" />

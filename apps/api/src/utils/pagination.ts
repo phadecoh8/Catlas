@@ -1,12 +1,17 @@
-import type { NextFunction, Request, Response } from "express";
-import { validationError } from "./errors.js";
+import type {
+  NextFunction, Request, Response,
+} from 'express';
+import {
+  validationError,
+} from './errors.js';
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
 
-export function parsePagination(
-  query: Request["query"],
-): { limit: number; cursor: string | null } {
+export function parsePagination(query: Request['query']): {
+  limit: number;
+  cursor: string | null
+} {
   const rawLimit = Array.isArray(query.limit)
     ? query.limit[0]
     : query.limit;
@@ -14,13 +19,15 @@ export function parsePagination(
     ? query.cursor[0]
     : query.cursor;
 
-  const parsed = rawLimit === undefined ? NaN : Number(rawLimit);
+  const parsed = rawLimit === undefined
+    ? DEFAULT_LIMIT
+    : Number(rawLimit);
 
   if (Number.isNaN(parsed) || parsed < 1) {
     throw validationError([
       {
-        field: "limit",
-        message: "limit must be a number of at least 1.",
+        field: 'limit',
+        message: 'limit must be a number of at least 1.',
       },
     ]);
   }
@@ -47,8 +54,13 @@ export function paginationMiddleware(
   _response: Response,
   next: NextFunction,
 ): void {
-  const { limit, cursor } = parsePagination(request.query);
+  const {
+    limit, cursor,
+  } = parsePagination(request.query);
 
-  request.pagination = { limit, cursor };
+  request.pagination = {
+    limit,
+    cursor,
+  };
   next();
 }

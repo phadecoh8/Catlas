@@ -1,9 +1,11 @@
-import { FounderFeedbackPage } from "@/components/admin/founder-pages";
+import {
+  FounderFeedbackPage,
+} from '@/components/admin/founder-pages';
 
 export default function FounderFeedbackRoute() {
   return (
     <FounderFeedbackPage
-      previewMode={process.env.NODE_ENV === "development"}
+      previewMode={process.env.NODE_ENV === 'development'}
     />
   );
 }

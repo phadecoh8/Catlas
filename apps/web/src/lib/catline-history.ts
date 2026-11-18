@@ -1,4 +1,4 @@
-export type CatlineRole = "assistant" | "user";
+export type CatlineRole = 'assistant' | 'user';
 
 export type CatlineStoredMessage = {
   id: string;
@@ -15,12 +15,12 @@ export type CatlineConversation = {
   messages: CatlineStoredMessage[];
 };
 
-const STORAGE_KEY = "catline.chats.v1";
+const STORAGE_KEY = 'catline.chats.v1';
 const MAX_CONVERSATIONS = 50;
 const MAX_MESSAGES = 200;
 
 export function loadConversations(): CatlineConversation[] {
-  if (typeof window === "undefined") {
+  if (typeof window === 'undefined') {
     return [];
   }
 
@@ -44,7 +44,7 @@ export function loadConversations(): CatlineConversation[] {
 }
 
 export function saveConversations(list: CatlineConversation[]): void {
-  if (typeof window === "undefined") {
+  if (typeof window === 'undefined') {
     return;
   }
 
@@ -63,10 +63,10 @@ export function saveConversations(list: CatlineConversation[]): void {
 }
 
 export function buildConversationTitle(text: string): string {
-  const clean = text.replace(/\s+/g, " ").trim();
+  const clean = text.replace(/\s+/g, ' ').trim();
 
   if (!clean) {
-    return "New chat";
+    return 'New chat';
   }
 
   if (clean.length <= 42) {
@@ -77,5 +77,6 @@ export function buildConversationTitle(text: string): string {
 }
 
 export function createId(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  return `${Date.now()}-${Math.random().toString(36)
+    .slice(2, 10)}`;
 }

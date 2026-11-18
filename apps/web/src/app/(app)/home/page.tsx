@@ -1,16 +1,32 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   BookOpen,
   Bookmark,
   FlaskConical,
   MapPin,
-} from "lucide-react";
+} from 'lucide-react';
 
 const shortcuts = [
-  { label: "Near me", href: "/near-me", Icon: MapPin },
-  { label: "Library", href: "/location/central-library", Icon: BookOpen },
-  { label: "Labs", href: "/labs", Icon: FlaskConical },
-  { label: "Saved", href: "/bookmarks", Icon: Bookmark },
+  {
+    label: 'Near me',
+    href: '/near-me',
+    Icon: MapPin,
+  },
+  {
+    label: 'Library',
+    href: '/location/central-library',
+    Icon: BookOpen,
+  },
+  {
+    label: 'Labs',
+    href: '/labs',
+    Icon: FlaskConical,
+  },
+  {
+    label: 'Saved',
+    href: '/bookmarks',
+    Icon: Bookmark,
+  },
 ];
 
 export default function HomePage() {
@@ -25,7 +41,9 @@ export default function HomePage() {
       <section aria-labelledby="go-somewhere-heading" className="shortcuts">
         <h2 id="go-somewhere-heading">Go somewhere</h2>
         <div className="shortcut-grid">
-          {shortcuts.map(({ label, href, Icon }) => (
+          {shortcuts.map(({
+            label, href, Icon,
+          }) => (
             <Link className="shortcut" href={href} key={label}>
               <span className="shortcut-icon">
                 <Icon aria-hidden="true" />

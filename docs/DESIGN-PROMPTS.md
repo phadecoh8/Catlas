@@ -1,15 +1,22 @@
 # Catlas Design Prompts
 
-Prompts for generating the Catlas app designs, the landing page, and the images. Everything is in one place. Use them with any AI design or image tool.
+Prompts for generating the Catlas app designs, the landing page, and the images.
+Everything is in one place. Use them with any AI design or image tool.
 
 ## How to use
 
-1. Image tools often garble small text and forget earlier messages. Generate **one screen at a time**.
-2. In a chat tool that remembers the conversation, paste the **style prompt** once, then paste one screen prompt at a time.
-3. In a tool that does not remember, use the **ready-to-paste** version of each screen (Part 4). It already includes the style.
-4. Treat the results as layout and mood references. Final text, colours and spacing are rebuilt in code from `docs/DESIGN.md`.
-5. The reference screens in `docs/DESIGN.md` are layout ideas only. Do not copy their names, logos or photos.
-6. Use your own photos for the real buildings. Generated photos are best used for the hero image only.
+1. Image tools often garble small text and forget earlier messages. Generate
+   **one screen at a time**.
+2. In a chat tool that remembers the conversation, paste the **style prompt**
+   once, then paste one screen prompt at a time.
+3. In a tool that does not remember, use the **ready-to-paste** version of each
+   screen (Part 4). It already includes the style.
+4. Treat the results as layout and mood references. Final text, colours and
+   spacing are rebuilt in code from `docs/DESIGN.md`.
+5. The reference screens in `docs/DESIGN.md` are layout ideas only. Do not copy
+   their names, logos or photos.
+6. Use your own photos for the real buildings. Generated photos are best used
+   for the hero image only.
 
 ## Part 1: Style prompt (paste first)
 
@@ -122,7 +129,8 @@ STATES: a 404 page with a crying cat and the text "Page not found", an error mes
 
 ## Part 4: Ready to paste (style plus screen)
 
-Each block below already contains the style prompt, so it works in a tool that does not remember earlier messages.
+Each block below already contains the style prompt, so it works in a tool that
+does not remember earlier messages.
 
 ### Landing page
 
@@ -549,8 +557,11 @@ The logo is supplied and final. Do not prompt for or generate another one.
 
 - Source file: `Four columns.png` at the repository root.
 - Website copy: `apps/web/public/logo.png`.
-- Favicon and app icons: `apps/web/public/favicon.ico`, `icon-192.png` and `apple-touch-icon.png`, made from the same file.
-- It is a flat blue campus-style building with a map location pin cut into it, on a dark `#17181c` square. No gradients, no shadows, no text. It stays clear at 16 px.
+- Favicon and app icons: `apps/web/public/favicon.ico`, `icon-192.png` and
+  `apple-touch-icon.png`, made from the same file.
+- It is a flat blue campus-style building with a map location pin cut into it,
+  on a dark `#17181c` square. No gradients, no shadows, no text. It stays clear
+  at 16 px.
 
 For reference only, the supplied logo in words:
 
@@ -567,9 +578,12 @@ A simple flat vector cat illustration, hand-drawn feel, limited palette (ash #33
 ## Checklist before you accept a result
 
 - Text is spelled correctly and readable
-- Only the Catlas colours are used: white, blue, ash, black, plus red and emerald for status
-- Headings are serif (Times New Roman look) and body text is sans-serif (Arial look)
+- Only the Catlas colours are used: white, blue, ash, black, plus red and
+  emerald for status
+- Headings are serif (Times New Roman look) and body text is sans-serif (Arial
+  look)
 - No emojis, no purple or pink, no glow or 3D effects
 - Cards, buttons and icons look the same on every screen
-- Photos show no readable text, no recognisable faces and no odd hands or distorted signs
+- Photos show no readable text, no recognisable faces and no odd hands or
+  distorted signs
 - The logo is still clear when shrunk to 16 px

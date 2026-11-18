@@ -1,9 +1,15 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { CatlasLogo } from "@/components/layout/logo";
+import Link from 'next/link';
+import {
+  usePathname,
+} from 'next/navigation';
+import {
+  useState,
+} from 'react';
+import {
+  CatlasLogo,
+} from '@/components/layout/logo';
 import {
   AlertTriangle,
   Eye,
@@ -16,47 +22,47 @@ import {
   Send,
   ScrollText,
   X,
-} from "lucide-react";
+} from 'lucide-react';
 
 const navigation = [
   {
-    label: "Dashboard",
-    href: "/admin/founder",
+    label: 'Dashboard',
+    href: '/admin/founder',
     Icon: LayoutDashboard,
   },
   {
-    label: "Waitlist",
-    href: "/admin/founder/waitlist",
+    label: 'Waitlist',
+    href: '/admin/founder/waitlist',
     Icon: Mail,
   },
   {
-    label: "Schools",
-    href: "/admin/founder/schools",
+    label: 'Schools',
+    href: '/admin/founder/schools',
     Icon: School,
   },
   {
-    label: "Feedback",
-    href: "/admin/founder/feedback",
+    label: 'Feedback',
+    href: '/admin/founder/feedback',
     Icon: MessageSquare,
   },
   {
-    label: "Reported problems",
-    href: "/admin/founder/reports",
+    label: 'Reported problems',
+    href: '/admin/founder/reports',
     Icon: AlertTriangle,
   },
   {
-    label: "Audit log",
-    href: "/admin/founder/audit-log",
+    label: 'Audit log',
+    href: '/admin/founder/audit-log',
     Icon: ScrollText,
   },
   {
-    label: "Newsletter subscribers",
-    href: "/admin/founder/newsletter",
+    label: 'Newsletter subscribers',
+    href: '/admin/founder/newsletter',
     Icon: Newspaper,
   },
   {
-    label: "Newsletter updates",
-    href: "/admin/founder/newsletter-updates",
+    label: 'Newsletter updates',
+    href: '/admin/founder/newsletter-updates',
     Icon: Send,
   },
 ];
@@ -80,7 +86,7 @@ export function FounderAdminShell({
           aria-controls="founder-sidebar"
           aria-expanded={isSidebarOpen}
           aria-label={
-            isSidebarOpen ? "Close navigation menu" : "Open navigation menu"
+            isSidebarOpen ? 'Close navigation menu' : 'Open navigation menu'
           }
           className="flex h-10 w-10 items-center justify-center rounded-md hover:bg-[var(--color-bg)]"
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
@@ -108,7 +114,7 @@ export function FounderAdminShell({
 
       <aside
         className={`fixed inset-y-0 left-0 z-40 w-72 border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-transform duration-200 md:static md:min-h-screen md:w-64 md:shrink-0 md:translate-x-0 md:p-5 ${
-          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+          isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         id="founder-sidebar"
       >
@@ -131,7 +137,7 @@ export function FounderAdminShell({
             {previewMode && (
               <li>
                 <SidebarLink
-                  active={pathname === "/admin/preview"}
+                  active={pathname === '/admin/preview'}
                   href="/admin/preview"
                   Icon={Eye}
                   label="Dashboard previews"
@@ -139,9 +145,11 @@ export function FounderAdminShell({
                 />
               </li>
             )}
-            {navigation.map(({ label, href, Icon }) => {
+            {navigation.map(({
+              label, href, Icon,
+            }) => {
               const isActive =
-                href === "/admin/founder"
+                href === '/admin/founder'
                   ? pathname === href
                   : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -181,11 +189,11 @@ function SidebarLink({
 }) {
   return (
     <Link
-      aria-current={active ? "page" : undefined}
+      aria-current={active ? 'page' : undefined}
       className={`flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
         active
-          ? "bg-[var(--color-primary)] text-white"
-          : "text-[var(--color-muted)] hover:bg-[var(--color-bg)] hover:text-[var(--color-text)]"
+          ? 'bg-[var(--color-primary)] text-white'
+          : 'text-[var(--color-muted)] hover:bg-[var(--color-bg)] hover:text-[var(--color-text)]'
       }`}
       href={href}
       onClick={onClick}

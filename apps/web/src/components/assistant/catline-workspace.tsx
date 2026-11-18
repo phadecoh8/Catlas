@@ -1,10 +1,20 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { Menu } from "lucide-react";
-import { getAgentName } from "@/components/assistant/catline-agents";
-import { CatlineChat } from "@/components/assistant/catline-chat";
-import { CatlineSidebar } from "@/components/assistant/catline-sidebar";
+import {
+  useEffect, useState,
+} from 'react';
+import {
+  Menu,
+} from 'lucide-react';
+import {
+  getAgentName,
+} from '@/components/assistant/catline-agents';
+import {
+  CatlineChat,
+} from '@/components/assistant/catline-chat';
+import {
+  CatlineSidebar,
+} from '@/components/assistant/catline-sidebar';
 import {
   type CatlineConversation,
   type CatlineStoredMessage,
@@ -12,18 +22,20 @@ import {
   createId,
   loadConversations,
   saveConversations,
-} from "@/lib/catline-history";
+} from '@/lib/catline-history';
 
 type CatlineWorkspaceProps = {
   userName: string;
 };
 
-export function CatlineWorkspace({ userName }: CatlineWorkspaceProps) {
+export function CatlineWorkspace({
+  userName,
+}: CatlineWorkspaceProps) {
   const [conversations, setConversations] = useState<
     CatlineConversation[]
   >([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [agentId, setAgentId] = useState("assistant");
+  const [agentId, setAgentId] = useState('assistant');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
@@ -46,14 +58,17 @@ export function CatlineWorkspace({ userName }: CatlineWorkspaceProps) {
     const now = Date.now();
     const userMessage: CatlineStoredMessage = {
       id: createId(),
-      role: "user",
+      role: 'user',
       text,
-      ...(attachments.length > 0 ? { attachments } : {}),
+      ...(attachments.length > 0 ? {
+        attachments,
+      } : {
+      }),
     };
     const assistantMessage: CatlineStoredMessage = {
       id: createId(),
-      role: "assistant",
-      text: "Catline is not connected yet. Your message stayed on this device and was not sent.",
+      role: 'assistant',
+      text: 'Catline is not connected yet. Your message stayed on this device and was not sent.',
     };
 
     if (!activeConversation) {
@@ -83,9 +98,7 @@ export function CatlineWorkspace({ userName }: CatlineWorkspaceProps) {
 
     persist([
       updated,
-      ...conversations.filter(
-        (conversation) => conversation.id !== updated.id,
-      ),
+      ...conversations.filter((conversation) => conversation.id !== updated.id),
     ]);
   }
 
@@ -125,24 +138,24 @@ export function CatlineWorkspace({ userName }: CatlineWorkspaceProps) {
     setAgentId(nextId);
 
     if (activeConversation) {
-      persist(
-        conversations.map((conversation) =>
-          conversation.id === activeConversation.id
-            ? { ...conversation, agentId: nextId }
-            : conversation,
-        ),
-      );
+      persist(conversations.map((conversation) =>
+        conversation.id === activeConversation.id
+          ? {
+            ...conversation,
+            agentId: nextId,
+          }
+          : conversation));
     }
   }
 
   function handleRename(conversationId: string, title: string) {
-    persist(
-      conversations.map((conversation) =>
-        conversation.id === conversationId
-          ? { ...conversation, title }
-          : conversation,
-      ),
-    );
+    persist(conversations.map((conversation) =>
+      conversation.id === conversationId
+        ? {
+          ...conversation,
+          title,
+        }
+        : conversation));
   }
 
   function handleDelete(conversationId: string) {

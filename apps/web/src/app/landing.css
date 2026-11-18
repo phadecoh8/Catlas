@@ -84,7 +84,7 @@
   width: 22px;
   height: 2px;
   background: var(--landing-navy);
-  content: "";
+  content: '';
 }
 
 /* Eyebrows sit on cream by default; flip them on navy sections. */
@@ -305,7 +305,7 @@
   height: 92%;
   border: 1.5px solid var(--landing-ink);
   border-radius: 22px;
-  content: "";
+  content: '';
 }
 
 .landing-page .hero-sparkle {
@@ -1330,7 +1330,7 @@
   font-weight: 700;
 }
 
-.landing-page .waitlist-form input:not([type="checkbox"]),
+.landing-page .waitlist-form input:not([type='checkbox']),
 .landing-page .waitlist-form select {
   width: 100%;
   min-height: 46px;

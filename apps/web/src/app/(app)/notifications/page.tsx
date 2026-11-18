@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   ArrowLeft,
   ChevronRight,
@@ -6,7 +6,7 @@ import {
   Megaphone,
   Presentation,
   type LucideIcon,
-} from "lucide-react";
+} from 'lucide-react';
 
 const notifications: {
   title: string;
@@ -17,35 +17,35 @@ const notifications: {
   unread: boolean;
 }[] = [
   {
-    title: "Class moved",
-    description: "MTE 301 is now in Room B12, Block B.",
-    time: "5 min ago",
-    href: "/classroom/mte-301",
+    title: 'Class moved',
+    description: 'MTE 301 is now in Room B12, Block B.',
+    time: '5 min ago',
+    href: '/classroom/mte-301',
     Icon: Presentation,
     unread: true,
   },
   {
-    title: "New announcement",
-    description: "A message from the Dean of Engineering.",
-    time: "25 min ago",
-    href: "/announcements",
+    title: 'New announcement',
+    description: 'A message from the Dean of Engineering.',
+    time: '25 min ago',
+    href: '/announcements',
     Icon: Megaphone,
     unread: true,
   },
   {
-    title: "Assignment due tomorrow",
-    description: "MTE 305 · Control Systems",
-    time: "Yesterday · 4:30 pm",
-    href: "/classroom",
+    title: 'Assignment due tomorrow',
+    description: 'MTE 305 · Control Systems',
+    time: 'Yesterday · 4:30 pm',
+    href: '/classroom',
     Icon: ClipboardList,
     unread: false,
   },
 ];
 
 export default function NotificationsPage() {
-  const unreadCount = notifications.filter(
-    (notification) => notification.unread,
-  ).length;
+  const unreadCount = notifications
+    .filter((notification) => notification.unread)
+    .length;
 
   return (
     <main className="app-screen information-screen notifications-page">

@@ -1,34 +1,38 @@
-"use client";
+'use client';
 
-import { useTheme } from "next-themes";
-import { flushSync } from "react-dom";
+import {
+  useTheme,
+} from 'next-themes';
+import {
+  flushSync,
+} from 'react-dom';
 
-export type AppTheme = "dark" | "sepia" | "amoled" | "midnight";
+export type AppTheme = 'dark' | 'sepia' | 'amoled' | 'midnight';
 
 export const appThemes: AppTheme[] = [
-  "dark",
-  "sepia",
-  "amoled",
-  "midnight",
+  'dark',
+  'sepia',
+  'amoled',
+  'midnight',
 ];
 
-export const themeStorageKey = "catlas-theme";
+export const themeStorageKey = 'catlas-theme';
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => unknown;
 };
 
 export function useAppTheme() {
-  const { theme: storedTheme, setTheme } = useTheme();
+  const {
+    theme: storedTheme, setTheme,
+  } = useTheme();
   const theme = appThemes.includes(storedTheme as AppTheme)
     ? (storedTheme as AppTheme)
-    : "dark";
+    : 'dark';
 
   function setAppTheme(nextTheme: AppTheme) {
     const transitionDocument = document as ViewTransitionDocument;
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function applyTheme() {
       try {
@@ -41,7 +45,7 @@ export function useAppTheme() {
         setTheme(nextTheme);
       });
 
-      document.documentElement.setAttribute("data-theme", nextTheme);
+      document.documentElement.setAttribute('data-theme', nextTheme);
     }
 
     if (!transitionDocument.startViewTransition || prefersReducedMotion) {

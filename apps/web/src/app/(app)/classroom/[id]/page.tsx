@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   Accessibility,
   ArrowLeft,
@@ -8,14 +8,18 @@ import {
   Plus,
   Presentation,
   Waypoints,
-} from "lucide-react";
+} from 'lucide-react';
 
 export default async function ClassDetailsPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{
+    id: string
+  }>;
 }) {
-  const { id } = await params;
+  const {
+    id,
+  } = await params;
 
   return (
     <main className="app-screen information-screen class-detail-screen">
@@ -35,7 +39,7 @@ export default async function ClassDetailsPage({
 
       <section className="class-detail-summary">
         <div className="class-detail-heading">
-          <h2>{id.replaceAll("-", " ").toUpperCase()}</h2>
+          <h2>{id.replaceAll('-', ' ').toUpperCase()}</h2>
           <span>TODAY</span>
         </div>
         <h3>Engineering Mathematics III</h3>

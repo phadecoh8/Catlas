@@ -1,13 +1,13 @@
 export type ErrorCode =
-  | "VALIDATION_FAILED"
-  | "UNAUTHORIZED"
-  | "FORBIDDEN"
-  | "FORBIDDEN_SCOPE"
-  | "NOT_FOUND"
-  | "CONFLICT"
-  | "SESSION_LOCKED"
-  | "RATE_LIMITED"
-  | "INTERNAL";
+  | 'VALIDATION_FAILED'
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'FORBIDDEN_SCOPE'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'SESSION_LOCKED'
+  | 'RATE_LIMITED'
+  | 'INTERNAL';
 
 const STATUS_BY_CODE: Record<ErrorCode, number> = {
   VALIDATION_FAILED: 400,
@@ -37,56 +37,44 @@ export class ApiError extends Error {
     details: ErrorDetail[] = [],
   ) {
     super(message);
-    this.name = "ApiError";
+    this.name = 'ApiError';
     this.code = code;
     this.status = STATUS_BY_CODE[code];
     this.details = details;
   }
 }
 
-export function validationError(
-  details: ErrorDetail[],
-): ApiError {
+export function validationError(details: ErrorDetail[]): ApiError {
   return new ApiError(
-    "VALIDATION_FAILED",
-    "Some fields are not valid.",
+    'VALIDATION_FAILED',
+    'Some fields are not valid.',
     details,
   );
 }
 
-export function unauthorized(
-  message = "Missing, expired or invalid token.",
-): ApiError {
-  return new ApiError("UNAUTHORIZED", message);
+export function unauthorized(message = 'Missing, expired or invalid token.'): ApiError {
+  return new ApiError('UNAUTHORIZED', message);
 }
 
 export function forbidden(
-  message = "You cannot access this resource.",
-  code: "FORBIDDEN" | "FORBIDDEN_SCOPE" = "FORBIDDEN",
+  message = 'You cannot access this resource.',
+  code: 'FORBIDDEN' | 'FORBIDDEN_SCOPE' = 'FORBIDDEN',
 ): ApiError {
   return new ApiError(code, message);
 }
 
-export function notFound(
-  message = "Resource not found.",
-): ApiError {
-  return new ApiError("NOT_FOUND", message);
+export function notFound(message = 'Resource not found.'): ApiError {
+  return new ApiError('NOT_FOUND', message);
 }
 
-export function conflict(
-  message = "The resource already exists.",
-): ApiError {
-  return new ApiError("CONFLICT", message);
+export function conflict(message = 'The resource already exists.'): ApiError {
+  return new ApiError('CONFLICT', message);
 }
 
-export function sessionLocked(
-  message = "The school session has ended.",
-): ApiError {
-  return new ApiError("SESSION_LOCKED", message);
+export function sessionLocked(message = 'The school session has ended.'): ApiError {
+  return new ApiError('SESSION_LOCKED', message);
 }
 
-export function rateLimited(
-  message = "Too many requests. Try again later.",
-): ApiError {
-  return new ApiError("RATE_LIMITED", message);
+export function rateLimited(message = 'Too many requests. Try again later.'): ApiError {
+  return new ApiError('RATE_LIMITED', message);
 }

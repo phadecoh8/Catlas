@@ -1,33 +1,37 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   ArrowLeft,
   BriefcaseBusiness,
-} from "lucide-react";
+} from 'lucide-react';
 
 const socialLinks = [
   {
-    label: "Instagram",
-    href: "https://instagram.com",
+    label: 'Instagram',
+    href: 'https://instagram.com',
     Icon: InstagramIcon,
   },
   {
-    label: "GitHub",
-    href: "https://github.com/phadecoh",
+    label: 'GitHub',
+    href: 'https://github.com/phadecoh',
     Icon: GithubIcon,
   },
   {
-    label: "X",
-    href: "https://x.com",
+    label: 'X',
+    href: 'https://x.com',
     Icon: XIcon,
   },
   {
-    label: "Portfolio",
-    href: "https://phadecoh.vercel.app",
+    label: 'Portfolio',
+    href: 'https://phadecoh.vercel.app',
     Icon: BriefcaseBusiness,
   },
 ];
 
-function XIcon({ className }: { className?: string }) {
+function XIcon({
+  className,
+}: {
+  className?: string
+}) {
   return (
     <svg
       aria-hidden="true"
@@ -40,7 +44,11 @@ function XIcon({ className }: { className?: string }) {
   );
 }
 
-function InstagramIcon({ className }: { className?: string }) {
+function InstagramIcon({
+  className,
+}: {
+  className?: string
+}) {
   return (
     <svg
       aria-hidden="true"
@@ -69,7 +77,11 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
-function GithubIcon({ className }: { className?: string }) {
+function GithubIcon({
+  className,
+}: {
+  className?: string
+}) {
   return (
     <svg
       aria-hidden="true"
@@ -94,7 +106,9 @@ export default function FounderPage() {
 
       <p className="founder-intro">Connect with Fadero Joshua.</p>
       <div aria-label="Founder social links" className="founder-social-list">
-        {socialLinks.map(({ label, href, Icon }) => (
+        {socialLinks.map(({
+          label, href, Icon,
+        }) => (
           <a
             className="founder-social-link"
             href={href}

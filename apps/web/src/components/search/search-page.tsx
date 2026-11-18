@@ -1,13 +1,15 @@
-"use client";
+'use client';
 
 import {
   useEffect,
   useMemo,
   useState,
   type FormEvent,
-} from "react";
-import Link from "next/link";
-import { CalmCat } from "@/components/cats/calm-cat";
+} from 'react';
+import Link from 'next/link';
+import {
+  CalmCat,
+} from '@/components/cats/calm-cat';
 import {
   BookOpen,
   Bookmark,
@@ -18,8 +20,10 @@ import {
   Presentation,
   Search as SearchIcon,
   type LucideIcon,
-} from "lucide-react";
-import { SearchFilters } from "@/components/search/search-filters";
+} from 'lucide-react';
+import {
+  SearchFilters,
+} from '@/components/search/search-filters';
 
 type SearchPlace = {
   name: string;
@@ -31,114 +35,114 @@ type SearchPlace = {
 
 const places: SearchPlace[] = [
   {
-    name: "Faculty of Engineering",
-    details: "Faculty building · Engineering Road",
-    href: "/location/faculty-engineering",
-    color: "blue",
+    name: 'Faculty of Engineering',
+    details: 'Faculty building · Engineering Road',
+    href: '/location/faculty-engineering',
+    color: 'blue',
     Icon: Building2,
   },
   {
-    name: "MTE Lab",
-    details: "Laboratory · Engineering Annex",
-    href: "/location/mte-lab",
-    color: "orange",
+    name: 'MTE Lab',
+    details: 'Laboratory · Engineering Annex',
+    href: '/location/mte-lab',
+    color: 'orange',
     Icon: FlaskConical,
   },
   {
-    name: "Engineering LT",
-    details: "Lecture theatre · Ground floor",
-    href: "/location/engineering-lt",
-    color: "purple",
+    name: 'Engineering LT',
+    details: 'Lecture theatre · Ground floor',
+    href: '/location/engineering-lt',
+    color: 'purple',
     Icon: Presentation,
   },
   {
-    name: "MTE 301",
-    details: "Course · Engineering Block B, B12",
-    href: "/location/mte-301",
-    color: "blue",
+    name: 'MTE 301',
+    details: 'Course · Engineering Block B, B12',
+    href: '/location/mte-301',
+    color: 'blue',
     Icon: BookOpen,
   },
   {
-    name: "Central Library",
-    details: "Library services",
-    href: "/location/central-library",
-    color: "purple",
+    name: 'Central Library',
+    details: 'Library services',
+    href: '/location/central-library',
+    color: 'purple',
     Icon: BookOpen,
   },
   {
-    name: "Senate House",
-    details: "Administration",
-    href: "/location/senate-house",
-    color: "blue",
+    name: 'Senate House',
+    details: 'Administration',
+    href: '/location/senate-house',
+    color: 'blue',
     Icon: Building2,
   },
   {
-    name: "Mechanical Workshop",
-    details: "Faculty of Engineering",
-    href: "/location/mte-lab",
-    color: "orange",
+    name: 'Mechanical Workshop',
+    details: 'Faculty of Engineering',
+    href: '/location/mte-lab',
+    color: 'orange',
     Icon: FlaskConical,
   },
 ];
 
 const recentSearches = [
   {
-    name: "Mechatronics Lab",
-    details: "Faculty of Engineering",
-    href: "/location/mte-lab",
+    name: 'Mechatronics Lab',
+    details: 'Faculty of Engineering',
+    href: '/location/mte-lab',
   },
   {
-    name: "Engineering LT",
-    details: "Faculty of Engineering",
-    href: "/location/engineering-lt",
+    name: 'Engineering LT',
+    details: 'Faculty of Engineering',
+    href: '/location/engineering-lt',
   },
   {
-    name: "Mechanical Workshop",
-    details: "Faculty of Engineering",
-    href: "/search?query=Mechanical%20Workshop",
+    name: 'Mechanical Workshop',
+    details: 'Faculty of Engineering',
+    href: '/search?query=Mechanical%20Workshop',
   },
 ];
 
 const mostBookmarked = [
   {
-    name: "Central Library",
-    details: "Library services",
-    href: "/location/central-library",
+    name: 'Central Library',
+    details: 'Library services',
+    href: '/location/central-library',
   },
   {
-    name: "Senate House",
-    details: "Administration",
-    href: "/location/senate-house",
+    name: 'Senate House',
+    details: 'Administration',
+    href: '/location/senate-house',
   },
   {
-    name: "Faculty of Engineering",
-    details: "Faculty of Engineering",
-    href: "/location/faculty-engineering",
+    name: 'Faculty of Engineering',
+    details: 'Faculty of Engineering',
+    href: '/location/faculty-engineering',
   },
 ];
 
 const fuzzyResults = [
   {
-    name: "Mechatronics Lab",
-    details: "Faculty of Engineering",
-    href: "/location/mte-lab",
+    name: 'Mechatronics Lab',
+    details: 'Faculty of Engineering',
+    href: '/location/mte-lab',
   },
   {
-    name: "Mechanical Engineering",
-    details: "Faculty of Engineering",
-    href: "/location/faculty-engineering",
+    name: 'Mechanical Engineering',
+    details: 'Faculty of Engineering',
+    href: '/location/faculty-engineering',
   },
   {
-    name: "Mechatronics Workshop",
-    details: "Faculty of Engineering",
-    href: "/location/mte-lab",
+    name: 'Mechatronics Workshop',
+    details: 'Faculty of Engineering',
+    href: '/location/mte-lab',
   },
 ];
 
 function getResults(query: string) {
   const normalizedQuery = query.trim().toLowerCase();
 
-  if (normalizedQuery === "engineering") {
+  if (normalizedQuery === 'engineering') {
     return places.slice(0, 4);
   }
 
@@ -150,7 +154,11 @@ function getResults(query: string) {
   });
 }
 
-function SearchPlaceRow({ place }: { place: SearchPlace }) {
+function SearchPlaceRow({
+  place,
+}: {
+  place: SearchPlace
+}) {
   const Icon = place.Icon;
 
   return (
@@ -232,8 +240,12 @@ function SearchStart({
   );
 }
 
-function FuzzySearchResults({ query }: { query: string }) {
-  const suggestion = "Mechatronics Lab";
+function FuzzySearchResults({
+  query,
+}: {
+  query: string
+}) {
+  const suggestion = 'Mechatronics Lab';
   const isSuggested = suggestion.toLowerCase().includes(query.toLowerCase());
 
   return (
@@ -283,10 +295,14 @@ function SearchNotFound() {
   );
 }
 
-export function SearchPage({ initialQuery }: { initialQuery: string }) {
+export function SearchPage({
+  initialQuery,
+}: {
+  initialQuery: string
+}) {
   const [query, setQuery] = useState(initialQuery);
   const [recent, setRecent] = useState(recentSearches);
-  const [activeTab, setActiveTab] = useState("All");
+  const [activeTab, setActiveTab] = useState('All');
 
   useEffect(() => {
     setQuery(initialQuery);
@@ -294,8 +310,9 @@ export function SearchPage({ initialQuery }: { initialQuery: string }) {
 
   const results = useMemo(() => getResults(query), [query]);
   const isStart = query.trim().length === 0;
-  const isFuzzy = query.trim().toLowerCase().startsWith("mecha");
-  const isDefaultResults = query.trim().toLowerCase() === "engineering";
+  const isFuzzy = query.trim().toLowerCase()
+    .startsWith('mecha');
+  const isDefaultResults = query.trim().toLowerCase() === 'engineering';
   const isNotFound = !isStart && !isFuzzy && results.length === 0;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -303,7 +320,7 @@ export function SearchPage({ initialQuery }: { initialQuery: string }) {
   }
 
   function clearSearch() {
-    setQuery("");
+    setQuery('');
   }
 
   return (
@@ -349,13 +366,21 @@ export function SearchPage({ initialQuery }: { initialQuery: string }) {
         <>
           <div aria-label="Search categories" className="search-tabs">
             {[
-              { label: "All" },
-              { label: "Buildings" },
-              { label: "Rooms" },
-            ].map(({ label }) => (
+              {
+                label: 'All',
+              },
+              {
+                label: 'Buildings',
+              },
+              {
+                label: 'Rooms',
+              },
+            ].map(({
+              label,
+            }) => (
               <button
-                aria-current={activeTab === label ? "page" : undefined}
-                className={`search-tab${activeTab === label ? " selected" : ""}`}
+                aria-current={activeTab === label ? 'page' : undefined}
+                className={`search-tab${activeTab === label ? ' selected' : ''}`}
                 key={label}
                 onClick={() => setActiveTab(label)}
                 type="button"
@@ -389,11 +414,11 @@ export function SearchPage({ initialQuery }: { initialQuery: string }) {
               <h2 id="find-way-heading">Find your way</h2>
               <p>Search a course code, room or campus landmark.</p>
               <div className="suggestion-list">
-                <button onClick={() => setQuery("Central Library")} type="button">
+                <button onClick={() => setQuery('Central Library')} type="button">
                   <SearchIcon aria-hidden="true" />
                   Central Library
                 </button>
-                <button onClick={() => setQuery("Senate House")} type="button">
+                <button onClick={() => setQuery('Senate House')} type="button">
                   <SearchIcon aria-hidden="true" />
                   Senate House
                 </button>

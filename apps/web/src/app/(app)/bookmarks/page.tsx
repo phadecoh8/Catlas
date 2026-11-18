@@ -1,29 +1,29 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   ArrowLeft,
   Bookmark,
-} from "lucide-react";
+} from 'lucide-react';
 
 const bookmarks = [
   {
-    name: "Mechatronics Lab",
-    details: "Faculty of Engineering",
-    href: "/location/mte-lab",
+    name: 'Mechatronics Lab',
+    details: 'Faculty of Engineering',
+    href: '/location/mte-lab',
   },
   {
-    name: "Central Library",
-    details: "Library services",
-    href: "/location/central-library",
+    name: 'Central Library',
+    details: 'Library services',
+    href: '/location/central-library',
   },
   {
-    name: "Engineering LT",
-    details: "Faculty of Engineering",
-    href: "/location/engineering-lt",
+    name: 'Engineering LT',
+    details: 'Faculty of Engineering',
+    href: '/location/engineering-lt',
   },
   {
-    name: "Senate House",
-    details: "Administration",
-    href: "/location/senate-house",
+    name: 'Senate House',
+    details: 'Administration',
+    href: '/location/senate-house',
   },
 ];
 
@@ -62,7 +62,9 @@ export default function BookmarksPage() {
             Your saved places, ready when you need them.
           </p>
           <section aria-label="Saved places" className="bookmark-list">
-            {bookmarks.map(({ name, details, href }) => (
+            {bookmarks.map(({
+              name, details, href,
+            }) => (
               <Link className="bookmark-row" href={href} key={name}>
                 <span aria-hidden="true" className="bookmark-thumbnail" />
                 <span className="bookmark-copy">

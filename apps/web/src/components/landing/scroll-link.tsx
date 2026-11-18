@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
 import {
   type MouseEvent,
   type ReactNode,
-} from "react";
+} from 'react';
 
 type ScrollLinkProps = {
   ariaLabel?: string;

@@ -1,5 +1,7 @@
-import Link from "next/link";
-import { CryingCat } from "@/components/cats/crying-cat";
+import Link from 'next/link';
+import {
+  CryingCat,
+} from '@/components/cats/crying-cat';
 
 export default function NotFound() {
   return (

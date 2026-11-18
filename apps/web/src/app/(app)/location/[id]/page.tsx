@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   ArrowLeft,
   Bookmark,
@@ -8,72 +8,82 @@ import {
   Presentation,
   Route,
   Accessibility,
-} from "lucide-react";
-import { ReportProblemDialog } from "@/components/location/report-problem-dialog";
+} from 'lucide-react';
+import {
+  ReportProblemDialog,
+} from '@/components/location/report-problem-dialog';
 
 const indoorPlaces = [
   {
-    title: "Room B12 · Block B",
-    details: "Ground floor · MTE 301 classroom",
+    title: 'Room B12 · Block B',
+    details: 'Ground floor · MTE 301 classroom',
     Icon: Presentation,
-    color: "blue",
-    href: "/location/mte-301",
+    color: 'blue',
+    href: '/location/mte-301',
   },
   {
-    title: "MTE Lab",
-    details: "Engineering Annex · Ground floor",
+    title: 'MTE Lab',
+    details: 'Engineering Annex · Ground floor',
     Icon: FlaskConical,
-    color: "orange",
-    href: "/location/mte-lab",
+    color: 'orange',
+    href: '/location/mte-lab',
   },
 ];
 
 const placeContent: Record<
   string,
-  { name: string; address: string; note: string }
+  {
+    name: string;
+    address: string;
+    note: string
+  }
 > = {
-  "faculty-engineering": {
-    name: "Faculty of Engineering",
-    address: "Engineering Road · Campus",
-    note: "Main entrance faces Engineering Road.",
+  'faculty-engineering': {
+    name: 'Faculty of Engineering',
+    address: 'Engineering Road · Campus',
+    note: 'Main entrance faces Engineering Road.',
   },
-  "mte-lab": {
-    name: "MTE Lab",
-    address: "Engineering Annex · Ground floor",
-    note: "Laboratory details will be provided by the school.",
+  'mte-lab': {
+    name: 'MTE Lab',
+    address: 'Engineering Annex · Ground floor',
+    note: 'Laboratory details will be provided by the school.',
   },
-  "engineering-lt": {
-    name: "Engineering LT",
-    address: "Ground floor · Lecture theatre",
-    note: "Lecture theatre details will be provided by the school.",
+  'engineering-lt': {
+    name: 'Engineering LT',
+    address: 'Ground floor · Lecture theatre',
+    note: 'Lecture theatre details will be provided by the school.',
   },
-  "mte-301": {
-    name: "MTE 301",
-    address: "Engineering Block B · Room B12",
-    note: "Classroom details will be provided by the school.",
+  'mte-301': {
+    name: 'MTE 301',
+    address: 'Engineering Block B · Room B12',
+    note: 'Classroom details will be provided by the school.',
   },
-  "central-library": {
-    name: "Central Library",
-    address: "Campus location to be provided by the school.",
-    note: "Library details will be provided by the school.",
+  'central-library': {
+    name: 'Central Library',
+    address: 'Campus location to be provided by the school.',
+    note: 'Library details will be provided by the school.',
   },
-  "senate-house": {
-    name: "Senate House",
-    address: "Campus location to be provided by the school.",
-    note: "Building details will be provided by the school.",
+  'senate-house': {
+    name: 'Senate House',
+    address: 'Campus location to be provided by the school.',
+    note: 'Building details will be provided by the school.',
   },
 };
 
 export default async function LocationDetailsPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{
+    id: string
+  }>;
 }) {
-  const { id } = await params;
+  const {
+    id,
+  } = await params;
   const place = placeContent[id] ?? {
-    name: "Campus place",
-    address: "School-provided location details",
-    note: "Place details will be provided by the school.",
+    name: 'Campus place',
+    address: 'School-provided location details',
+    note: 'Place details will be provided by the school.',
   };
 
   return (
@@ -100,7 +110,9 @@ export default async function LocationDetailsPage({
       <section aria-labelledby="inside-heading" className="inside-building-section">
         <h2 id="inside-heading">Inside this building</h2>
         <div className="inside-place-list">
-          {indoorPlaces.map(({ title, details, Icon, color, href }) => (
+          {indoorPlaces.map(({
+            title, details, Icon, color, href,
+          }) => (
             <Link className="inside-place-row" href={href} key={title}>
               <span className={`place-icon ${color}`}><Icon aria-hidden="true" /></span>
               <span className="place-copy">

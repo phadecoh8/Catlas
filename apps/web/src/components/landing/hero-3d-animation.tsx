@@ -1,8 +1,14 @@
-"use client";
+'use client';
 
-import { useEffect, useRef } from "react";
-import type { Material } from "three";
-import { getWebGL2Context } from "@/lib/webgl";
+import {
+  useEffect, useRef,
+} from 'react';
+import type {
+  Material,
+} from 'three';
+import {
+  getWebGL2Context,
+} from '@/lib/webgl';
 
 export function Hero3DAnimation() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -11,21 +17,23 @@ export function Hero3DAnimation() {
     const host = hostRef.current;
     if (!host) return;
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const connection = (
-      navigator as Navigator & { connection?: { saveData?: boolean } }
+      navigator as Navigator & {
+        connection?: {
+          saveData?: boolean
+        }
+      }
     ).connection;
     const staticScene = reducedMotion || connection?.saveData === true;
     let cancelled = false;
     let dispose = () => {};
 
     async function start() {
-      const THREE = await import("three");
+      const THREE = await import('three');
       if (cancelled || !host) return;
 
-      const canvas = document.createElement("canvas");
+      const canvas = document.createElement('canvas');
       const context = getWebGL2Context(canvas);
 
       if (!context) {
@@ -40,7 +48,7 @@ export function Hero3DAnimation() {
         antialias: true,
         canvas,
         context,
-        powerPreference: "low-power",
+        powerPreference: 'low-power',
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(host.clientWidth, host.clientHeight);
@@ -52,25 +60,25 @@ export function Hero3DAnimation() {
       scene.add(keyLight);
 
       const blue = new THREE.MeshStandardMaterial({
-        color: "#1d4ed8",
+        color: '#1d4ed8',
         roughness: 0.45,
       });
       const ink = new THREE.MeshStandardMaterial({
-        color: "#252a35",
+        color: '#252a35',
         roughness: 0.6,
       });
       const cream = new THREE.MeshStandardMaterial({
-        color: "#f5f3ef",
+        color: '#f5f3ef',
         roughness: 0.75,
       });
       const red = new THREE.MeshStandardMaterial({
-        color: "#ef4444",
+        color: '#ef4444',
         roughness: 0.5,
       });
       const ground = new THREE.Mesh(
         new THREE.PlaneGeometry(30, 18),
         new THREE.MeshStandardMaterial({
-          color: "#e9edf4",
+          color: '#e9edf4',
           roughness: 1,
         }),
       );
@@ -152,13 +160,17 @@ export function Hero3DAnimation() {
       );
       const screen = new THREE.Mesh(
         new THREE.PlaneGeometry(0.78, 1.36),
-        new THREE.MeshBasicMaterial({ color: "#f8fafc" }),
+        new THREE.MeshBasicMaterial({
+          color: '#f8fafc',
+        }),
       );
       screen.position.z = 0.067;
       phone.add(phoneBody, screen);
       const noticePanel = new THREE.Mesh(
         new THREE.PlaneGeometry(0.68, 0.64),
-        new THREE.MeshBasicMaterial({ color: "#ffffff" }),
+        new THREE.MeshBasicMaterial({
+          color: '#ffffff',
+        }),
       );
       noticePanel.position.set(0, -0.02, 0.078);
       phone.add(noticePanel);
@@ -233,9 +245,7 @@ export function Hero3DAnimation() {
       const observer = new ResizeObserver(resize);
       observer.observe(host);
 
-      const reduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      );
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       let visible = true;
       let frame = 0;
       let elapsed = 0;
@@ -257,16 +267,14 @@ export function Hero3DAnimation() {
           Math.min((time - 3_400) / 2_600, 1),
         );
 
-        building.scale.setScalar(
-          time < 6_800
-            ? 0.08
-            : Math.min(1, 0.08 + (time - 6_800) / 3_000),
-        );
+        building.scale.setScalar(time < 6_800
+          ? 0.08
+          : Math.min(1, 0.08 + (time - 6_800) / 3_000));
         figure.position.x = endScene
           ? -2.5
           : walk
-          ? -2 + ((time - 6_800) / 3_000) * 2
-          : -2;
+            ? -2 + ((time - 6_800) / 3_000) * 2
+            : -2;
         legLeft.rotation.x = walk ? Math.sin(progress * 18) * 0.55 : 0;
         legRight.rotation.x = walk ? -Math.sin(progress * 18) * 0.55 : 0;
         armLeft.rotation.x = walk ? -Math.sin(progress * 18) * 0.35 : 0;
@@ -284,8 +292,8 @@ export function Hero3DAnimation() {
         phone.position.y = time < 800
           ? -1.25 + phoneRise * 1.95
           : time > 12_000 && time < 15_000
-          ? 1.05
-          : 0.7;
+            ? 1.05
+            : 0.7;
         phone.rotation.z = time >= 10_300 && time < 11_300
           ? Math.sin(time * 0.04) * 0.055
           : Math.sin(now * 0.0012) * 0.008;

@@ -1,31 +1,35 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   Bell,
   Settings,
   UserRound,
-} from "lucide-react";
-import { connection } from "next/server";
-import { CatlasLogo } from "@/components/layout/logo";
-import { auth } from "@/lib/auth";
+} from 'lucide-react';
+import {
+  connection,
+} from 'next/server';
+import {
+  CatlasLogo,
+} from '@/components/layout/logo';
+import {
+  auth,
+} from '@/lib/auth';
 
 function getGreeting() {
-  const hour = Number(
-    new Intl.DateTimeFormat("en", {
-      hour: "numeric",
-      hourCycle: "h23",
-      timeZone: "Africa/Lagos",
-    }).format(new Date()),
-  );
+  const hour = Number(new Intl.DateTimeFormat('en', {
+    hour: 'numeric',
+    hourCycle: 'h23',
+    timeZone: 'Africa/Lagos',
+  }).format(new Date()));
 
   if (hour >= 5 && hour < 12) {
-    return "Good morning";
+    return 'Good morning';
   }
 
   if (hour >= 12 && hour < 17) {
-    return "Good afternoon";
+    return 'Good afternoon';
   }
 
-  return "Good evening";
+  return 'Good evening';
 }
 
 export async function AppHeader() {
@@ -33,7 +37,7 @@ export async function AppHeader() {
   const session = await auth();
   const greeting = getGreeting();
   const nameParts = session?.user.name?.trim().split(/\s+/) ?? [];
-  const surname = nameParts.at(-1) || "there";
+  const surname = nameParts.at(-1) || 'there';
 
   return (
     <header className="app-global-header">

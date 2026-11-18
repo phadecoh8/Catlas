@@ -1,19 +1,38 @@
-import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+import {
+  ArrowUpRight,
+} from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
 
-import { ScrollLink } from "@/components/landing/scroll-link";
+import {
+  ScrollLink,
+} from '@/components/landing/scroll-link';
 
 // Placeholder destinations until the owner supplies the real profile URLs.
 const socialLinks = [
-  { label: "Instagram", url: "https://instagram.com" },
-  { label: "Threads", url: "https://threads.net" },
-  { label: "LinkedIn", url: "https://linkedin.com" },
-  { label: "GitHub", url: "https://github.com/phadecoh" },
-  { label: "X", url: "https://x.com" },
+  {
+    label: 'Instagram',
+    url: 'https://instagram.com',
+  },
+  {
+    label: 'Threads',
+    url: 'https://threads.net',
+  },
+  {
+    label: 'LinkedIn',
+    url: 'https://linkedin.com',
+  },
+  {
+    label: 'GitHub',
+    url: 'https://github.com/phadecoh',
+  },
+  {
+    label: 'X',
+    url: 'https://x.com',
+  },
 ];
 
-const portfolioUrl = "https://phadecoh.vercel.app";
+const portfolioUrl = 'https://phadecoh.vercel.app';
 
 export function LandingFooter() {
   return (

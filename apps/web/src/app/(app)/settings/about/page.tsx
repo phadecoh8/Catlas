@@ -1,21 +1,25 @@
-import Link from "next/link";
-import { ArrowLeft, MapPin, Search, Waypoints } from "lucide-react";
-import { CatlasLogo } from "@/components/layout/logo";
+import Link from 'next/link';
+import {
+  ArrowLeft, MapPin, Search, Waypoints,
+} from 'lucide-react';
+import {
+  CatlasLogo,
+} from '@/components/layout/logo';
 
 const steps = [
   {
-    title: "Search",
-    description: "Find campus buildings, rooms and landmarks.",
+    title: 'Search',
+    description: 'Find campus buildings, rooms and landmarks.',
     Icon: Search,
   },
   {
-    title: "Navigate",
-    description: "Follow a walking route to your destination.",
+    title: 'Navigate',
+    description: 'Follow a walking route to your destination.',
     Icon: Waypoints,
   },
   {
-    title: "Arrive",
-    description: "See building details and what is inside.",
+    title: 'Arrive',
+    description: 'See building details and what is inside.',
     Icon: MapPin,
   },
 ];
@@ -40,7 +44,9 @@ export default function AboutPage() {
       </section>
       <section aria-labelledby="about-steps-heading" className="about-steps">
         <h2 id="about-steps-heading">How Catlas works</h2>
-        {steps.map(({ title, description, Icon }) => (
+        {steps.map(({
+          title, description, Icon,
+        }) => (
           <article className="about-step" key={title}>
             <span><Icon aria-hidden="true" /></span>
             <div><h3>{title}</h3><p>{description}</p></div>

@@ -1,9 +1,17 @@
-"use client";
+'use client';
 
-import { getSession, signIn } from "next-auth/react";
-import { useState, type FormEvent } from "react";
-import { CatlasLogo } from "@/components/layout/logo";
-import { recordImportantActivity } from "@/lib/site-activity";
+import {
+  getSession, signIn,
+} from 'next-auth/react';
+import {
+  useState, type FormEvent,
+} from 'react';
+import {
+  CatlasLogo,
+} from '@/components/layout/logo';
+import {
+  recordImportantActivity,
+} from '@/lib/site-activity';
 
 type LoginResult = {
   message?: string;
@@ -15,13 +23,13 @@ type LoginResult = {
 export function AdminLoginForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isTwoFactorStep, setIsTwoFactorStep] = useState(false);
-  const [challengeToken, setChallengeToken] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [challengeToken, setChallengeToken] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setIsSubmitting(true);
-    setErrorMessage("");
+    setErrorMessage('');
 
     const formData = new FormData(event.currentTarget);
     try {
@@ -30,25 +38,26 @@ export function AdminLoginForm() {
       if (isTwoFactorStep) {
         credentials = {
           challengeToken,
-          code: String(formData.get("code") ?? ""),
+          code: String(formData.get('code') ?? ''),
         };
       } else {
-        const email = String(formData.get("email") ?? "");
-        const password = String(formData.get("password") ?? "");
-        const challengeResponse = await fetch("/api/admin/login", {
-          method: "POST",
+        const email = String(formData.get('email') ?? '');
+        const password = String(formData.get('password') ?? '');
+        const challengeResponse = await fetch('/api/admin/login', {
+          method: 'POST',
           headers: {
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({
+            email,
+            password,
+          }),
         });
         const challengeResult =
           (await challengeResponse.json()) as LoginResult;
 
         if (!challengeResponse.ok) {
-          setErrorMessage(
-            challengeResult.message ?? "Sign-in failed. Please try again.",
-          );
+          setErrorMessage(challengeResult.message ?? 'Sign-in failed. Please try again.');
           return;
         }
 
@@ -61,24 +70,27 @@ export function AdminLoginForm() {
           return;
         }
 
-        credentials = { email, password };
+        credentials = {
+          email,
+          password,
+        };
       }
 
-      const result = await signIn("credentials", {
+      const result = await signIn('credentials', {
         ...credentials,
         redirect: false,
       });
 
       if (!result || result.error) {
-        setErrorMessage("The email, password, or code is incorrect.");
+        setErrorMessage('The email, password, or code is incorrect.');
         return;
       }
 
       const session = await getSession();
       const role = session?.user?.role;
       recordImportantActivity(
-        "AUTH",
-        role ? `Admin sign-in succeeded · role=${role}` : "Admin sign-in succeeded",
+        'AUTH',
+        role ? `Admin sign-in succeeded · role=${role}` : 'Admin sign-in succeeded',
       );
 
       if (session?.redirectTo) {
@@ -86,11 +98,9 @@ export function AdminLoginForm() {
         return;
       }
 
-      setErrorMessage("Sign-in could not be completed. Please try again.");
+      setErrorMessage('Sign-in could not be completed. Please try again.');
     } catch {
-      setErrorMessage(
-        "Admin sign-in is temporarily unavailable. Please try again.",
-      );
+      setErrorMessage('Admin sign-in is temporarily unavailable. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -109,12 +119,12 @@ export function AdminLoginForm() {
 
         <p className="admin-login-eyebrow">ADMINISTRATION</p>
         <h1 id="admin-login-heading">
-          {isTwoFactorStep ? "Verify it’s you" : "Welcome back"}
+          {isTwoFactorStep ? 'Verify it’s you' : 'Welcome back'}
         </h1>
         <p className="admin-login-description">
           {isTwoFactorStep
-            ? "Enter the code from your authenticator app or a backup code."
-            : "Sign in with your assigned admin email and password."}
+            ? 'Enter the code from your authenticator app or a backup code.'
+            : 'Sign in with your assigned admin email and password.'}
         </p>
 
         <form className="admin-login-form" onSubmit={handleSubmit}>
@@ -169,10 +179,10 @@ export function AdminLoginForm() {
             type="submit"
           >
             {isSubmitting
-              ? "Signing in..."
+              ? 'Signing in...'
               : isTwoFactorStep
-                ? "Verify and continue"
-                : "Sign in"}
+                ? 'Verify and continue'
+                : 'Sign in'}
           </button>
         </form>
 
@@ -180,9 +190,9 @@ export function AdminLoginForm() {
           <button
             className="admin-login-back"
             onClick={() => {
-              setChallengeToken("");
+              setChallengeToken('');
               setIsTwoFactorStep(false);
-              setErrorMessage("");
+              setErrorMessage('');
             }}
             type="button"
           >

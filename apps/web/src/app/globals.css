@@ -2,10 +2,10 @@
    app-wide element defaults. Page-specific styles live in landing.css
    (scoped under .landing-page) and home.css (student app). */
 
-@import "tailwindcss";
-@import "../styles/tokens.css";
-@import "../styles/fonts.css";
-@import "./landing.css";
+@import 'tailwindcss';
+@import '../styles/tokens.css';
+@import '../styles/fonts.css';
+@import './landing.css';
 
 /* Application element defaults. */
 

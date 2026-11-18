@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   ArrowUpRight,
   Building2,
@@ -6,36 +6,40 @@ import {
   MessageSquare,
   School,
   Users,
-} from "lucide-react";
-import { FounderPageLayout } from "@/components/admin/founder-page-layout";
+} from 'lucide-react';
+import {
+  FounderPageLayout,
+} from '@/components/admin/founder-page-layout';
 
 type PreviewProps = {
   previewMode: boolean;
 };
 
 const unavailableMessage =
-  "This section is ready for the dashboard data source, which has not been connected yet.";
+  'This section is ready for the dashboard data source, which has not been connected yet.';
 
-export function FounderOverview({ previewMode }: PreviewProps) {
+export function FounderOverview({
+  previewMode,
+}: PreviewProps) {
   const metrics = [
     {
-      label: "Active users",
-      value: "Not connected",
+      label: 'Active users',
+      value: 'Not connected',
       Icon: Users,
     },
     {
-      label: "Schools using Catlas",
-      value: "Not connected",
+      label: 'Schools using Catlas',
+      value: 'Not connected',
       Icon: School,
     },
     {
-      label: "Open feedback",
-      value: "Not connected",
+      label: 'Open feedback',
+      value: 'Not connected',
       Icon: MessageSquare,
     },
     {
-      label: "Reported problems",
-      value: "Not connected",
+      label: 'Reported problems',
+      value: 'Not connected',
       Icon: FileText,
     },
   ];
@@ -48,7 +52,9 @@ export function FounderOverview({ previewMode }: PreviewProps) {
     >
       <section aria-label="Platform totals" className="mt-8">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {metrics.map(({ label, value, Icon }) => (
+          {metrics.map(({
+            label, value, Icon,
+          }) => (
             <article
               className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
               key={label}
@@ -102,7 +108,9 @@ export function FounderOverview({ previewMode }: PreviewProps) {
   );
 }
 
-export function FounderSchoolsPage({ previewMode }: PreviewProps) {
+export function FounderSchoolsPage({
+  previewMode,
+}: PreviewProps) {
   return (
     <FounderPageLayout
       previewMode={previewMode}
@@ -163,10 +171,12 @@ export function FounderSchoolsPage({ previewMode }: PreviewProps) {
   );
 }
 
-export function FounderFeedbackPage({ previewMode }: PreviewProps) {
+export function FounderFeedbackPage({
+  previewMode,
+}: PreviewProps) {
   return (
     <CollectionPage
-      columns={["Submitted", "School", "Category", "Status"]}
+      columns={['Submitted', 'School', 'Category', 'Status']}
       description="Feedback from the student app will appear here, including level correction requests."
       emptyMessage="No feedback records are available yet. The user feedback API is not connected."
       previewMode={previewMode}
@@ -175,10 +185,12 @@ export function FounderFeedbackPage({ previewMode }: PreviewProps) {
   );
 }
 
-export function FounderProblemsPage({ previewMode }: PreviewProps) {
+export function FounderProblemsPage({
+  previewMode,
+}: PreviewProps) {
   return (
     <CollectionPage
-      columns={["Reported", "School", "Problem type", "Location", "Status"]}
+      columns={['Reported', 'School', 'Problem type', 'Location', 'Status']}
       description="Review app bug reports and route location reports to the relevant school."
       emptyMessage="No problem reports are available yet. The reports API is not connected."
       previewMode={previewMode}
@@ -187,10 +199,12 @@ export function FounderProblemsPage({ previewMode }: PreviewProps) {
   );
 }
 
-export function FounderAuditLogPage({ previewMode }: PreviewProps) {
+export function FounderAuditLogPage({
+  previewMode,
+}: PreviewProps) {
   return (
     <CollectionPage
-      columns={["Time", "Actor", "Action", "Record", "School"]}
+      columns={['Time', 'Actor', 'Action', 'Record', 'School']}
       description="Review platform actions and administrative changes across schools."
       emptyMessage="Audit entries will appear here when the audit log is connected."
       previewMode={previewMode}
@@ -199,10 +213,12 @@ export function FounderAuditLogPage({ previewMode }: PreviewProps) {
   );
 }
 
-export function FounderNewsletterPage({ previewMode }: PreviewProps) {
+export function FounderNewsletterPage({
+  previewMode,
+}: PreviewProps) {
   return (
     <CollectionPage
-      columns={["Email", "Status", "Subscribed", "Confirmed"]}
+      columns={['Email', 'Status', 'Subscribed', 'Confirmed']}
       description="View newsletter subscribers and their double opt-in status."
       emptyMessage="Newsletter subscribers will appear here when the subscriber data source is connected."
       previewMode={previewMode}

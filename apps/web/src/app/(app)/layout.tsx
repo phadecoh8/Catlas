@@ -1,6 +1,12 @@
-import { redirect } from "next/navigation";
-import { AppShell } from "@/components/layout/app-shell";
-import { auth } from "@/lib/auth";
+import {
+  redirect,
+} from 'next/navigation';
+import {
+  AppShell,
+} from '@/components/layout/app-shell';
+import {
+  auth,
+} from '@/lib/auth';
 
 export default async function AppLayout({
   children,
@@ -10,11 +16,11 @@ export default async function AppLayout({
   const session = await auth();
 
   if (!session?.user.id || session.error) {
-    if (process.env.NODE_ENV !== "development") {
-      redirect("/login");
+    if (process.env.NODE_ENV !== 'development') {
+      redirect('/login');
     }
-  } else if (session.user.role !== "student") {
-    redirect(session.redirectTo || "/login");
+  } else if (session.user.role !== 'student') {
+    redirect(session.redirectTo || '/login');
   }
 
   return <AppShell>{children}</AppShell>;

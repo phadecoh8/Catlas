@@ -1,9 +1,9 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   Building2,
   FlaskConical,
   Waypoints,
-} from "lucide-react";
+} from 'lucide-react';
 
 export default function ClassroomPage() {
   return (

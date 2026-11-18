@@ -1,6 +1,10 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { ThemeChoices } from "@/components/layout/theme-toggle";
+import Link from 'next/link';
+import {
+  ArrowLeft,
+} from 'lucide-react';
+import {
+  ThemeChoices,
+} from '@/components/layout/theme-toggle';
 
 export default function ThemeSettingsPage() {
   return (

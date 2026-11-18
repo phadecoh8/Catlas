@@ -1,10 +1,12 @@
-import Link from "next/link";
+import Link from 'next/link';
 
 type RoutePlaceholderProps = {
   title: string;
 };
 
-export function RoutePlaceholder({ title }: RoutePlaceholderProps) {
+export function RoutePlaceholder({
+  title,
+}: RoutePlaceholderProps) {
   return (
     <main className="mx-auto flex min-h-[60vh] max-w-3xl flex-col justify-center px-5 py-12 text-[var(--color-text)]">
       <p className="text-sm font-semibold uppercase tracking-wide text-[var(--color-primary)]">

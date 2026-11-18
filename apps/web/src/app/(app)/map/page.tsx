@@ -1,5 +1,7 @@
-import Link from "next/link";
-import { Map } from "lucide-react";
+import Link from 'next/link';
+import {
+  Map,
+} from 'lucide-react';
 
 export default function MapPage() {
   return (

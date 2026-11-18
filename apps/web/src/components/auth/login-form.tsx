@@ -1,44 +1,52 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { getSession, signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { CatlasLogo } from "@/components/layout/logo";
-import { recordImportantActivity } from "@/lib/site-activity";
+import Link from 'next/link';
+import {
+  getSession, signIn,
+} from 'next-auth/react';
+import {
+  useRouter,
+} from 'next/navigation';
+import {
+  useState, type FormEvent,
+} from 'react';
+import {
+  CatlasLogo,
+} from '@/components/layout/logo';
+import {
+  recordImportantActivity,
+} from '@/lib/site-activity';
 
 export function LoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+    setError('');
     setIsSubmitting(true);
 
     try {
-      const result = await signIn("student", {
+      const result = await signIn('student', {
         email,
         password,
         redirect: false,
       });
 
       if (!result?.ok) {
-        setError(
-          "Sign in failed. Check your email and password, and verify your email address.",
-        );
+        setError('Sign in failed. Check your email and password, and verify your email address.');
         return;
       }
 
       const session = await getSession();
-      recordImportantActivity("AUTH", "Student sign-in succeeded");
-      router.replace(session?.redirectTo || "/home");
+      recordImportantActivity('AUTH', 'Student sign-in succeeded');
+      router.replace(session?.redirectTo || '/home');
       router.refresh();
     } catch {
-      setError("Sign in is unavailable right now. Try again shortly.");
+      setError('Sign in is unavailable right now. Try again shortly.');
     } finally {
       setIsSubmitting(false);
     }
@@ -90,7 +98,7 @@ export function LoginForm() {
             disabled={isSubmitting}
             type="submit"
           >
-            {isSubmitting ? "Signing in..." : "Sign in"}
+            {isSubmitting ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
         <p className="auth-form-note">

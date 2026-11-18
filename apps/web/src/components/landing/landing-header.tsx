@@ -1,7 +1,9 @@
-import Image from "next/image";
-import Link from "next/link";
+import Image from 'next/image';
+import Link from 'next/link';
 
-import { ScrollLink } from "@/components/landing/scroll-link";
+import {
+  ScrollLink,
+} from '@/components/landing/scroll-link';
 
 export function LandingHeader() {
   return (

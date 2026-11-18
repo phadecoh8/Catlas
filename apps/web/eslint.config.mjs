@@ -17,7 +17,7 @@ export default tseslint.config(
     rules: {
       '@stylistic/function-paren-newline': [
         'error',
-        'multiline',
+        'multiline-arguments',
       ],
       '@stylistic/function-call-argument-newline': [
         'error',
@@ -44,6 +44,14 @@ export default tseslint.config(
         {
           code: 80,
           ignoreUrls: true,
+          ignoreStrings: true,
+          ignoreTemplateLiterals: true,
+        },
+      ],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
         },
       ],
       '@stylistic/indent': [
@@ -62,6 +70,7 @@ export default tseslint.config(
         'error',
         'always-multiline',
       ],
+      '@stylistic/no-trailing-spaces': 'error',
     },
   },
 );

@@ -1,5 +1,9 @@
-import { SignJWT, jwtVerify } from "jose";
-import { unauthorized } from "./errors.js";
+import {
+  SignJWT, jwtVerify,
+} from 'jose';
+import {
+  unauthorized,
+} from './errors.js';
 
 export type AccessTokenClaims = {
   userId: string;
@@ -14,9 +18,7 @@ function secret(): Uint8Array {
   const value = process.env.JWT_ACCESS_SECRET;
 
   if (!value || value.length < 32) {
-    throw new Error(
-      "JWT_ACCESS_SECRET must be set to at least 32 characters.",
-    );
+    throw new Error('JWT_ACCESS_SECRET must be set to at least 32 characters.');
   }
 
   return new TextEncoder().encode(value);
@@ -29,7 +31,9 @@ export async function signAccessToken(
     schoolId: claims.schoolId,
     role: claims.role,
   })
-    .setProtectedHeader({ alg: "HS256" })
+    .setProtectedHeader({
+      alg: 'HS256',
+    })
     .setSubject(claims.userId)
     .setIssuedAt()
     .setExpirationTime(`${ACCESS_TTL_SECONDS}s`)
@@ -39,14 +43,18 @@ export async function signAccessToken(
 export async function verifyAccessToken(
   token: string,
 ): Promise<AccessTokenClaims> {
-  const { payload } = await jwtVerify(token, secret());
+  const {
+    payload,
+  } = await jwtVerify(token, secret());
 
-  const { sub, schoolId, role } = payload;
+  const {
+    sub, schoolId, role,
+  } = payload;
 
   if (
-    typeof sub !== "string" ||
-    typeof schoolId !== "string" ||
-    typeof role !== "string"
+    typeof sub !== 'string' ||
+    typeof schoolId !== 'string' ||
+    typeof role !== 'string'
   ) {
     throw unauthorized();
   }
@@ -58,11 +66,13 @@ export async function verifyAccessToken(
   };
 }
 
-export async function signRefreshToken(
-  userId: string,
-): Promise<string> {
-  return new SignJWT({ type: "refresh" })
-    .setProtectedHeader({ alg: "HS256" })
+export async function signRefreshToken(userId: string): Promise<string> {
+  return new SignJWT({
+    type: 'refresh',
+  })
+    .setProtectedHeader({
+      alg: 'HS256',
+    })
     .setSubject(userId)
     .setIssuedAt()
     .setExpirationTime(`${REFRESH_TTL_SECONDS}s`)

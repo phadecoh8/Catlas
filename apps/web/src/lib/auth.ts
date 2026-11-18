@@ -1,5 +1,5 @@
-import NextAuth from "next-auth";
-import Credentials from "next-auth/providers/credentials";
+import NextAuth from 'next-auth';
+import Credentials from 'next-auth/providers/credentials';
 
 type SupabaseTokenResponse = {
   access_token?: string;
@@ -32,43 +32,47 @@ type ApiLoginResponse = {
 };
 
 const dashboardByRole: Record<string, string> = {
-  founder: "/admin/founder",
-  vc: "/admin/vc",
-  dean: "/admin/dean",
-  hod: "/admin/department",
-  committee: "/admin/department",
-  governor: "/admin/governor",
-  class_governor: "/admin/governor",
-  department_committee: "/admin/department",
-  student: "/home",
+  founder: '/admin/founder',
+  vc: '/admin/vc',
+  dean: '/admin/dean',
+  hod: '/admin/department',
+  committee: '/admin/department',
+  governor: '/admin/governor',
+  class_governor: '/admin/governor',
+  department_committee: '/admin/department',
+  student: '/home',
 };
 
 function getAdminDashboardPath(role: string) {
   return dashboardByRole[role.toLowerCase()];
 }
 
-async function authorizeAdmin(
-  credentials: Partial<Record<string, unknown>>,
-) {
+async function authorizeAdmin(credentials: Partial<Record<string, unknown>>) {
   const challengeToken = credentials.challengeToken;
-  const isTwoFactor = typeof challengeToken === "string";
-  const endpoint = isTwoFactor ? "2fa/verify" : "login";
+  const isTwoFactor = typeof challengeToken === 'string';
+  const endpoint = isTwoFactor ? '2fa/verify' : 'login';
   const body = isTwoFactor
-    ? { challengeToken, code: credentials.code }
-    : { email: credentials.email, password: credentials.password };
+    ? {
+      challengeToken,
+      code: credentials.code,
+    }
+    : {
+      email: credentials.email,
+      password: credentials.password,
+    };
   const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim()
-    || "http://localhost:4000";
+    || 'http://localhost:4000';
 
   try {
     const response = await fetch(
-      `${apiUrl.replace(/\/$/, "")}/api/v1/auth/${endpoint}`,
+      `${apiUrl.replace(/\/$/, '')}/api/v1/auth/${endpoint}`,
       {
-        method: "POST",
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify(body),
-        cache: "no-store",
+        cache: 'no-store',
         signal: AbortSignal.timeout(10_000),
       },
     );
@@ -91,11 +95,11 @@ async function authorizeAdmin(
       role,
       accessToken,
       refreshToken,
-      provider: "admin" as const,
+      provider: 'admin' as const,
       mfaVerified: isTwoFactor,
       accessTokenExpires: Date.now() + 15 * 60 * 1000,
       mustChangePassword,
-      redirectTo: mustChangePassword ? "/change-password" : rolePath,
+      redirectTo: mustChangePassword ? '/change-password' : rolePath,
     };
   } catch {
     return null;
@@ -111,7 +115,7 @@ function getSupabaseConfig() {
   }
 
   return {
-    url: url.replace(/\/$/, ""),
+    url: url.replace(/\/$/, ''),
     key,
   };
 }
@@ -124,13 +128,15 @@ async function refreshSession(refreshToken: string) {
     const response = await fetch(
       `${config.url}/auth/v1/token?grant_type=refresh_token`,
       {
-        method: "POST",
+        method: 'POST',
         headers: {
           apikey: config.key,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ refresh_token: refreshToken }),
-        cache: "no-store",
+        body: JSON.stringify({
+          refresh_token: refreshToken,
+        }),
+        cache: 'no-store',
         signal: AbortSignal.timeout(10_000),
       },
     );
@@ -144,18 +150,20 @@ async function refreshSession(refreshToken: string) {
 
 async function refreshAdminSession(refreshToken: string) {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim()
-    || "http://localhost:4000";
+    || 'http://localhost:4000';
 
   try {
     const response = await fetch(
-      `${apiUrl.replace(/\/$/, "")}/api/v1/auth/refresh`,
+      `${apiUrl.replace(/\/$/, '')}/api/v1/auth/refresh`,
       {
-        method: "POST",
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ refreshToken }),
-        cache: "no-store",
+        body: JSON.stringify({
+          refreshToken,
+        }),
+        cache: 'no-store',
         signal: AbortSignal.timeout(10_000),
       },
     );
@@ -167,23 +175,31 @@ async function refreshAdminSession(refreshToken: string) {
   }
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const {
+  handlers, auth, signIn, signOut,
+} = NextAuth({
   providers: [
     Credentials({
-      id: "credentials",
+      id: 'credentials',
       credentials: {
-        email: {},
-        password: {},
-        challengeToken: {},
-        code: {},
+        email: {
+        },
+        password: {
+        },
+        challengeToken: {
+        },
+        code: {
+        },
       },
       authorize: authorizeAdmin,
     }),
     Credentials({
-      id: "student",
+      id: 'student',
       credentials: {
-        email: {},
-        password: {},
+        email: {
+        },
+        password: {
+        },
       },
       async authorize(credentials) {
         const config = getSupabaseConfig();
@@ -192,8 +208,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         if (
           !config ||
-          typeof email !== "string" ||
-          typeof password !== "string"
+          typeof email !== 'string' ||
+          typeof password !== 'string'
         ) {
           return null;
         }
@@ -202,13 +218,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const response = await fetch(
             `${config.url}/auth/v1/token?grant_type=password`,
             {
-              method: "POST",
+              method: 'POST',
               headers: {
                 apikey: config.key,
-                "Content-Type": "application/json",
+                'Content-Type': 'application/json',
               },
-              body: JSON.stringify({ email, password }),
-              cache: "no-store",
+              body: JSON.stringify({
+                email,
+                password,
+              }),
+              cache: 'no-store',
               signal: AbortSignal.timeout(10_000),
             },
           );
@@ -228,7 +247,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 apikey: config.key,
                 Authorization: `Bearer ${result.access_token}`,
               },
-              cache: "no-store",
+              cache: 'no-store',
               signal: AbortSignal.timeout(10_000),
             },
           );
@@ -246,11 +265,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             email,
             name: [profile?.first_name, profile?.surname]
               .filter(Boolean)
-              .join(" "),
+              .join(' '),
             role,
             accessToken: result.access_token,
             refreshToken: result.refresh_token,
-            provider: "student" as const,
+            provider: 'student' as const,
             mfaVerified: false,
             accessTokenExpires: Date.now() + (result.expires_in ?? 3600) * 1000,
             mustChangePassword: false,
@@ -263,14 +282,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   pages: {
-    signIn: "/login",
+    signIn: '/login',
   },
   session: {
-    strategy: "jwt",
+    strategy: 'jwt',
     maxAge: 60 * 60 * 24 * 30,
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({
+      token, user,
+    }) {
       if (user) {
         token.role = user.role;
         token.accessToken = user.accessToken;
@@ -283,24 +304,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
 
       if (
-        typeof token.accessTokenExpires === "number" &&
+        typeof token.accessTokenExpires === 'number' &&
         Date.now() < token.accessTokenExpires - 30_000
       ) {
         return token;
       }
 
-      if (typeof token.refreshToken !== "string") {
+      if (typeof token.refreshToken !== 'string') {
         return token;
       }
 
-      const refreshed = token.authProvider === "admin"
+      const refreshed = token.authProvider === 'admin'
         ? await refreshAdminSession(token.refreshToken)
         : await refreshSession(token.refreshToken);
       const accessToken = refreshed?.access_token ?? refreshed?.accessToken;
       const refreshToken = refreshed?.refresh_token ?? refreshed?.refreshToken;
 
       if (!accessToken || !refreshToken) {
-        token.sessionError = "RefreshTokenError";
+        token.sessionError = 'RefreshTokenError';
         return token;
       }
 
@@ -311,18 +332,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       delete token.sessionError;
       return token;
     },
-    session({ session, token }) {
-      session.user.id = token.sub ?? "";
-      session.user.role = typeof token.role === "string" ? token.role : "";
-      if (token.authProvider === "student" || token.authProvider === "admin") {
+    session({
+      session, token,
+    }) {
+      session.user.id = token.sub ?? '';
+      session.user.role = typeof token.role === 'string' ? token.role : '';
+      if (token.authProvider === 'student' || token.authProvider === 'admin') {
         session.user.provider = token.authProvider;
       }
       session.user.mfaVerified = token.mfaVerified === true;
       session.user.mustChangePassword = token.mustChangePassword === true;
-      session.error = typeof token.sessionError === "string"
+      session.error = typeof token.sessionError === 'string'
         ? token.sessionError
         : undefined;
-      session.redirectTo = typeof token.redirectTo === "string"
+      session.redirectTo = typeof token.redirectTo === 'string'
         ? token.redirectTo
         : undefined;
 
@@ -331,24 +354,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   events: {
     async signOut(message) {
-      const token = "token" in message ? message.token : null;
+      const token = 'token' in message ? message.token : null;
 
-      if (typeof token?.refreshToken !== "string") return;
+      if (typeof token?.refreshToken !== 'string') return;
 
-      if (token.authProvider === "admin") {
+      if (token.authProvider === 'admin') {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim()
-          || "http://localhost:4000";
+          || 'http://localhost:4000';
 
         try {
           await fetch(
-            `${apiUrl.replace(/\/$/, "")}/api/v1/auth/logout`,
+            `${apiUrl.replace(/\/$/, '')}/api/v1/auth/logout`,
             {
-              method: "POST",
+              method: 'POST',
               headers: {
-                "Content-Type": "application/json",
+                'Content-Type': 'application/json',
               },
-              body: JSON.stringify({ refreshToken: token.refreshToken }),
-              cache: "no-store",
+              body: JSON.stringify({
+                refreshToken: token.refreshToken,
+              }),
+              cache: 'no-store',
               signal: AbortSignal.timeout(8_000),
             },
           );
@@ -360,16 +385,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
 
       const config = getSupabaseConfig();
-      if (!config || typeof token.accessToken !== "string") return;
+      if (!config || typeof token.accessToken !== 'string') return;
 
       try {
         await fetch(`${config.url}/auth/v1/logout`, {
-          method: "POST",
+          method: 'POST',
           headers: {
             apikey: config.key,
             Authorization: `Bearer ${token.accessToken}`,
           },
-          cache: "no-store",
+          cache: 'no-store',
           signal: AbortSignal.timeout(8_000),
         });
       } catch {

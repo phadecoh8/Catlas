@@ -1,10 +1,12 @@
-import type { MetadataRoute } from "next";
+import type {
+  MetadataRoute,
+} from 'next';
 
 function getSiteUrl() {
   const configuredUrl = process.env.SITE_URL;
 
   if (configuredUrl) {
-    return configuredUrl.replace(/\/$/, "");
+    return configuredUrl.replace(/\/$/, '');
   }
 
   const vercelHost = process.env.VERCEL_URL;
@@ -13,7 +15,7 @@ function getSiteUrl() {
     return `https://${vercelHost}`;
   }
 
-  return "http://localhost:3000";
+  return 'http://localhost:3000';
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {

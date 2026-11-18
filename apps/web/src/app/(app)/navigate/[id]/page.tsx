@@ -1,12 +1,18 @@
-import Link from "next/link";
-import { ArrowLeft, MapPin } from "lucide-react";
+import Link from 'next/link';
+import {
+  ArrowLeft, MapPin,
+} from 'lucide-react';
 
 export default async function NavigatePage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{
+    id: string
+  }>;
 }) {
-  const { id } = await params;
+  const {
+    id,
+  } = await params;
 
   return (
     <main className="app-screen map-pending-screen">

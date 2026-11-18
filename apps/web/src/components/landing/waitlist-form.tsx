@@ -1,48 +1,46 @@
-"use client";
+'use client';
 
 import {
   type FormEvent,
   useId,
   useRef,
   useState,
-} from "react";
+} from 'react';
 
-type SubmissionState = "idle" | "submitting" | "success" | "error";
+type SubmissionState = 'idle' | 'submitting' | 'success' | 'error';
 
 const LEVELS = [100, 200, 300, 400, 500, 600];
 
 export function WaitlistForm() {
-  const [submissionState, setSubmissionState] = useState<SubmissionState>(
-    "idle",
-  );
-  const [message, setMessage] = useState("");
+  const [submissionState, setSubmissionState] = useState<SubmissionState>('idle');
+  const [message, setMessage] = useState('');
   const formStartedAt = useRef(Date.now());
   const formId = useId();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmissionState("submitting");
-    setMessage("");
+    setSubmissionState('submitting');
+    setMessage('');
 
     const formElement = event.currentTarget;
     const formData = new FormData(formElement);
     const payload = {
-      name: formData.get("name"),
-      school: formData.get("school"),
-      faculty: formData.get("faculty"),
-      department: formData.get("department"),
-      level: formData.get("level"),
-      email: formData.get("email"),
-      consent: formData.get("consent") === "on",
-      website: formData.get("website"),
+      name: formData.get('name'),
+      school: formData.get('school'),
+      faculty: formData.get('faculty'),
+      department: formData.get('department'),
+      level: formData.get('level'),
+      email: formData.get('email'),
+      consent: formData.get('consent') === 'on',
+      website: formData.get('website'),
       startedAt: formStartedAt.current,
     };
 
     try {
-      const response = await fetch("/api/waitlist", {
-        method: "POST",
+      const response = await fetch('/api/waitlist', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify(payload),
       });
@@ -51,17 +49,17 @@ export function WaitlistForm() {
       };
 
       if (!response.ok) {
-        setSubmissionState("error");
-        setMessage(result.message ?? "We could not submit your request.");
+        setSubmissionState('error');
+        setMessage(result.message ?? 'We could not submit your request.');
         return;
       }
 
-      setSubmissionState("success");
-      setMessage(result.message ?? "You are on the list.");
+      setSubmissionState('success');
+      setMessage(result.message ?? 'You are on the list.');
       formElement.reset();
     } catch {
-      setSubmissionState("error");
-      setMessage("We could not submit your request. Please try again.");
+      setSubmissionState('error');
+      setMessage('We could not submit your request. Please try again.');
     }
   }
 
@@ -181,7 +179,7 @@ export function WaitlistForm() {
         />
         <span>
           I agree to the <a href="/privacy-policy">Privacy Policy</a>
-          {" and "}
+          {' and '}
           <a href="/terms-of-service">Terms of Service</a>.
         </span>
       </label>
@@ -200,7 +198,7 @@ export function WaitlistForm() {
         />
       </label>
 
-      {submissionState === "error" ? (
+      {submissionState === 'error' ? (
         <p
           className="waitlist-message error"
           role="alert"
@@ -209,7 +207,7 @@ export function WaitlistForm() {
         </p>
       ) : null}
 
-      {submissionState === "success" ? (
+      {submissionState === 'success' ? (
         <p
           className="waitlist-message success"
           role="status"
@@ -220,12 +218,12 @@ export function WaitlistForm() {
 
       <button
         className="button waitlist-submit"
-        disabled={submissionState === "submitting"}
+        disabled={submissionState === 'submitting'}
         type="submit"
       >
-        {submissionState === "submitting"
-          ? "Submitting..."
-          : "Join waitlist"}
+        {submissionState === 'submitting'
+          ? 'Submitting...'
+          : 'Join waitlist'}
       </button>
     </form>
   );

@@ -1,4 +1,6 @@
-import { RoutePlaceholder } from "@/components/layout/route-placeholder";
+import {
+  RoutePlaceholder,
+} from '@/components/layout/route-placeholder';
 
 export default function PlaceholderPage() {
   return <RoutePlaceholder title="Two Factor" />;

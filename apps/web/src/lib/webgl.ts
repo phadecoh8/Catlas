@@ -4,10 +4,10 @@ export function getWebGL2Context(
   let context: WebGL2RenderingContext | null;
 
   try {
-    context = canvas.getContext("webgl2", {
+    context = canvas.getContext('webgl2', {
       alpha: true,
       antialias: true,
-      powerPreference: "low-power",
+      powerPreference: 'low-power',
     });
   } catch {
     return null;

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   Accessibility,
   Bell,
@@ -10,9 +10,13 @@ import {
   UserRoundPlus,
   UserRound,
   type LucideIcon,
-} from "lucide-react";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { SignOutButton } from "@/components/auth/sign-out-button";
+} from 'lucide-react';
+import {
+  ThemeToggle,
+} from '@/components/layout/theme-toggle';
+import {
+  SignOutButton,
+} from '@/components/auth/sign-out-button';
 
 function PreferenceRow({
   Icon,

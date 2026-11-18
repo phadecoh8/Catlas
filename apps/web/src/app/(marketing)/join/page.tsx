@@ -1,14 +1,26 @@
-import type { Metadata } from "next";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
-import { LandingFooter } from "@/components/landing/landing-footer";
-import { WaitlistForm } from "@/components/landing/waitlist-form";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { CatlasLogo } from "@/components/layout/logo";
+import type {
+  Metadata,
+} from 'next';
+import {
+  ArrowLeft, ShieldCheck,
+} from 'lucide-react';
+import {
+  LandingFooter,
+} from '@/components/landing/landing-footer';
+import {
+  WaitlistForm,
+} from '@/components/landing/waitlist-form';
+import {
+  ThemeToggle,
+} from '@/components/layout/theme-toggle';
+import {
+  CatlasLogo,
+} from '@/components/layout/logo';
 
 export const metadata: Metadata = {
-  title: "Join the waitlist | Catlas",
+  title: 'Join the waitlist | Catlas',
   description:
-    "Tell us where you study so we can bring Catlas to your campus.",
+    'Tell us where you study so we can bring Catlas to your campus.',
 };
 
 export default function JoinPage() {

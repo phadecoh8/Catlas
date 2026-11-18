@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   useRef,
@@ -6,13 +6,17 @@ import {
   type ChangeEvent,
   type FormEvent,
   type KeyboardEvent,
-} from "react";
-import { Mic, Plus, Send, X } from "lucide-react";
-import { CalmCatHead } from "@/components/cats/calm-cat-head";
+} from 'react';
+import {
+  Mic, Plus, Send, X,
+} from 'lucide-react';
+import {
+  CalmCatHead,
+} from '@/components/cats/calm-cat-head';
 import {
   type CatlineStoredMessage,
   createId,
-} from "@/lib/catline-history";
+} from '@/lib/catline-history';
 
 type CatlineChatProps = {
   agentName: string;
@@ -32,7 +36,7 @@ export function CatlineChat({
   onClear,
   onSend,
 }: CatlineChatProps) {
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState('');
   const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isEmpty = messages.length === 0;
@@ -51,17 +55,16 @@ export function CatlineChat({
         name: file.name,
       })),
     ]);
-    event.target.value = "";
+    event.target.value = '';
   }
 
   function removeAttachment(id: string) {
     setAttachments((current) =>
-      current.filter((attachment) => attachment.id !== id),
-    );
+      current.filter((attachment) => attachment.id !== id));
   }
 
   function clearComposer() {
-    setDraft("");
+    setDraft('');
     setAttachments([]);
   }
 
@@ -75,7 +78,7 @@ export function CatlineChat({
       return;
     }
 
-    if (text.toLowerCase() === "cmd clear") {
+    if (text.toLowerCase() === 'cmd clear') {
       clearComposer();
       onClear();
       return;
@@ -86,14 +89,14 @@ export function CatlineChat({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       event.currentTarget.form?.requestSubmit();
     }
   }
 
   return (
-    <div className={isEmpty ? "catline-chat empty" : "catline-chat"}>
+    <div className={isEmpty ? 'catline-chat empty' : 'catline-chat'}>
       <div
         aria-live="polite"
         className="catline-messages"

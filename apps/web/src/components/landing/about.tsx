@@ -1,8 +1,10 @@
 import {
   GraduationCap,
   MapPin,
-} from "lucide-react";
-import { RevealItem } from "@/components/landing/reveal";
+} from 'lucide-react';
+import {
+  RevealItem,
+} from '@/components/landing/reveal';
 
 export function About() {
   return (

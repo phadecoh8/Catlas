@@ -1,34 +1,38 @@
-"use client";
+'use client';
 
 import {
   useState,
   type ChangeEvent,
   type FormEvent,
-} from "react";
-import { ImagePlus, Send } from "lucide-react";
-import { FounderPageLayout } from "@/components/admin/founder-page-layout";
+} from 'react';
+import {
+  ImagePlus, Send,
+} from 'lucide-react';
+import {
+  FounderPageLayout,
+} from '@/components/admin/founder-page-layout';
 
 type NewsletterComposerProps = {
   previewMode: boolean;
 };
 
-export function NewsletterComposer({ previewMode }: NewsletterComposerProps) {
-  const [title, setTitle] = useState("");
-  const [subject, setSubject] = useState("");
-  const [previewText, setPreviewText] = useState("");
-  const [body, setBody] = useState("");
-  const [contentFileName, setContentFileName] = useState("");
-  const [fileName, setFileName] = useState("");
-  const [message, setMessage] = useState("");
+export function NewsletterComposer({
+  previewMode,
+}: NewsletterComposerProps) {
+  const [title, setTitle] = useState('');
+  const [subject, setSubject] = useState('');
+  const [previewText, setPreviewText] = useState('');
+  const [body, setBody] = useState('');
+  const [contentFileName, setContentFileName] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [message, setMessage] = useState('');
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
-    setFileName(file?.name ?? "");
+    setFileName(file?.name ?? '');
   }
 
-  async function handleContentFileChange(
-    event: ChangeEvent<HTMLInputElement>,
-  ) {
+  async function handleContentFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
 
     if (!file) {
@@ -41,9 +45,7 @@ export function NewsletterComposer({ previewMode }: NewsletterComposerProps) {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage(
-      "Newsletter delivery is not connected yet. Your content has not been sent.",
-    );
+    setMessage('Newsletter delivery is not connected yet. Your content has not been sent.');
   }
 
   return (
@@ -128,7 +130,7 @@ export function NewsletterComposer({ previewMode }: NewsletterComposerProps) {
             <span className="flex min-h-12 items-center gap-3 rounded-md border border-dashed border-[var(--color-border)] px-3 text-sm text-[var(--color-muted)]">
               <ImagePlus aria-hidden="true" className="h-5 w-5 shrink-0" />
               <span className="min-w-0 flex-1 truncate">
-                {fileName || "Choose an image for the newsletter"}
+                {fileName || 'Choose an image for the newsletter'}
               </span>
               <input
                 accept="image/*"
@@ -174,10 +176,10 @@ export function NewsletterComposer({ previewMode }: NewsletterComposerProps) {
               Email preview
             </p>
             <h2 className="mt-1 font-semibold">
-              {subject || "Your subject line"}
+              {subject || 'Your subject line'}
             </h2>
             <p className="mt-1 text-sm text-[var(--color-muted)]">
-              {previewText || "Inbox preview text will appear here."}
+              {previewText || 'Inbox preview text will appear here.'}
             </p>
           </div>
           <article className="p-6">
@@ -185,10 +187,10 @@ export function NewsletterComposer({ previewMode }: NewsletterComposerProps) {
               Catlas newsletter
             </p>
             <h3 className="mt-5 font-[var(--font-heading)] text-2xl font-bold">
-              {title || "Newsletter title"}
+              {title || 'Newsletter title'}
             </h3>
             <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[var(--color-muted)]">
-              {body || "Your newsletter content preview will appear here."}
+              {body || 'Your newsletter content preview will appear here.'}
             </p>
             <div className="mt-8 border-t border-[var(--color-border)] pt-4 text-xs text-[var(--color-muted)]">
               Catlas updates · Unsubscribe link will be included in the email

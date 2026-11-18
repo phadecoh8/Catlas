@@ -1,17 +1,19 @@
-"use client";
+'use client';
 
-import { Cat3D } from "@/components/cats/cat-3d";
+import {
+  Cat3D,
+} from '@/components/cats/cat-3d';
 
 type CryingCatProps = {
   className?: string;
   size?: number;
-  variant?: "crying" | "searching";
+  variant?: 'crying' | 'searching';
 };
 
 export function CryingCat({
   className,
   size = 120,
-  variant = "crying",
+  variant = 'crying',
 }: CryingCatProps) {
   return (
     <Cat3D

@@ -2,10 +2,16 @@ import type {
   NextFunction,
   Request,
   Response,
-} from "express";
-import { ZodError } from "zod";
-import { ApiError } from "../utils/errors.js";
-import { logger } from "../utils/logger.js";
+} from 'express';
+import {
+  ZodError,
+} from 'zod';
+import {
+  ApiError,
+} from '../utils/errors.js';
+import {
+  logger,
+} from '../utils/logger.js';
 
 export function errorHandler(
   error: unknown,
@@ -27,10 +33,10 @@ export function errorHandler(
   if (error instanceof ZodError) {
     response.status(400).json({
       error: {
-        code: "VALIDATION_FAILED",
-        message: "Some fields are not valid.",
+        code: 'VALIDATION_FAILED',
+        message: 'Some fields are not valid.',
         details: error.issues.map((issue) => ({
-          field: issue.path.join("."),
+          field: issue.path.join('.'),
           message: issue.message,
         })),
       },
@@ -48,13 +54,13 @@ export function errorHandler(
       route: request.originalUrl,
       err: error,
     },
-    "Unhandled request error",
+    'Unhandled request error',
   );
 
   response.status(500).json({
     error: {
-      code: "INTERNAL",
-      message: "Something went wrong.",
+      code: 'INTERNAL',
+      message: 'Something went wrong.',
       details: [],
     },
   });

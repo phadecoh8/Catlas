@@ -1,22 +1,34 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import { ThemeProvider, useTheme } from "next-themes";
-import { themeStorageKey } from "@/hooks/use-theme";
+import {
+  useEffect,
+} from 'react';
+import {
+  ThemeProvider, useTheme,
+} from 'next-themes';
+import {
+  themeStorageKey,
+} from '@/hooks/use-theme';
 
 function MigrateLightTheme() {
-  const { setTheme, theme } = useTheme();
+  const {
+    setTheme, theme,
+  } = useTheme();
 
   useEffect(() => {
-    if (theme === "light") {
-      setTheme("sepia");
+    if (theme === 'light') {
+      setTheme('sepia');
     }
   }, [setTheme, theme]);
 
   return null;
 }
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   return (
     <ThemeProvider
       attribute="data-theme"
@@ -24,13 +36,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
       enableColorScheme={false}
       enableSystem={false}
       storageKey={themeStorageKey}
-      themes={["dark", "light", "sepia", "amoled", "midnight"]}
+      themes={['dark', 'light', 'sepia', 'amoled', 'midnight']}
       value={{
-        dark: "dark",
-        light: "sepia",
-        sepia: "sepia",
-        amoled: "amoled",
-        midnight: "midnight",
+        dark: 'dark',
+        light: 'sepia',
+        sepia: 'sepia',
+        amoled: 'amoled',
+        midnight: 'midnight',
       }}
     >
       <MigrateLightTheme />

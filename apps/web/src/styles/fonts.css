@@ -4,32 +4,32 @@
 
 @font-face {
   font-display: swap;
-  font-family: "Tinos";
+  font-family: 'Tinos';
   font-style: normal;
   font-weight: 400;
-  src: url("/fonts/Tinos-Regular.woff2") format("woff2");
+  src: url('/fonts/Tinos-Regular.woff2') format('woff2');
 }
 
 @font-face {
   font-display: swap;
-  font-family: "Tinos";
+  font-family: 'Tinos';
   font-style: normal;
   font-weight: 700;
-  src: url("/fonts/Tinos-Bold.woff2") format("woff2");
+  src: url('/fonts/Tinos-Bold.woff2') format('woff2');
 }
 
 @font-face {
   font-display: swap;
-  font-family: "Arimo";
+  font-family: 'Arimo';
   font-style: normal;
   font-weight: 400;
-  src: url("/fonts/Arimo-Regular.woff2") format("woff2");
+  src: url('/fonts/Arimo-Regular.woff2') format('woff2');
 }
 
 @font-face {
   font-display: swap;
-  font-family: "Arimo";
+  font-family: 'Arimo';
   font-style: normal;
   font-weight: 700;
-  src: url("/fonts/Arimo-Bold.woff2") format("woff2");
+  src: url('/fonts/Arimo-Bold.woff2') format('woff2');
 }

@@ -1,30 +1,32 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import Link from 'next/link';
+import {
+  ArrowLeft,
+} from 'lucide-react';
 
 const events = [
   {
-    day: "06",
-    name: "Engineering career fair",
-    place: "Engineering foyer",
-    time: "10:00 am – 2:00 pm",
+    day: '06',
+    name: 'Engineering career fair',
+    place: 'Engineering foyer',
+    time: '10:00 am – 2:00 pm',
   },
   {
-    day: "09",
-    name: "Robotics showcase",
-    place: "Mechatronics Lab",
-    time: "12:00 pm – 3:00 pm",
+    day: '09',
+    name: 'Robotics showcase',
+    place: 'Mechatronics Lab',
+    time: '12:00 pm – 3:00 pm',
   },
   {
-    day: "12",
-    name: "Freshers’ campus tour",
-    place: "Senate House entrance",
-    time: "9:00 am – 11:00 am",
+    day: '12',
+    name: 'Freshers’ campus tour',
+    place: 'Senate House entrance',
+    time: '9:00 am – 11:00 am',
   },
   {
-    day: "18",
-    name: "Research & innovation",
-    place: "Engineering LT",
-    time: "1:00 pm – 4:00 pm",
+    day: '18',
+    name: 'Research & innovation',
+    place: 'Engineering LT',
+    time: '1:00 pm – 4:00 pm',
   },
 ];
 

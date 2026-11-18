@@ -2,9 +2,13 @@ import type {
   NextFunction,
   Request,
   Response,
-} from "express";
-import { forbidden, unauthorized } from "../utils/errors.js";
-import { verifyAccessToken } from "../utils/tokens.js";
+} from 'express';
+import {
+  forbidden, unauthorized,
+} from '../utils/errors.js';
+import {
+  verifyAccessToken,
+} from '../utils/tokens.js';
 
 export function requireAuth(
   request: Request,
@@ -13,12 +17,12 @@ export function requireAuth(
 ): void {
   const header = request.headers.authorization;
 
-  if (!header?.startsWith("Bearer ")) {
+  if (!header?.startsWith('Bearer ')) {
     next(unauthorized());
     return;
   }
 
-  const token = header.slice("Bearer ".length);
+  const token = header.slice('Bearer '.length);
 
   verifyAccessToken(token)
     .then((claims) => {
@@ -44,7 +48,7 @@ export function requireRole(...roles: string[]) {
     }
 
     if (!roles.includes(user.role)) {
-      next(forbidden("You do not have the right role."));
+      next(forbidden('You do not have the right role.'));
       return;
     }
 

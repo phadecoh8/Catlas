@@ -1,7 +1,13 @@
-import Link from "next/link";
-import { ArrowLeft, Upload, UserRound } from "lucide-react";
-import { DeleteAccountDialog } from "@/components/account/delete-account-dialog";
-import { mockUser } from "@/lib/mock-user";
+import Link from 'next/link';
+import {
+  ArrowLeft, Upload, UserRound,
+} from 'lucide-react';
+import {
+  DeleteAccountDialog,
+} from '@/components/account/delete-account-dialog';
+import {
+  mockUser,
+} from '@/lib/mock-user';
 
 export default function AccountPage() {
   return (

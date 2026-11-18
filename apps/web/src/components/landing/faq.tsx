@@ -1,8 +1,12 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { ChevronDown } from "lucide-react";
-import { faqItems } from "@/content/faq";
+import Link from 'next/link';
+import {
+  ChevronDown,
+} from 'lucide-react';
+import {
+  faqItems,
+} from '@/content/faq';
 
 export function Faq() {
   return (
@@ -43,7 +47,7 @@ export function Faq() {
                     {item.linkLabel}
                   </Link>
                 ) : null}
-                {item.answer ? ` ${item.answer}` : ""}
+                {item.answer ? ` ${item.answer}` : ''}
               </p>
             </details>
           );

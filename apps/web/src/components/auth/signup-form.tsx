@@ -1,10 +1,18 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { CatlasLogo } from "@/components/layout/logo";
-import { SchoolPicker } from "@/components/auth/school-picker";
+import Link from 'next/link';
+import {
+  useRouter,
+} from 'next/navigation';
+import {
+  useState, type FormEvent,
+} from 'react';
+import {
+  CatlasLogo,
+} from '@/components/layout/logo';
+import {
+  SchoolPicker,
+} from '@/components/auth/school-picker';
 
 type SignupResponse = {
   error?: string;
@@ -13,30 +21,30 @@ type SignupResponse = {
 
 export function SignupForm() {
   const router = useRouter();
-  const [surname, setSurname] = useState("");
-  const [firstName, setFirstName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [schoolId, setSchoolId] = useState("");
-  const [facultyId, setFacultyId] = useState("");
-  const [departmentId, setDepartmentId] = useState("");
-  const [level, setLevel] = useState("");
-  const [jambRegNo, setJambRegNo] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [surname, setSurname] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [schoolId, setSchoolId] = useState('');
+  const [facultyId, setFacultyId] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
+  const [level, setLevel] = useState('');
+  const [jambRegNo, setJambRegNo] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [consent, setConsent] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+    setError('');
     setIsSubmitting(true);
 
     try {
-      const response = await fetch("/api/auth/signup", {
-        method: "POST",
+      const response = await fetch('/api/auth/signup', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           surname,
@@ -55,13 +63,13 @@ export function SignupForm() {
 
       const result = (await response.json()) as SignupResponse;
       if (!response.ok) {
-        setError(result.error || "We could not create the account.");
+        setError(result.error || 'We could not create the account.');
         return;
       }
 
       router.push(`/verify-email?email=${encodeURIComponent(email)}`);
     } catch {
-      setError("Account creation is unavailable right now. Try again shortly.");
+      setError('Account creation is unavailable right now. Try again shortly.');
     } finally {
       setIsSubmitting(false);
     }
@@ -123,8 +131,8 @@ export function SignupForm() {
             onFacultyChange={setFacultyId}
             onSchoolChange={(value) => {
               setSchoolId(value);
-              setFacultyId("");
-              setDepartmentId("");
+              setFacultyId('');
+              setDepartmentId('');
             }}
             schoolId={schoolId}
           />
@@ -185,7 +193,7 @@ export function SignupForm() {
             />
             <span>
               I agree to the <Link href="/privacy-policy">Privacy Policy</Link>
-              {" and "}
+              {' and '}
               <Link href="/terms-of-service">Terms of Service</Link>.
             </span>
           </label>
@@ -197,7 +205,7 @@ export function SignupForm() {
             disabled={isSubmitting}
             type="submit"
           >
-            {isSubmitting ? "Creating account..." : "Create account"}
+            {isSubmitting ? 'Creating account...' : 'Create account'}
           </button>
         </form>
         <p className="auth-form-note">

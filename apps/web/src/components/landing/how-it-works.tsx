@@ -1,20 +1,22 @@
-import { RevealItem } from "@/components/landing/reveal";
+import {
+  RevealItem,
+} from '@/components/landing/reveal';
 
 const steps = [
   {
-    number: "01",
-    title: "Search",
-    description: "Look up a building, room or campus landmark.",
+    number: '01',
+    title: 'Search',
+    description: 'Look up a building, room or campus landmark.',
   },
   {
-    number: "02",
-    title: "See inside",
-    description: "Check the building details and what is mapped there.",
+    number: '02',
+    title: 'See inside',
+    description: 'Check the building details and what is mapped there.',
   },
   {
-    number: "03",
-    title: "Find your way",
-    description: "Follow the 2D walking route to your destination.",
+    number: '03',
+    title: 'Find your way',
+    description: 'Follow the 2D walking route to your destination.',
   },
 ];
 

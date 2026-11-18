@@ -1,6 +1,8 @@
-"use client";
+'use client';
 
-import { useState } from "react";
+import {
+  useState,
+} from 'react';
 import {
   Bot,
   Check,
@@ -10,10 +12,16 @@ import {
   SquarePen,
   Trash2,
   X,
-} from "lucide-react";
-import { CatlasLogo } from "@/components/layout/logo";
-import { CATLINE_AGENTS } from "@/components/assistant/catline-agents";
-import type { CatlineConversation } from "@/lib/catline-history";
+} from 'lucide-react';
+import {
+  CatlasLogo,
+} from '@/components/layout/logo';
+import {
+  CATLINE_AGENTS,
+} from '@/components/assistant/catline-agents';
+import type {
+  CatlineConversation,
+} from '@/lib/catline-history';
 
 type CatlineSidebarProps = {
   activeId: string | null;
@@ -30,16 +38,17 @@ type CatlineSidebarProps = {
 };
 
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const parts = name.trim().split(/\s+/)
+    .filter(Boolean);
 
   if (parts.length === 0) {
-    return "?";
+    return '?';
   }
 
   return parts
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
-    .join("");
+    .join('');
 }
 
 export function CatlineSidebar({
@@ -58,7 +67,7 @@ export function CatlineSidebar({
   const [agentsOpen, setAgentsOpen] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
-  const [renameDraft, setRenameDraft] = useState("");
+  const [renameDraft, setRenameDraft] = useState('');
 
   function chooseAgent(nextId: string) {
     onAgentChange(nextId);
@@ -83,12 +92,12 @@ export function CatlineSidebar({
     }
 
     setRenamingId(null);
-    setRenameDraft("");
+    setRenameDraft('');
   }
 
   function cancelRename() {
     setRenamingId(null);
-    setRenameDraft("");
+    setRenameDraft('');
   }
 
   function removeChat(conversationId: string) {
@@ -106,7 +115,7 @@ export function CatlineSidebar({
           type="button"
         />
       )}
-      <aside className={open ? "catline-sidebar open" : "catline-sidebar"}>
+      <aside className={open ? 'catline-sidebar open' : 'catline-sidebar'}>
         <div className="catline-sidebar-top">
           <span className="catline-sidebar-brand">
             <CatlasLogo className="catline-sidebar-logo" />
@@ -188,8 +197,8 @@ export function CatlineSidebar({
             conversations.map((conversation) => {
               const isActive = conversation.id === activeId;
               const entryClassName = isActive
-                ? "catline-history-entry active"
-                : "catline-history-entry";
+                ? 'catline-history-entry active'
+                : 'catline-history-entry';
 
               if (renamingId === conversation.id) {
                 return (
@@ -204,11 +213,11 @@ export function CatlineSidebar({
                         setRenameDraft(event.target.value)
                       }
                       onKeyDown={(event) => {
-                        if (event.key === "Enter") {
+                        if (event.key === 'Enter') {
                           commitRename(conversation.id);
                         }
 
-                        if (event.key === "Escape") {
+                        if (event.key === 'Escape') {
                           cancelRename();
                         }
                       }}
@@ -234,11 +243,9 @@ export function CatlineSidebar({
                     aria-label={`Options for ${conversation.title}`}
                     className="catline-history-menu-trigger"
                     onClick={() =>
-                      setOpenMenuId(
-                        openMenuId === conversation.id
-                          ? null
-                          : conversation.id,
-                      )
+                      setOpenMenuId(openMenuId === conversation.id
+                        ? null
+                        : conversation.id)
                     }
                     type="button"
                   >

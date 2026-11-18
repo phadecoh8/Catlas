@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
 import {
   motion,
   useReducedMotion,
-} from "motion/react";
+} from 'motion/react';
 import {
   useEffect,
   useState,
   type ReactNode,
-} from "react";
+} from 'react';
 
 type RevealProps = {
   children: ReactNode;
@@ -40,7 +40,10 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
+      initial={reduceMotion ? false : {
+        opacity: 0,
+        y: 22,
+      }}
       transition={{
         duration: 0.55,
         ease: [0.22, 1, 0.36, 1],
@@ -50,7 +53,10 @@ export function Reveal({
         amount: 0.16,
         once: true,
       }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      whileInView={reduceMotion ? undefined : {
+        opacity: 1,
+        y: 0,
+      }}
     >
       {children}
     </motion.div>
@@ -75,7 +81,11 @@ export function RevealItem({
   return (
     <motion.div
       className={className}
-      initial={reduceMotion ? false : { opacity: 0, y: 28, scale: 0.985 }}
+      initial={reduceMotion ? false : {
+        opacity: 0,
+        y: 28,
+        scale: 0.985,
+      }}
       transition={{
         duration: 0.65,
         ease: [0.22, 1, 0.36, 1],
@@ -87,7 +97,11 @@ export function RevealItem({
       }}
       whileInView={reduceMotion
         ? undefined
-        : { opacity: 1, y: 0, scale: 1 }}
+        : {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+        }}
     >
       {children}
     </motion.div>

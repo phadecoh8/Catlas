@@ -1,23 +1,27 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { Check, SlidersHorizontal, X } from "lucide-react";
+import {
+  useState,
+} from 'react';
+import {
+  Check, SlidersHorizontal, X,
+} from 'lucide-react';
 
 export function SearchFilters() {
   const [open, setOpen] = useState(false);
-  const [placeType, setPlaceType] = useState("All places");
-  const [distance, setDistance] = useState("Any");
+  const [placeType, setPlaceType] = useState('All places');
+  const [distance, setDistance] = useState('Any');
   const [openNow, setOpenNow] = useState(false);
   const [stepFree, setStepFree] = useState(true);
 
   const placeTypes = [
-    "All places",
-    "Buildings",
-    "Classrooms",
-    "Libraries",
-    "Labs",
+    'All places',
+    'Buildings',
+    'Classrooms',
+    'Libraries',
+    'Labs',
   ];
-  const distances = ["Any", "5 min", "10 min"];
+  const distances = ['Any', '5 min', '10 min'];
 
   return (
     <>
@@ -60,7 +64,7 @@ export function SearchFilters() {
                 {placeTypes.map((option) => (
                   <button
                     aria-pressed={placeType === option}
-                    className={`filter-chip${placeType === option ? " selected" : ""}`}
+                    className={`filter-chip${placeType === option ? ' selected' : ''}`}
                     key={option}
                     onClick={() => setPlaceType(option)}
                     type="button"
@@ -78,7 +82,7 @@ export function SearchFilters() {
                 {distances.map((option) => (
                   <button
                     aria-pressed={distance === option}
-                    className={`filter-chip${distance === option ? " selected" : ""}`}
+                    className={`filter-chip${distance === option ? ' selected' : ''}`}
                     key={option}
                     onClick={() => setDistance(option)}
                     type="button"
@@ -121,8 +125,8 @@ export function SearchFilters() {
               <button
                 className="filter-reset"
                 onClick={() => {
-                  setPlaceType("All places");
-                  setDistance("Any");
+                  setPlaceType('All places');
+                  setDistance('Any');
                   setOpenNow(false);
                   setStepFree(true);
                 }}

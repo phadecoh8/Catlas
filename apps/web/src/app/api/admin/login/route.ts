@@ -1,9 +1,16 @@
-import { NextResponse } from "next/server";
-import { z } from "zod";
+import {
+  NextResponse,
+} from 'next/server';
+import {
+  z,
+} from 'zod';
 
 const credentialsSchema = z.object({
-  email: z.string().trim().email().max(254),
-  password: z.string().min(1).max(256),
+  email: z.string().trim()
+    .email()
+    .max(254),
+  password: z.string().min(1)
+    .max(256),
 });
 
 type LoginChallengeResponse = {
@@ -15,7 +22,7 @@ type LoginChallengeResponse = {
 function getApiUrl() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
 
-  return (apiUrl || "http://localhost:4000").replace(/\/$/, "");
+  return (apiUrl || 'http://localhost:4000').replace(/\/$/, '');
 }
 
 export async function POST(request: Request) {
@@ -26,7 +33,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       {
-        message: "Enter your admin email and password.",
+        message: 'Enter your admin email and password.',
       },
       {
         status: 400,
@@ -39,7 +46,7 @@ export async function POST(request: Request) {
   if (!parsedBody.success) {
     return NextResponse.json(
       {
-        message: "Enter your admin email and password.",
+        message: 'Enter your admin email and password.',
       },
       {
         status: 400,
@@ -53,19 +60,19 @@ export async function POST(request: Request) {
     response = await fetch(
       `${getApiUrl()}/api/v1/auth/login`,
       {
-        method: "POST",
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify(parsedBody.data),
-        cache: "no-store",
+        cache: 'no-store',
         signal: AbortSignal.timeout(10_000),
       },
     );
   } catch {
     return NextResponse.json(
       {
-        message: "Admin sign-in is temporarily unavailable.",
+        message: 'Admin sign-in is temporarily unavailable.',
       },
       {
         status: 503,
@@ -75,8 +82,8 @@ export async function POST(request: Request) {
 
   if (!response.ok) {
     const message = response.status === 429
-      ? "Too many sign-in attempts. Please wait and try again."
-      : "The email or password is incorrect.";
+      ? 'Too many sign-in attempts. Please wait and try again.'
+      : 'The email or password is incorrect.';
 
     return NextResponse.json(
       {
@@ -95,7 +102,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       {
-        message: "Admin sign-in is temporarily unavailable.",
+        message: 'Admin sign-in is temporarily unavailable.',
       },
       {
         status: 502,
@@ -106,6 +113,6 @@ export async function POST(request: Request) {
   return NextResponse.json({
     requiresTwoFactor: result.requiresTwoFactor ?? false,
     challengeToken:
-      result.challengeToken ?? result.challenge_token ?? "",
+      result.challengeToken ?? result.challenge_token ?? '',
   });
 }

@@ -1,28 +1,32 @@
-import type { Metadata } from "next";
-import "./globals.css";
-import "./home.css";
-import { Providers } from "./providers";
+import type {
+  Metadata,
+} from 'next';
+import './globals.css';
+import './home.css';
+import {
+  Providers,
+} from './providers';
 
 export const metadata: Metadata = {
-  title: "Catlas | Find your place. Find your way.",
+  title: 'Catlas | Find your place. Find your way.',
   description:
-    "Find buildings, rooms and campus landmarks, then follow a clear walking route with Catlas.",
+    'Find buildings, rooms and campus landmarks, then follow a clear walking route with Catlas.',
   icons: {
     icon: [
       {
-        url: "/favicon.ico",
-        sizes: "any",
+        url: '/favicon.ico',
+        sizes: 'any',
       },
       {
-        type: "image/png",
-        url: "/icon-192.png",
-        sizes: "192x192",
+        type: 'image/png',
+        url: '/icon-192.png',
+        sizes: '192x192',
       },
     ],
     apple: {
-      type: "image/png",
-      url: "/apple-touch-icon.png",
-      sizes: "180x180",
+      type: 'image/png',
+      url: '/apple-touch-icon.png',
+      sizes: '180x180',
     },
   },
 };

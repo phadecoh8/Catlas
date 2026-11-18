@@ -1,19 +1,23 @@
-import { Sparkles } from "lucide-react";
-import { RevealItem } from "@/components/landing/reveal";
+import {
+  Sparkles,
+} from 'lucide-react';
+import {
+  RevealItem,
+} from '@/components/landing/reveal';
 
 // Facts only: three steps, 2D maps, and the documented pilot campus.
 const stats = [
   {
-    value: "3",
-    label: "Steps to any destination",
+    value: '3',
+    label: 'Steps to any destination',
   },
   {
-    value: "2D",
-    label: "Walking routes, easy on data",
+    value: '2D',
+    label: 'Walking routes, easy on data',
   },
   {
-    value: "1",
-    label: "Pilot campus: FUOYE Ikole",
+    value: '1',
+    label: 'Pilot campus: FUOYE Ikole',
   },
 ];
 

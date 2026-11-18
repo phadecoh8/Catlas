@@ -1,5 +1,7 @@
-import Link from "next/link";
-import { ArrowLeft, Building2, ChevronRight } from "lucide-react";
+import Link from 'next/link';
+import {
+  ArrowLeft, Building2, ChevronRight,
+} from 'lucide-react';
 
 export default function CampusPage() {
   return (

@@ -2,9 +2,13 @@ import {
   ArrowRight,
   BellRing,
   MapPinned,
-} from "lucide-react";
-import { RevealItem } from "@/components/landing/reveal";
-import { ScrollLink } from "@/components/landing/scroll-link";
+} from 'lucide-react';
+import {
+  RevealItem,
+} from '@/components/landing/reveal';
+import {
+  ScrollLink,
+} from '@/components/landing/scroll-link';
 
 export function ProductPreview() {
   return (

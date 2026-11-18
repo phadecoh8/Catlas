@@ -1,5 +1,7 @@
-import Link from "next/link";
-import { ArrowLeft, MapPin } from "lucide-react";
+import Link from 'next/link';
+import {
+  ArrowLeft, MapPin,
+} from 'lucide-react';
 
 export default function NearMePage() {
   return (

@@ -1,14 +1,18 @@
-"use client";
+'use client';
 
-import { useEffect, useRef } from "react";
-import * as THREE from "three";
-import { getWebGL2Context } from "@/lib/webgl";
+import {
+  useEffect, useRef,
+} from 'react';
+import * as THREE from 'three';
+import {
+  getWebGL2Context,
+} from '@/lib/webgl';
 
 type Cat3DProps = {
-  mood: "happy" | "crying" | "searching" | "calm";
+  mood: 'happy' | 'crying' | 'searching' | 'calm';
   size: number;
   className?: string;
-  part?: "full" | "head";
+  part?: 'full' | 'head';
 };
 
 function sphere(
@@ -29,7 +33,7 @@ export function Cat3D({
   mood,
   size,
   className,
-  part = "full",
+  part = 'full',
 }: Cat3DProps) {
   const hostRef = useRef<HTMLSpanElement>(null);
 
@@ -37,14 +41,14 @@ export function Cat3D({
     const host = hostRef.current;
     if (!host) return;
 
-    const canvas = document.createElement("canvas");
-    canvas.className = "cat-3d";
+    const canvas = document.createElement('canvas');
+    canvas.className = 'cat-3d';
     canvas.width = size;
     canvas.height = size;
-    canvas.style.display = "block";
+    canvas.style.display = 'block';
     canvas.style.width = `${size}px`;
     canvas.style.height = `${size}px`;
-    canvas.setAttribute("aria-hidden", "true");
+    canvas.setAttribute('aria-hidden', 'true');
     host.appendChild(canvas);
 
     const context = getWebGL2Context(canvas);
@@ -60,7 +64,7 @@ export function Cat3D({
         antialias: true,
         canvas,
         context,
-        powerPreference: "low-power",
+        powerPreference: 'low-power',
       });
     } catch {
       canvas.remove();
@@ -70,24 +74,24 @@ export function Cat3D({
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
     const fur = new THREE.MeshStandardMaterial({
-      color: "#f2f0ec",
+      color: '#f2f0ec',
       roughness: 0.42,
     });
     const innerEar = new THREE.MeshStandardMaterial({
-      color: "#4385ed",
+      color: '#4385ed',
       roughness: 0.5,
     });
     const face = new THREE.MeshStandardMaterial({
-      color: "#343844",
+      color: '#343844',
       roughness: 0.3,
     });
     const blue = new THREE.MeshStandardMaterial({
-      color: "#3c8df2",
+      color: '#3c8df2',
       roughness: 0.24,
       metalness: 0.08,
     });
     const rig = new THREE.Group();
-    const headOnly = part === "head";
+    const headOnly = part === 'head';
     const head = new THREE.Group();
     head.position.set(0, 0.27, 0.25);
     head.add(sphere(fur, [0.4, 0.37, 0.31], [0, 0, 0.04]));
@@ -110,18 +114,18 @@ export function Cat3D({
     }
 
     const eyes = new THREE.MeshStandardMaterial({
-      color: mood === "calm" ? "#b78b32" : "#24262c",
+      color: mood === 'calm' ? '#b78b32' : '#24262c',
       roughness: 0.2,
     });
     const eyeMeshes: THREE.Mesh[] = [];
     for (const x of [-0.145, 0.145]) {
       const eye = sphere(
         eyes,
-        [0.042, mood === "calm" ? 0.09 : 0.07, 0.025],
-        [x, mood === "crying" ? 0.01 : -0.02, 0.335],
+        [0.042, mood === 'calm' ? 0.09 : 0.07, 0.025],
+        [x, mood === 'crying' ? 0.01 : -0.02, 0.335],
       );
       head.add(eye);
-      if (mood === "calm") {
+      if (mood === 'calm') {
         eye.scale.y = 0.018;
       }
       eyeMeshes.push(eye);
@@ -131,7 +135,7 @@ export function Cat3D({
     head.add(nose);
     const mouthCurve = new THREE.QuadraticBezierCurve3(
       new THREE.Vector3(-0.085, -0.19, 0.36),
-      new THREE.Vector3(0, mood === "crying" ? -0.25 : -0.11, 0.37),
+      new THREE.Vector3(0, mood === 'crying' ? -0.25 : -0.11, 0.37),
       new THREE.Vector3(0.085, -0.19, 0.36),
     );
     head.add(new THREE.Mesh(
@@ -164,7 +168,7 @@ export function Cat3D({
     }
 
     const tears: THREE.Mesh[] = [];
-    if (mood === "crying") {
+    if (mood === 'crying') {
       for (const x of [-0.15, 0.15]) {
         const tear = new THREE.Mesh(
           new THREE.SphereGeometry(0.045, 12, 10),
@@ -177,7 +181,7 @@ export function Cat3D({
       }
     }
 
-    if (!headOnly && mood === "searching") {
+    if (!headOnly && mood === 'searching') {
       const handle = new THREE.Mesh(
         new THREE.CylinderGeometry(0.025, 0.025, 0.34, 10),
         face,
@@ -238,25 +242,23 @@ export function Cat3D({
     observer.observe(canvas);
     resize();
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    );
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     const animate = (time: number) => {
       if (reducedMotion.matches || document.hidden) {
         renderer.render(scene, camera);
         return;
       }
-      rig.position.y = mood === "happy"
+      rig.position.y = mood === 'happy'
         ? Math.max(0, Math.sin(time * 0.004) * 0.12)
         : Math.sin(time * 0.0018) * 0.018;
-      rig.rotation.y = mood === "searching"
+      rig.rotation.y = mood === 'searching'
         ? Math.sin(time * 0.0015) * 0.18
         : Math.sin(time * 0.0008) * 0.035;
-      rig.rotation.z = mood === "crying"
+      rig.rotation.z = mood === 'crying'
         ? Math.sin(time * 0.001) * 0.025
         : 0;
-      if (mood === "calm") {
+      if (mood === 'calm') {
         const blink = Math.max(
           0.018,
           Math.abs(Math.sin(time * 0.00062)) > 0.985 ? 0.018 : 0.07,
@@ -266,8 +268,8 @@ export function Cat3D({
         });
       }
       if (tail) {
-        tail.rotation.x = Math.sin(time * (mood === "happy" ? 0.004 : 0.002))
-          * (mood === "happy" ? 0.3 : 0.14);
+        tail.rotation.x = Math.sin(time * (mood === 'happy' ? 0.004 : 0.002))
+          * (mood === 'happy' ? 0.3 : 0.14);
       }
       tears.forEach((tear, index) => {
         tear.position.y = -0.14 - ((time * 0.0005 + index * 0.5) % 0.2);
@@ -298,10 +300,10 @@ export function Cat3D({
   return (
     <span
       aria-hidden="true"
-      className={`cat-3d-host ${className ?? ""}`}
+      className={`cat-3d-host ${className ?? ''}`}
       ref={hostRef}
       style={{
-        display: "block",
+        display: 'block',
         width: size,
         height: size,
       }}

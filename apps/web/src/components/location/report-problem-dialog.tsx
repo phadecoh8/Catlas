@@ -1,17 +1,34 @@
-"use client";
+'use client';
 
-import { useState } from "react";
+import {
+  useState,
+} from 'react';
 import {
   Flag,
   X,
-} from "lucide-react";
+} from 'lucide-react';
 
 const problemTypes = [
-  { value: "wrong_location", label: "Wrong location" },
-  { value: "wrong_photo", label: "Wrong photo" },
-  { value: "wrong_details", label: "Wrong office or room details" },
-  { value: "app_bug", label: "App bug" },
-  { value: "other", label: "Other" },
+  {
+    value: 'wrong_location',
+    label: 'Wrong location',
+  },
+  {
+    value: 'wrong_photo',
+    label: 'Wrong photo',
+  },
+  {
+    value: 'wrong_details',
+    label: 'Wrong office or room details',
+  },
+  {
+    value: 'app_bug',
+    label: 'App bug',
+  },
+  {
+    value: 'other',
+    label: 'Other',
+  },
 ];
 
 export function ReportProblemDialog({
@@ -61,7 +78,9 @@ export function ReportProblemDialog({
               <input name="location_id" type="hidden" value={locationId} />
               <fieldset className="report-problem-options">
                 <legend className="sr-only">Problem type</legend>
-                {problemTypes.map(({ value, label }) => (
+                {problemTypes.map(({
+                  value, label,
+                }) => (
                   <label className="report-problem-option" key={value}>
                     <span>{label}</span>
                     <input

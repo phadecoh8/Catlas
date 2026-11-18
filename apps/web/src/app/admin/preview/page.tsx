@@ -1,9 +1,11 @@
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import Link from 'next/link';
+import {
+  redirect,
+} from 'next/navigation';
 
 export default function AdminPreviewPage() {
-  if (process.env.NODE_ENV !== "development") {
-    redirect("/admin/login");
+  if (process.env.NODE_ENV !== 'development') {
+    redirect('/admin/login');
   }
 
   return (

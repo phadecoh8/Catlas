@@ -1,18 +1,18 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   ArrowLeft,
   ChevronRight,
   FlaskConical,
-} from "lucide-react";
+} from 'lucide-react';
 
 const faculties = [
   {
-    title: "Faculty of Engineering Labs",
-    href: "/labs/engineering",
+    title: 'Faculty of Engineering Labs',
+    href: '/labs/engineering',
   },
   {
-    title: "Faculty of CIESA Labs",
-    href: "/labs/ciesa",
+    title: 'Faculty of CIESA Labs',
+    href: '/labs/ciesa',
   },
 ];
 
@@ -26,7 +26,9 @@ export default function LabsPage() {
         <h1>Labs</h1>
       </div>
       <section aria-label="Labs by faculty" className="settings-section">
-        {faculties.map(({ title, href }) => (
+        {faculties.map(({
+          title, href,
+        }) => (
           <Link className="settings-link-row" href={href} key={href}>
             <span className="preference-icon orange">
               <FlaskConical aria-hidden="true" />

@@ -1,29 +1,31 @@
-"use client";
+'use client';
 
-import { useState, type FormEvent } from "react";
+import {
+  useState, type FormEvent,
+} from 'react';
 
 export function DeleteAccountDialog() {
   const [isOpen, setIsOpen] = useState(false);
-  const [confirmation, setConfirmation] = useState("");
-  const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [confirmation, setConfirmation] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function deleteAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (confirmation !== "delete account" || !password) {
+    if (confirmation !== 'delete account' || !password) {
       return;
     }
 
     setIsSubmitting(true);
-    setErrorMessage("");
+    setErrorMessage('');
 
     try {
-      const response = await fetch("/api/v1/me", {
-        method: "DELETE",
+      const response = await fetch('/api/v1/me', {
+        method: 'DELETE',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           confirmation,
@@ -32,17 +34,13 @@ export function DeleteAccountDialog() {
       });
 
       if (!response.ok) {
-        setErrorMessage(
-          "We could not delete your account. Please try again later.",
-        );
+        setErrorMessage('We could not delete your account. Please try again later.');
         return;
       }
 
-      window.location.assign("/login");
+      window.location.assign('/login');
     } catch {
-      setErrorMessage(
-        "We could not delete your account. Please try again later.",
-      );
+      setErrorMessage('We could not delete your account. Please try again later.');
     } finally {
       setIsSubmitting(false);
     }
@@ -50,9 +48,9 @@ export function DeleteAccountDialog() {
 
   function closeDialog() {
     setIsOpen(false);
-    setConfirmation("");
-    setPassword("");
-    setErrorMessage("");
+    setConfirmation('');
+    setPassword('');
+    setErrorMessage('');
   }
 
   return (
@@ -121,13 +119,13 @@ export function DeleteAccountDialog() {
                 <button
                   className="delete-account-confirm"
                   disabled={
-                    confirmation !== "delete account" ||
+                    confirmation !== 'delete account' ||
                     !password ||
                     isSubmitting
                   }
                   type="submit"
                 >
-                  {isSubmitting ? "Deleting..." : "Delete"}
+                  {isSubmitting ? 'Deleting...' : 'Delete'}
                 </button>
               </div>
             </form>

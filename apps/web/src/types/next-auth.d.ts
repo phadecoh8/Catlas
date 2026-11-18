@@ -1,13 +1,15 @@
-import type { DefaultSession } from "next-auth";
+import type {
+  DefaultSession,
+} from 'next-auth';
 
-declare module "next-auth" {
+declare module 'next-auth' {
   interface Session {
     redirectTo?: string;
     error?: string;
-    user: DefaultSession["user"] & {
+    user: DefaultSession['user'] & {
       id: string;
       role?: string;
-      provider?: "student" | "admin";
+      provider?: 'student' | 'admin';
       mfaVerified?: boolean;
       mustChangePassword?: boolean;
     };
@@ -18,14 +20,14 @@ declare module "next-auth" {
     accessToken: string;
     refreshToken: string;
     accessTokenExpires: number;
-    provider: "student" | "admin";
+    provider: 'student' | 'admin';
     mfaVerified: boolean;
     mustChangePassword: boolean;
     redirectTo: string;
   }
 }
 
-declare module "next-auth/jwt" {
+declare module 'next-auth/jwt' {
   interface JWT {
     role?: string;
     accessToken?: string;
@@ -34,7 +36,7 @@ declare module "next-auth/jwt" {
     mustChangePassword?: boolean;
     redirectTo?: string;
     sessionError?: string;
-    authProvider?: "student" | "admin";
+    authProvider?: 'student' | 'admin';
     mfaVerified?: boolean;
   }
 }

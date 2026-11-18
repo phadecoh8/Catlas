@@ -2,10 +2,14 @@ import {
   ArrowDown,
   ArrowRight,
   Sparkle,
-} from "lucide-react";
-import Link from "next/link";
-import { MapAnimation } from "@/components/landing/map-animation";
-import { ScrollLink } from "@/components/landing/scroll-link";
+} from 'lucide-react';
+import Link from 'next/link';
+import {
+  MapAnimation,
+} from '@/components/landing/map-animation';
+import {
+  ScrollLink,
+} from '@/components/landing/scroll-link';
 
 export function Hero() {
   return (

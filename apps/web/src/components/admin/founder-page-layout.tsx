@@ -1,7 +1,11 @@
-"use client";
+'use client';
 
-import { signOut } from "next-auth/react";
-import { FounderAdminShell } from "@/components/admin/founder-admin-shell";
+import {
+  signOut,
+} from 'next-auth/react';
+import {
+  FounderAdminShell,
+} from '@/components/admin/founder-admin-shell';
 
 type FounderPageLayoutProps = {
   children: React.ReactNode;
@@ -18,7 +22,7 @@ export function FounderPageLayout({
 }: FounderPageLayoutProps) {
   async function handleSignOut() {
     await signOut({
-      redirectTo: "/admin/login",
+      redirectTo: '/admin/login',
     });
   }
 

@@ -2,11 +2,13 @@ type CatlasLogoProps = {
   className?: string;
 };
 
-export function CatlasLogo({ className }: CatlasLogoProps) {
+export function CatlasLogo({
+  className,
+}: CatlasLogoProps) {
   return (
     <span
       aria-hidden="true"
-      className={`catlas-logo ${className ?? ""}`}
+      className={`catlas-logo ${className ?? ''}`}
     >
       <svg
         focusable="false"

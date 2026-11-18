@@ -19,11 +19,11 @@
   --cat-nose: #f0a2a8;
   --color-border: #343840;
   --color-muted: #a3a7b0;
-  --font-heading: "Tinos", "Times New Roman", Times, serif;
-  --font-body: "Arimo", Arial, Helvetica, sans-serif;
+  --font-heading: 'Tinos', 'Times New Roman', Times, serif;
+  --font-body: 'Arimo', Arial, Helvetica, sans-serif;
 }
 
-[data-theme="sepia"] {
+[data-theme='sepia'] {
   color-scheme: light;
   --color-bg: #f5f1d6;
   --color-surface: #fff1e6;
@@ -39,7 +39,7 @@
   --cat-nose: #b66d68;
 }
 
-[data-theme="amoled"] {
+[data-theme='amoled'] {
   color-scheme: dark;
   --color-bg: #000000;
   --color-surface: #080808;
@@ -52,7 +52,7 @@
   --color-success-text: #34d399;
 }
 
-[data-theme="midnight"] {
+[data-theme='midnight'] {
   color-scheme: dark;
   --color-bg: #0b1020;
   --color-surface: #111a2e;

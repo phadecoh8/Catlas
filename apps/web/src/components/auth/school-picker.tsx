@@ -1,6 +1,8 @@
-"use client";
+'use client';
 
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect, useMemo, useState,
+} from 'react';
 
 type School = {
   id: string;
@@ -35,15 +37,15 @@ export function SchoolPicker({
   const [schools, setSchools] = useState<School[]>([]);
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
-  const [loadError, setLoadError] = useState("");
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     let active = true;
 
     async function loadSchools() {
       try {
-        const response = await fetch("/api/auth/schools", {
-          cache: "no-store",
+        const response = await fetch('/api/auth/schools', {
+          cache: 'no-store',
         });
         const result = (await response.json()) as {
           schools?: School[];
@@ -62,7 +64,7 @@ export function SchoolPicker({
         setDepartments(result.departments ?? []);
       } catch {
         if (active) {
-          setLoadError("School options are unavailable right now.");
+          setLoadError('School options are unavailable right now.');
         }
       }
     }

@@ -314,7 +314,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     session({ session, token }) {
       session.user.id = token.sub ?? "";
       session.user.role = typeof token.role === "string" ? token.role : "";
-      session.user.provider = token.authProvider;
+      if (token.authProvider === "student" || token.authProvider === "admin") {
+        session.user.provider = token.authProvider;
+      }
       session.user.mfaVerified = token.mfaVerified === true;
       session.user.mustChangePassword = token.mustChangePassword === true;
       session.error = typeof token.sessionError === "string"

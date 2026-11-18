@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import type { Session } from "next-auth";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -7,7 +8,6 @@ const commandSchema = z.object({
   args: z.array(z.string().trim().max(60)).max(5).default([]),
 });
 
-type Session = NonNullable<Awaited<ReturnType<typeof auth>>>;
 type AuditRow = {
   id: string;
   category: string;

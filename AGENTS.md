@@ -110,9 +110,9 @@ and Faculty of CIESA, with departments listed in `README.md`.
 | Animation                                                      | Motion (formerly Framer Motion)                                                                                          |
 | Backend                                                        | Node.js + Express (Python only if necessary, ask first)                                                                  |
 | Database                                                       | PostgreSQL with Drizzle ORM (use the `pg_trgm` extension for fuzzy search)                                               |
-| Waitlist database                                              | A separate Supabase PostgreSQL project                                                                                   |
+| Waitlist database                                              | A separate Supabase PostgreSQL project, also used for Supabase Auth profiles                                             |
 | Validation                                                     | Zod                                                                                                                      |
-| Auth                                                           | Auth.js (frontend session) with Express as the identity source; 2FA with an authenticator app                            |
+| Auth                                                           | Supabase Auth for all roles, with TOTP MFA and recovery codes; Express owns business rules and scope checks              |
 | Email                                                          | Resend                                                                                                                   |
 | Image storage                                                  | Cloudinary                                                                                                               |
 | AI assistant (graduation advice, customer service, onboarding) | Gemini API, free tier to start                                                                                           |
@@ -139,22 +139,23 @@ business logic) so moving to Railway or a VPS later is simple.
 **apps/api/.env.example:** `PORT`, `DATABASE_URL`, `JWT_ACCESS_SECRET`,
 `CRON_SECRET`, `RESEND_API_KEY`, `GOOGLE_MAPS_SERVER_API_KEY`,
 `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`,
-`GEMINI_API_KEY`, `FOUNDER_EMAIL`, `FOUNDER_INITIAL_PASSWORD`, `FRONTEND_URL`
+`GEMINI_API_KEY`, `FOUNDER_EMAIL`, `FRONTEND_URL`
 
 **apps/web/.env.example:** `NEXT_PUBLIC_API_URL`,
 `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`,
-`SITE_URL`, `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_SUPABASE_URL`,
-`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
-`NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `FOUNDER_EMAIL`
+`SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+`SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY`, `FOUNDER_EMAIL`
 
 Only the browser Google Maps key, the Cloudinary cloud name, and the Supabase
-project URL and publishable key may use the `NEXT_PUBLIC_` prefix. Keep the
-Supabase secret key server-side. The legacy anon and service-role variables are
+project URL and publishable key may use the `NEXT_PUBLIC_` prefix.
+`@supabase/ssr` stores Supabase sessions in httpOnly cookies and refreshes them
+in the proxy; no Auth.js secret is needed. Keep the Supabase secret key
+server-side for waitlist reads. The legacy anon and service-role variables are
 supported as fallbacks. Restrict the Maps key to Catlas domains. Image uploads
 go through the backend using signed uploads, never with the Cloudinary secret in
-the browser. `FOUNDER_INITIAL_PASSWORD` is used once to create the founder
-account, must be changed at first login, and should be removed from `.env`
-afterwards.
+the browser. Create the founder account in Supabase Auth before launch; its
+password is not stored in `.env`.
 
 ## 5. Code conventions
 

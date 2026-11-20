@@ -5,14 +5,14 @@ import {
   LoginForm,
 } from '@/components/auth/login-form';
 import {
-  auth,
-} from '@/lib/auth';
+  getSession,
+} from '@/lib/auth/session';
 
 export default async function LoginPage() {
-  const session = await auth();
+  const session = await getSession();
 
-  if (session?.user.id && !session.error) {
-    redirect(session.redirectTo || '/home');
+  if (session) {
+    redirect(session.redirectTo);
   }
 
   return <LoginForm />;

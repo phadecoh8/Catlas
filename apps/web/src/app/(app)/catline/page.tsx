@@ -1,12 +1,12 @@
 import {
-  auth,
-} from '@/lib/auth';
+  getSession,
+} from '@/lib/auth/session';
 import {
   CatlineWorkspace,
 } from '@/components/assistant/catline-workspace';
 
 export default async function CatlinePage() {
-  const session = await auth();
+  const session = await getSession();
   const userName = session?.user.name?.trim() || 'Guest';
 
   return (

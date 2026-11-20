@@ -1,6 +1,6 @@
 import {
-  auth,
-} from '@/lib/auth';
+  getSession,
+} from '@/lib/auth/session';
 import {
   NextResponse,
 } from 'next/server';
@@ -17,7 +17,7 @@ type WaitlistEntry = {
 };
 
 export async function GET() {
-  const session = await auth();
+  const session = await getSession();
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;

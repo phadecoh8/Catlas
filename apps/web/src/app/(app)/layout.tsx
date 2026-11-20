@@ -5,22 +5,22 @@ import {
   AppShell,
 } from '@/components/layout/app-shell';
 import {
-  auth,
-} from '@/lib/auth';
+  getSession,
+} from '@/lib/auth/session';
 
 export default async function AppLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await auth();
+  const session = await getSession();
 
-  if (!session?.user.id || session.error) {
+  if (!session) {
     if (process.env.NODE_ENV !== 'development') {
       redirect('/login');
     }
   } else if (session.user.role !== 'student') {
-    redirect(session.redirectTo || '/login');
+    redirect(session.redirectTo);
   }
 
   return <AppShell>{children}</AppShell>;

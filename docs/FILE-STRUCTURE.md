@@ -447,9 +447,22 @@ catlas/
 │       │   │   │   │   └── page.tsx
 │       │   │   │   └── layout.tsx
 │       │   │   ├── api/
-│       │   │   │   └── auth/
-│       │   │   │       └── [...nextauth]/
-│       │   │   │           └── route.ts
+│       │   │   │   ├── auth/
+│       │   │   │   │   ├── session/
+│       │   │   │   │   │   └── route.ts
+│       │   │   │   │   ├── signup/
+│       │   │   │   │   │   └── route.ts
+│       │   │   │   │   └── schools/
+│       │   │   │   │       └── route.ts
+│       │   │   │   ├── audit-events/
+│       │   │   │   │   └── route.ts
+│       │   │   │   ├── founder/
+│       │   │   │   │   ├── console/
+│       │   │   │   │   │   └── route.ts
+│       │   │   │   │   └── waitlist/
+│       │   │   │   │       └── route.ts
+│       │   │   │   └── waitlist/
+│       │   │   │       └── route.ts
 │       │   │   ├── guest/
 │       │   │   │   └── page.tsx
 │       │   │   ├── error.tsx
@@ -585,13 +598,24 @@ catlas/
 │       │   │   └── use-theme.ts
 │       │   ├── lib/
 │       │   │   ├── api-client.ts
-│       │   │   ├── auth.ts
+│       │   │   ├── auth/
+│       │   │   │   ├── client.ts
+│       │   │   │   ├── mfa-client.ts
+│       │   │   │   ├── mfa.ts
+│       │   │   │   ├── profile.ts
+│       │   │   │   ├── session.ts
+│       │   │   │   └── types.ts
 │       │   │   ├── constants.ts
 │       │   │   ├── format-date.ts
 │       │   │   ├── geo.ts
 │       │   │   ├── google-maps.ts
 │       │   │   ├── low-data.ts
 │       │   │   ├── offline-cache.ts
+│       │   │   ├── supabase/
+│       │   │   │   ├── client.ts
+│       │   │   │   ├── config.ts
+│       │   │   │   ├── proxy.ts
+│       │   │   │   └── server.ts
 │       │   │   ├── utils.ts
 │       │   │   └── validation.ts
 │       │   ├── styles/
@@ -599,10 +623,10 @@ catlas/
 │       │   │   └── tokens.css
 │       │   ├── types/
 │       │   │   ├── api.ts
-│       │   │   ├── domain.ts
-│       │   │   └── next-auth.d.ts
-│       │   └── middleware.ts
+│       │   │   └── domain.ts
+│       │   └── proxy.ts
 │       ├── tests/
+│       │   ├── auth-helpers.test.ts
 │       │   ├── geo.test.ts
 │       │   ├── landing-page.test.tsx
 │       │   ├── login-form.test.tsx
@@ -653,15 +677,18 @@ Notes:
 - Founder sign-in and waitlist review live in `apps/web/src/components/admin/`
   and `apps/web/src/app/admin/founder/`. Server handlers are under
   `apps/web/src/app/api/founder/`.
-- `apps/web/supabase/schema.sql` creates the separate Supabase waitlist table.
+- `apps/web/supabase/schema.sql` creates the separate Supabase tables for
+  waitlist entries, school choices and auth profiles. Supabase Auth owns user
+  credentials and MFA.
 - `apps/web` is the pnpm package `@catlas/web` (Next.js). `apps/api` is
   `@catlas/api` (Express). Paths in the docs and CI use those package names, for
   example `pnpm --filter @catlas/api db:generate`.
 - Backend modules follow one pattern: `routes.ts`, `controller.ts`, `service.ts`
   and `schema.ts` (Zod).
-- Middleware holds authentication, forced password change, role check, scope
-  check (school, faculty, department, level), session lock, rate limiting,
-  validation, cron authentication, audit and error handling.
+- The Next.js proxy refreshes the Supabase session. Backend middleware holds
+  forced password change, role check, scope check (school, faculty, department,
+  level), session lock, rate limiting, validation, cron authentication, audit
+  and error handling.
 - The cat SVG components (crying, happy, calm) live in
   `apps/web/src/components/cats/`. The product logo is
   `apps/web/public/logo.png`, copied from the owner's `Four columns.png` at the

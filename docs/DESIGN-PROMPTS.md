@@ -79,7 +79,7 @@ SPLASH: the logo centred on a plain white screen with the name "Catlas" in Times
 ### Login
 
 ```
-LOGIN: a school dropdown, a field for JAMB Reg. No or matric number, a password field, a blue "Log in" button, "Forgot password?", a "Create account" link, and a secondary ash outline button "Continue as guest". Under the form, a small consent line linking to the Privacy Policy and Terms.
+LOGIN: a school dropdown, an email address field, a password field, a blue "Log in" button, "Forgot password?", a "Create account" link, and a secondary ash outline button "Continue as guest". Under the form, a small consent line linking to the Privacy Policy and Terms.
 ```
 
 ### Home
@@ -256,7 +256,7 @@ MAKE IT LOOK LIKE A REAL SHIPPED PRODUCT, NOT AN AI CONCEPT:
 - All text must be spelled correctly and readable.
 - No stock-style smiling people holding phones.
 
-LOGIN: a school dropdown, a field for JAMB Reg. No or matric number, a password field, a blue "Log in" button, "Forgot password?", a "Create account" link, and a secondary ash outline button "Continue as guest". Under the form, a small consent line linking to the Privacy Policy and Terms.
+LOGIN: a school dropdown, an email address field, a password field, a blue "Log in" button, "Forgot password?", a "Create account" link, and a secondary ash outline button "Continue as guest". Under the form, a small consent line linking to the Privacy Policy and Terms.
 ```
 
 </details>

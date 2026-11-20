@@ -9,9 +9,9 @@ and `docs/PRODUCT.md`; this file explains the shape of the system.
 Browser (phone)
     |
     v
-Next.js frontend (Vercel)  <-- Auth.js session cookie (httpOnly)
+Next.js frontend (Vercel)  <-- Supabase session cookie (httpOnly)
     |                           |
-    |                           +--> Supabase Auth and waitlist database
+    |                           +--> Supabase Auth, profiles and waitlist
     |                                (separate project)
     |
     | server calls with access token
@@ -32,24 +32,25 @@ to Catlas domains) on the navigate page only.
 ## Components
 
 - **Frontend (Next.js):** landing page, pages for students and guests, and the
-  dashboards. Holds the Auth.js session. Calls the API from the server side so
-  tokens never reach browser JavaScript.
+  dashboards. Reads Supabase SSR session cookies and the role from `profiles`.
+  Calls the API from the server side so tokens never reach browser JavaScript.
 - **Landing page:** the public page at `/`, built first. Its waitlist form
   submits through a Next.js route handler to a separate Supabase project.
-- **API (Express):** owns admin credentials, roles, 2FA and refresh sessions,
-  plus app business rules and scope checks. Student credentials and email
-  verification are managed by Supabase Auth. Organised as modules, each with
-  routes, controller, service and schema.
+- **API (Express):** owns app business rules and scope checks. It verifies the
+  signed-in identity before applying role, school, faculty, department and level
+  rules. Supabase Auth owns credentials, MFA and refresh sessions for all roles.
+  Organised as modules, each with routes, controller, service and schema.
 - **Database (PostgreSQL):** one database for all schools; every school-scoped
   row carries `school_id`. `pg_trgm` powers fuzzy search.
-- **Supabase:** provides student authentication and stores student profiles,
-  school enrollment options and waitlist entries. The profile trigger always
-  assigns the student role; school review determines whether enrollment is
-  accepted. Pending or declined profiles cannot access student routes. Row-level
-  security limits profile reads and updates. Auth.js stores student tokens in an
-  encrypted httpOnly cookie. Next.js reads waitlist entries with server-side
-  `fetch` and a server-only Supabase secret key. Legacy anon and service-role
-  keys are supported as fallbacks.
+- **Supabase:** provides Auth for all roles and a separate PostgreSQL project
+  for profiles, school enrollment options and waitlist entries. The profile
+  trigger always assigns the student role; admin profiles are seeded with their
+  role. School review determines whether enrollment is accepted. Pending or
+  declined profiles cannot access student routes. Row-level security limits
+  profile reads and updates. `@supabase/ssr` stores session cookies and
+  refreshes them in the Next.js proxy. Next.js reads waitlist entries with
+  server-side `fetch` and a server-only Supabase secret key. Legacy anon and
+  service-role keys are supported as fallbacks.
 - **Jobs:** level rollover, session lock, graduation recommendation, reminders,
   retention cleanup. All are safe to run twice.
 - **Images:** stored on Cloudinary. The database keeps the `public_id` and URL.
@@ -89,13 +90,14 @@ separate databases:
 ## Login and sessions
 
 Summarised from `docs/PRODUCT.md` (Login and session flow): Supabase Auth
-verifies the student's email and password and rotates student refresh tokens.
-The school separately reviews enrollment; a verified email alone does not grant
-student access. On acceptance, establish the student session and redirect to the
-student home page. Express authenticates admin accounts and applies their role
-and 2FA rules. Auth.js stores either provider's tokens in an encrypted httpOnly
-cookie. Student routes require an accepted student session; visitors do not log
-in and use public, rate-limited guest endpoints.
+verifies email addresses, manages passwords and rotates refresh tokens for
+students and dashboard accounts. The school separately reviews enrollment; a
+verified email alone does not grant student access. On acceptance, redirect the
+student to the student home page. `@supabase/ssr` keeps the session in httpOnly
+cookies and refreshes it in the proxy. Senior dashboard roles complete TOTP MFA
+before the admin console or audit log opens; Express checks role and scope on
+business requests. Student routes require an accepted student session; visitors
+do not log in and use public, rate-limited guest endpoints.
 
 ## Academic session lifecycle
 

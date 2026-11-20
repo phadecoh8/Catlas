@@ -92,8 +92,10 @@ validate enrollment numbers on the school's behalf.
   2D walking route, place-search preview, Search/See inside/Find your way steps,
   building details, class updates, visitor access, FAQ, and waitlist links at
   `/join`.
-- **Login:** school selection, JAMB Reg. No or matric number and password, a
-  Continue as guest button, email verification, password reset, admin entry
+- **Login:** email address and password, a Continue as guest button, email
+  verification, password reset, senior-role two-factor authentication and admin
+  entry. School selection, JAMB Reg. No and matric number are sign-up and
+  enrollment details, not login names
 - **App pages:** a shared Catlas logo header with a time-of-day greeting and the
   signed-in user's surname, notifications and an Account profile button; a
   shared footer with Home, Search, Classroom, Settings and Catline
@@ -109,8 +111,9 @@ validate enrollment numbers on the school's behalf.
 - **Settings:** Account (photo, surname and first name, school, department,
   delete account), Feedback (to the founder dashboard), privacy policy, terms of
   service, low data mode, Log out. Catlas does not use usernames.
-- **Founder admin:** Supabase Auth sign-in and a dashboard for reviewing
-  waitlist entries.
+- **Admin dashboards:** Supabase Auth sign-in for every role, with authenticator
+  app codes for senior roles, and a founder dashboard for reviewing waitlist
+  entries.
 
 ## Pilot scope
 
@@ -137,7 +140,7 @@ maps, offline campus paths, and payments.
 | Icons and animation | lucide-react, Motion                                                                            |
 | Backend             | Node.js + Express                                                                               |
 | Database            | PostgreSQL with Drizzle ORM for the app; Supabase PostgreSQL for the separate waitlist database |
-| Auth                | Auth.js with Express as the identity source; Supabase Auth for founder dashboard sign-in        |
+| Auth                | Supabase Auth for students and all admin roles; Express owns business rules and scope checks    |
 | Email               | Resend                                                                                          |
 | Images              | Cloudinary                                                                                      |
 | AI assistant        | Gemini API, free tier to start (graduation advice, customer service, onboarding)                |
@@ -216,12 +219,14 @@ pnpm --filter @catlas/api db:migrate
 pnpm dev
 ```
 
-Create a Supabase project for the waitlist, then run
-`apps/web/supabase/schema.sql` in its SQL editor. Create the demo founder
-account in Supabase Auth and set `FOUNDER_EMAIL` to that account's email. Add
-the Supabase project URL, anon key, and service role key to `apps/web/.env`.
-Keep the service role key private. The founder's password is managed by Supabase
-Auth and must not be committed to the repository.
+Create a Supabase project for auth, profiles and the waitlist, then run
+`apps/web/supabase/schema.sql` in its SQL editor. Create demo accounts in
+Supabase Auth for the founder and every admin role, then add a matching
+`profiles` row for each one with its role, surname and first name. Set
+`FOUNDER_EMAIL` to the founder account's email. Add the Supabase project URL,
+publishable key and secret key to `apps/web/.env`. Keep the secret key private.
+The legacy anon and service-role keys are supported as fallbacks. All passwords
+are managed by Supabase Auth and must not be committed to the repository.
 
 The waitlist form includes name, school, faculty, department, level, email, and
 required privacy consent. Keep it off a public deployment until the privacy
@@ -246,7 +251,6 @@ CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 GEMINI_API_KEY=
 FOUNDER_EMAIL=
-FOUNDER_INITIAL_PASSWORD=
 FRONTEND_URL=
 ```
 
@@ -256,9 +260,10 @@ FRONTEND_URL=
 NEXT_PUBLIC_API_URL=
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
-AUTH_SECRET=
-AUTH_URL=
+SITE_URL=
 NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+SUPABASE_SECRET_KEY=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 FOUNDER_EMAIL=

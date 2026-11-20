@@ -7,8 +7,8 @@ Terms used across the project, so people and AI tools read them the same way.
 | Term          | Meaning                                                                                            |
 | ------------- | -------------------------------------------------------------------------------------------------- |
 | JAMB          | Joint Admissions and Matriculation Board, the body that runs university admission exams in Nigeria |
-| JAMB Reg. No  | The registration number a new candidate gets from JAMB. Freshers log in with it                    |
-| Matric number | The matriculation number a school gives a student once admitted. Returning students log in with it |
+| JAMB Reg. No  | The registration number a new candidate gets from JAMB. Freshers supply it at sign-up              |
+| Matric number | The matriculation number a school gives a student once admitted. Students supply it for enrollment |
 | Staff ID      | The identifier a staff member would sign in with. Planned for a future version                     |
 | Fresher       | A first-year student who has not yet provided a matric number                                      |
 | Staylite      | The owner's word for a returning student who already has a matric number                           |

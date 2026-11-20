@@ -8,25 +8,25 @@ feature.
 
 Every dashboard role has a **personal login** (no shared school password).
 
-| Role                         | Created by (for now)           | Signs in with              | Lands on             |
-| ---------------------------- | ------------------------------ | -------------------------- | -------------------- |
-| Founder                      | Seeded from `.env` (the owner) | Email and password         | Founder dashboard    |
-| VC (Vice-Chancellor)         | The owner                      | Email and password         | VC dashboard         |
-| Dean (one per faculty)       | The owner                      | Email and password         | Dean dashboard       |
-| HOD and department committee | The owner                      | Email and password         | Department dashboard |
-| Class governor               | The owner                      | Email and password         | Governor dashboard   |
-| Student                      | Self sign-up                   | Email and password         | Student app          |
-| Visitor                      | No account                     | "Continue as guest" button | Demo page            |
+| Role                         | Created by (for now)       | Signs in with              | Lands on             |
+| ---------------------------- | -------------------------- | -------------------------- | -------------------- |
+| Founder                      | The owner in Supabase Auth | Email and password         | Founder dashboard    |
+| VC (Vice-Chancellor)         | The owner                  | Email and password         | VC dashboard         |
+| Dean (one per faculty)       | The owner                  | Email and password         | Dean dashboard       |
+| HOD and department committee | The owner                  | Email and password         | Department dashboard |
+| Class governor               | The owner                  | Email and password         | Governor dashboard   |
+| Student                      | Self sign-up               | Email and password         | Student app          |
+| Visitor                      | No account                 | "Continue as guest" button | Demo page            |
 
 The **Staff** role is planned for a future version (see Future versions).
 
-**Account handover.** The owner creates every dashboard account and hands the
-login over when the person is ready. Do not store per-user passwords in `.env`;
-that file is only for app secrets and the first founder account. Instead, an
-admin tool or seed script creates each account with a one-time temporary
-password that is shown once. The user must change it at first login, and
-high-privilege roles must set up 2FA. Later, each role may create the accounts
-below it.
+**Account handover.** The owner creates every dashboard account in Supabase Auth
+and hands the login over when the person is ready. Do not store per-user
+passwords in `.env`; that file is only for app secrets. Instead, an admin tool
+or seed script creates each account with a one-time temporary password that is
+shown once, plus a matching profile row with its role and campus scope. The user
+must change it at first login, and senior roles must set up 2FA. Later, each
+role may create the accounts below it.
 
 **Visitors**
 
@@ -55,17 +55,18 @@ below it.
   redirect them automatically to the student home page. Email verification
   confirms control of the email address only; it does not verify enrollment.
 
-**Supabase Auth** verifies student email addresses and manages their passwords
-and refresh sessions. Resend covers notices (announcements, class changes and
-assignment reminders).
+**Supabase Auth** verifies email addresses and manages passwords, refresh
+sessions and authenticator-app MFA for students and dashboard accounts. The
+`profiles` table holds each account's role and campus scope. Resend covers
+notices (announcements, class changes and assignment reminders).
 
 **Notifications** go both in-app and by email. Keep email volume sensible (batch
 or digest where possible).
 
 **Two-factor authentication (decided)**
 
-- The founder, VC, Dean and HOD accounts use an authenticator app (a time-based
-  code).
+- The founder, VC, Dean, HOD and department committee accounts use an
+  authenticator app (a time-based code).
 - At first login, after the temporary password is changed, the user scans a QR
   code and receives 10 one-time backup codes. The backup codes are shown once
   and stored hashed.
@@ -78,11 +79,14 @@ or digest where possible).
 
 **Login and session flow (decided)**
 
-Supabase Auth owns student passwords, email verification and refresh sessions.
-The `profiles` table stores each student's role and campus scope. Auth.js
-encrypts the Supabase tokens in an httpOnly frontend session cookie. Dashboard
-accounts continue to authenticate through Express and use its role, 2FA and
-refresh-token rules.
+Supabase Auth owns passwords, email verification, refresh sessions and MFA for
+every signed-in account. The `profiles` table stores role and campus scope; a
+database trigger assigns the student role, while dashboard roles are seeded with
+their role. `@supabase/ssr` keeps the Supabase session in httpOnly cookies and
+refreshes it in the Next.js proxy, so tokens are not exposed to browser
+JavaScript. Express enforces business rules and role, school, faculty,
+department and level scope on the server. Senior dashboard accounts must reach
+authenticator assurance level 2 before the admin console or audit log opens.
 
 1. A student signs up with email, password and their school, faculty, department
    and level. Visitors use **Continue as guest** and do not create accounts.
@@ -98,17 +102,18 @@ refresh-token rules.
 5. When the school accepts the request, activate student access, establish the
    signed-in session, and redirect the student automatically to the student home
    page. Subsequent sign-ins also go to the student's page.
-6. Auth.js authenticates students with Supabase Auth and keeps its access and
-   refresh tokens in an encrypted, httpOnly cookie. Tokens are not exposed to
-   browser JavaScript. Auth.js refreshes expired student access tokens
-   server-side and revokes the Supabase session at logout. Row-level security
-   limits profile reads to the signed-in user.
-7. Admin sign-in continues through Express, including its 2FA flow and
-   role-specific dashboard. Admin access and refresh tokens remain in the
-   Auth.js cookie.
+6. Supabase SSR reads and refreshes the session on the server. Row-level
+   security limits profile reads to the signed-in user, and logout revokes the
+   Supabase session.
+7. Dashboard roles sign in through Supabase Auth on the shared admin login page.
+   Senior roles complete a TOTP challenge or enter a recovery code; first-time
+   senior users enrol their authenticator app and save the recovery codes shown
+   once. The profile role chooses the role-specific dashboard, and Express
+   checks scope on every business request.
 
-Two secrets, never shared: `AUTH_SECRET` (frontend, encrypts the Auth.js cookie)
-and `JWT_ACCESS_SECRET` (backend, signs access tokens).
+The Supabase project URL and publishable key are browser-safe. Keep the Supabase
+secret key on the server for waitlist reads, and keep `JWT_ACCESS_SECRET` on the
+backend for access tokens signed by Express.
 
 ## Who sees what
 

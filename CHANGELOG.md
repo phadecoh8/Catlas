@@ -7,6 +7,8 @@ Changelog, and versions follow Semantic Versioning.
 
 ### Added
 
+- Supabase Auth for every login, with small session, profile, MFA and cookie
+  modules replacing the single Auth.js file; Auth.js and `next-auth` removed
 - Tests for the code that exists: token signing and verification, password
   hashing, the error and pagination contracts, the role and auth middleware, the
   student login form, the waitlist form and the waitlist route
@@ -25,8 +27,7 @@ Changelog, and versions follow Semantic Versioning.
   waitlist form and optional newsletter
 - Separate PostgreSQL waitlist and newsletter tables with validation and double
   opt-in routes
-- Founder sign-in with an HTTP-only signed cookie and a protected paginated
-  waitlist dashboard
+- Founder sign-in and a protected paginated waitlist dashboard
 - Project documentation: `README.md`, `AGENTS.md`, `CODEX.md`, `LICENSE`,
   `SECURITY.md`, `CONTRIBUTING.md`, `docs/`
 - Planned scope for the pilot: Faculty of Engineering and Faculty of CIESA
@@ -73,13 +74,13 @@ Changelog, and versions follow Semantic Versioning.
 
 ### Decided
 
-- Stack: Next.js, Express, PostgreSQL with Drizzle, Auth.js, Resend, Cloudinary,
-  Google Maps (2D)
+- Stack: Next.js, Express, PostgreSQL with Drizzle, Supabase Auth, Resend,
+  Cloudinary, Google Maps (2D)
 - First hosting on Vercel, moving up later
 - Licence: Catlas Parent-Project Attribution License 1.0, which allows forks and
   reuse, including commercial use, only with clear credit to Catlas as the
   parent project
 - Auth: students sign in with email and password, and JAMB and matric numbers
-  identify enrollment rather than acting as login names. Auth.js stays as the
-  encrypted session cookie around Supabase Auth for students and Express for
-  dashboard roles
+  identify enrollment rather than acting as login names. Supabase Auth owns all
+  sessions, including TOTP and recovery codes for senior dashboard roles;
+  Express keeps business rules and scope checks

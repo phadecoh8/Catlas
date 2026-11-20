@@ -1,6 +1,6 @@
 import {
-  auth,
-} from '@/lib/auth';
+  getSession,
+} from '@/lib/auth/session';
 import {
   NextResponse,
 } from 'next/server';
@@ -50,7 +50,7 @@ function getSupabaseConfig() {
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
+  const session = await getSession();
   if (!session?.user.id || !session.user.role || !session.user.provider) {
     return NextResponse.json({
       message: 'Sign-in required.',

@@ -2,9 +2,6 @@
 
 import Link from 'next/link';
 import {
-  getSession, signIn,
-} from 'next-auth/react';
-import {
   useRouter,
 } from 'next/navigation';
 import {
@@ -13,6 +10,9 @@ import {
 import {
   CatlasLogo,
 } from '@/components/layout/logo';
+import {
+  getClientSession, signInWithPassword,
+} from '@/lib/auth/client';
 import {
   recordImportantActivity,
 } from '@/lib/site-activity';
@@ -30,18 +30,14 @@ export function LoginForm() {
     setIsSubmitting(true);
 
     try {
-      const result = await signIn('student', {
-        email,
-        password,
-        redirect: false,
-      });
+      const signedIn = await signInWithPassword(email, password);
 
-      if (!result?.ok) {
+      if (!signedIn) {
         setError('Sign in failed. Check your email and password, and verify your email address.');
         return;
       }
 
-      const session = await getSession();
+      const session = await getClientSession();
       recordImportantActivity('AUTH', 'Student sign-in succeeded');
       router.replace(session?.redirectTo || '/home');
       router.refresh();

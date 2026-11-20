@@ -48,10 +48,11 @@ visibility before launch.
   newsletter, reports and the assistant
 - Zod validation on every request body, query and param
 - Drizzle query builder only; no string-built SQL
-- Passwords hashed with argon2 or bcrypt; secure, httpOnly, sameSite cookies
+- Supabase Auth hashes passwords; `@supabase/ssr` uses secure, httpOnly,
+  sameSite session cookies
 - Email verification and reset flows that do not reveal whether an email exists
-- 2FA (authenticator app plus backup codes) for founder, VC, Dean and HOD
-  accounts
+- Supabase TOTP and recovery codes for founder, VC, Dean, HOD and department
+  committee accounts
 - Accounts created with one-time temporary passwords and a forced change at
   first login; no per-user passwords in `.env`
 - No personal data sent to the AI service
@@ -64,11 +65,11 @@ visibility before launch.
 
 **Known dependency advisories**
 
-- Next.js 16.4.3, which the repository pins as `next-16.4.3.tgz` at the root,
-  is reported by `next build` as affected by a known security vulnerability.
-  The upgrade is deferred until the rest of the dependency audit, so the
-  advisory will stay printed on every build. `pnpm audit`, Dependabot and this
-  section are how it is tracked; settle it before the public launch, not after.
+- Next.js 16.4.3, which the repository pins as `next-16.4.3.tgz` at the root, is
+  reported by `next build` as affected by a known security vulnerability. The
+  upgrade is deferred until the rest of the dependency audit, so the advisory
+  will stay printed on every build. `pnpm audit`, Dependabot and this section
+  are how it is tracked; settle it before the public launch, not after.
 
 **Suggested build order**
 

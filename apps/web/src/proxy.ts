@@ -1,9 +1,16 @@
 import {
-  NextResponse,
+  type NextRequest,
 } from 'next/server';
+import {
+  updateSession,
+} from '@/lib/supabase/proxy';
 
-// TODO: refresh the Supabase session here, per docs/ARCHITECTURE.md.
-
-export function proxy() {
-  return NextResponse.next();
+export function proxy(request: NextRequest) {
+  return updateSession(request);
 }
+
+export const config = {
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|logo.png|icon-192.png|apple-touch-icon.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+  ],
+};

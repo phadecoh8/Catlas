@@ -6,7 +6,7 @@ import {
 } from 'react';
 import {
   signOut as authSignOut,
-} from 'next-auth/react';
+} from '@/lib/auth/client';
 import {
   FounderAdminShell,
 } from '@/components/admin/founder-admin-shell';

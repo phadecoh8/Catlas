@@ -2,7 +2,7 @@
 
 import {
   signOut,
-} from 'next-auth/react';
+} from '@/lib/auth/client';
 
 export function SignOutButton() {
   return (

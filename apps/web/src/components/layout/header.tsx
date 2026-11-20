@@ -11,8 +11,8 @@ import {
   CatlasLogo,
 } from '@/components/layout/logo';
 import {
-  auth,
-} from '@/lib/auth';
+  getSession,
+} from '@/lib/auth/session';
 
 function getGreeting() {
   const hour = Number(new Intl.DateTimeFormat('en', {
@@ -34,7 +34,7 @@ function getGreeting() {
 
 export async function AppHeader() {
   await connection();
-  const session = await auth();
+  const session = await getSession();
   const greeting = getGreeting();
   const nameParts = session?.user.name?.trim().split(/\s+/) ?? [];
   const surname = nameParts.at(-1) || 'there';

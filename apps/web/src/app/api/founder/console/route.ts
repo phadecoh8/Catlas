@@ -1,9 +1,9 @@
 import {
-  auth,
-} from '@/lib/auth';
+  getSession,
+} from '@/lib/auth/session';
 import type {
-  Session,
-} from 'next-auth';
+  ActiveSession, AuthSession,
+} from '@/lib/auth/types';
 import {
   NextResponse,
 } from 'next/server';
@@ -44,14 +44,10 @@ const requestCounts = new Map<string, {
 const RATE_LIMIT = 30;
 const RATE_WINDOW = 60_000;
 
-function isFounderMfa(session: Session | null): session is Session & {
-  user: Session['user'] & {
-    id: string
-  }
-} {
+function isFounderMfa(session: AuthSession): session is ActiveSession {
   return (
     session?.user.role === 'founder' &&
-    session.user.provider === 'admin' &&
+    session.user.provider === 'supabase' &&
     session.user.mfaVerified === true &&
     Boolean(session.user.id)
   );
@@ -88,7 +84,7 @@ function shortActorId(id: string) {
 }
 
 async function addAuditEntry(
-  session: Session,
+  session: ActiveSession,
   action: string,
   summary: string,
   options: {
@@ -246,7 +242,7 @@ function rateLimited(id: string) {
 }
 
 export async function GET(request: Request) {
-  const session = await auth();
+  const session = await getSession();
   if (!isFounderMfa(session)) return NextResponse.json({
     message: 'Founder sign-in with verified MFA is required.',
   }, {
@@ -287,7 +283,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
+  const session = await getSession();
   if (!isFounderMfa(session)) return NextResponse.json({
     message: 'Founder sign-in with verified MFA is required.',
   }, {

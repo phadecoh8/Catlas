@@ -10,18 +10,18 @@ import {
 
 const mocks = vi.hoisted(() => {
   return {
-    signIn: vi.fn(),
-    getSession: vi.fn(),
+    signInWithPassword: vi.fn(),
+    getClientSession: vi.fn(),
     replace: vi.fn(),
     refresh: vi.fn(),
     recordImportantActivity: vi.fn(),
   };
 });
 
-vi.mock('next-auth/react', () => {
+vi.mock('@/lib/auth/client', () => {
   return {
-    signIn: mocks.signIn,
-    getSession: mocks.getSession,
+    signInWithPassword: mocks.signInWithPassword,
+    getClientSession: mocks.getClientSession,
   };
 });
 
@@ -62,8 +62,8 @@ function fillAndSubmit(
 }
 
 beforeEach(() => {
-  mocks.signIn.mockReset();
-  mocks.getSession.mockReset();
+  mocks.signInWithPassword.mockReset();
+  mocks.getClientSession.mockReset();
   mocks.replace.mockReset();
   mocks.refresh.mockReset();
   mocks.recordImportantActivity.mockReset();
@@ -80,10 +80,8 @@ describe('student login form', () => {
   });
 
   it('signs in with the typed email and password', async () => {
-    mocks.signIn.mockResolvedValue({
-      ok: true,
-    });
-    mocks.getSession.mockResolvedValue({
+    mocks.signInWithPassword.mockResolvedValue(true);
+    mocks.getClientSession.mockResolvedValue({
       redirectTo: '/home',
     });
     render(<LoginForm />);
@@ -91,18 +89,15 @@ describe('student login form', () => {
     fillAndSubmit('student@example.com', 'a-long-password');
 
     await waitFor(() => {
-      expect(mocks.signIn).toHaveBeenCalledWith('student', {
-        email: 'student@example.com',
-        password: 'a-long-password',
-        redirect: false,
-      });
+      expect(mocks.signInWithPassword).toHaveBeenCalledWith(
+        'student@example.com',
+        'a-long-password',
+      );
     });
   });
 
   it('explains a failed sign in', async () => {
-    mocks.signIn.mockResolvedValue({
-      ok: false,
-    });
+    mocks.signInWithPassword.mockResolvedValue(false);
     render(<LoginForm />);
 
     fillAndSubmit();
@@ -116,10 +111,8 @@ describe('student login form', () => {
   });
 
   it('follows the redirect the session asks for', async () => {
-    mocks.signIn.mockResolvedValue({
-      ok: true,
-    });
-    mocks.getSession.mockResolvedValue({
+    mocks.signInWithPassword.mockResolvedValue(true);
+    mocks.getClientSession.mockResolvedValue({
       redirectTo: '/change-password',
     });
     render(<LoginForm />);
@@ -133,10 +126,8 @@ describe('student login form', () => {
   });
 
   it('falls back to the home page when there is no redirect', async () => {
-    mocks.signIn.mockResolvedValue({
-      ok: true,
-    });
-    mocks.getSession.mockResolvedValue(null);
+    mocks.signInWithPassword.mockResolvedValue(true);
+    mocks.getClientSession.mockResolvedValue(null);
     render(<LoginForm />);
 
     fillAndSubmit();
@@ -147,7 +138,7 @@ describe('student login form', () => {
   });
 
   it('reports an unavailable sign in service', async () => {
-    mocks.signIn.mockRejectedValue(new Error('network down'));
+    mocks.signInWithPassword.mockRejectedValue(new Error('network down'));
     render(<LoginForm />);
 
     fillAndSubmit();

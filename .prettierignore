@@ -1,6 +1,7 @@
 node_modules/
 .pnpm-store/
 .next/
+.tmp-catline-*/
 dist/
 build/
 coverage/

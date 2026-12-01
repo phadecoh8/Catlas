@@ -1,5 +1,7 @@
 import type { DefaultSession } from "next-auth";
 
+type EnrollmentStatus = "pending" | "accepted" | "declined";
+
 declare module "next-auth" {
   interface Session {
     redirectTo?: string;
@@ -10,6 +12,7 @@ declare module "next-auth" {
       provider?: "student" | "admin";
       mfaVerified?: boolean;
       mustChangePassword?: boolean;
+      enrollmentStatus?: EnrollmentStatus;
     };
   }
 
@@ -22,6 +25,7 @@ declare module "next-auth" {
     mfaVerified: boolean;
     mustChangePassword: boolean;
     redirectTo: string;
+    enrollmentStatus?: EnrollmentStatus;
   }
 }
 
@@ -36,5 +40,6 @@ declare module "next-auth/jwt" {
     sessionError?: string;
     authProvider?: "student" | "admin";
     mfaVerified?: boolean;
+    enrollmentStatus?: EnrollmentStatus;
   }
 }

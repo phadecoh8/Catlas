@@ -124,6 +124,10 @@ create table if not exists public.profiles (
   matric_no text,
   avatar_url text,
   consented_at timestamptz not null,
+  enrollment_status text not null default 'pending'
+    check (enrollment_status in ('pending', 'accepted', 'declined')),
+  reviewed_by uuid,
+  reviewed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (faculty_id, school_id)
@@ -183,7 +187,8 @@ begin
     phone,
     level,
     jamb_reg_no,
-    consented_at
+    consented_at,
+    enrollment_status
   )
   values (
     new.id,
@@ -196,7 +201,8 @@ begin
     trim(new.raw_user_meta_data ->> 'phone'),
     (new.raw_user_meta_data ->> 'level')::smallint,
     nullif(trim(new.raw_user_meta_data ->> 'jamb_reg_no'), ''),
-    now()
+    now(),
+    'pending'
   );
 
   return new;

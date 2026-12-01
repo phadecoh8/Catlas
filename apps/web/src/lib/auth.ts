@@ -17,6 +17,7 @@ type Profile = {
   role?: string;
   surname?: string;
   first_name?: string;
+  enrollment_status?: "pending" | "accepted" | "declined";
 };
 
 type ApiLoginResponse = {
@@ -222,7 +223,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }
 
           const profileResponse = await fetch(
-            `${config.url}/rest/v1/profiles?select=role,surname,first_name&id=eq.${encodeURIComponent(userId)}`,
+            `${config.url}/rest/v1/profiles?select=role,surname,first_name,enrollment_status&id=eq.${encodeURIComponent(userId)}`,
             {
               headers: {
                 apikey: config.key,
@@ -239,7 +240,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const role = profile?.role?.toLowerCase();
           const redirectTo = role ? dashboardByRole[role] : undefined;
 
-          if (!role || !redirectTo) return null;
+          if (
+            !role ||
+            !redirectTo ||
+            profile?.enrollment_status !== "accepted"
+          ) {
+            return null;
+          }
 
           return {
             id: userId,
@@ -248,6 +255,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               .filter(Boolean)
               .join(" "),
             role,
+            enrollmentStatus: profile.enrollment_status,
             accessToken: result.access_token,
             refreshToken: result.refresh_token,
             provider: "student" as const,
@@ -280,6 +288,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.authProvider = user.provider;
         token.mustChangePassword = user.mustChangePassword;
         token.mfaVerified = user.mfaVerified;
+        token.enrollmentStatus = user.enrollmentStatus;
       }
 
       if (
@@ -317,6 +326,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       session.user.provider = token.authProvider;
       session.user.mfaVerified = token.mfaVerified === true;
       session.user.mustChangePassword = token.mustChangePassword === true;
+      session.user.enrollmentStatus = token.enrollmentStatus;
       session.error = typeof token.sessionError === "string"
         ? token.sessionError
         : undefined;

@@ -1,13 +1,14 @@
 import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import type { Session } from "next-auth";
 
 const commandSchema = z.object({
   command: z.string().trim().min(1).max(40),
   args: z.array(z.string().trim().max(60)).max(5).default([]),
 });
 
-type Session = NonNullable<Awaited<ReturnType<typeof auth>>>;
+type AuthSession = Session;
 type AuditRow = {
   id: string;
   category: string;
@@ -27,8 +28,8 @@ const RATE_LIMIT = 30;
 const RATE_WINDOW = 60_000;
 
 function isFounderMfa(
-  session: Session | null,
-): session is Session & { user: Session["user"] & { id: string } } {
+  session: AuthSession | null,
+): session is AuthSession & { user: AuthSession["user"] & { id: string } } {
   return (
     session?.user.role === "founder" &&
     session.user.provider === "admin" &&
@@ -63,7 +64,7 @@ function shortActorId(id: string) {
 }
 
 async function addAuditEntry(
-  session: Session,
+  session: AuthSession,
   action: string,
   summary: string,
   options: { category?: string; severity?: string; result?: string; requestId?: string } = {},

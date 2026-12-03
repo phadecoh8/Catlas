@@ -65,6 +65,7 @@ export async function getSession(): Promise<AuthSession> {
       provider: 'supabase',
       mfaVerified,
       mustChangePassword,
+      enrollmentStatus: profile.enrollmentStatus,
     },
     redirectTo,
   };

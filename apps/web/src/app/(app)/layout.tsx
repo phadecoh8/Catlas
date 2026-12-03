@@ -21,6 +21,8 @@ export default async function AppLayout({
     }
   } else if (session.user.role !== 'student') {
     redirect(session.redirectTo);
+  } else if (session.user.enrollmentStatus !== 'accepted') {
+    redirect('/login');
   }
 
   return <AppShell>{children}</AppShell>;

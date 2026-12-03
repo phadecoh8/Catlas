@@ -12,7 +12,7 @@ later.
 | Input                                  | Needed for                                  | Can we start without it?                                                                                                         |
 | -------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Website designs (Figma or screenshots) | Layout                                      | Yes. Build from `docs/DESIGN.md`, then match the designs when they arrive                                                        |
-| Logo                                   | Header, footer, favicon                     | Supplied: `Four columns.png`, copied to `apps/web/public/logo.png`                                                               |
+| Logo                                   | Header, footer, favicon                     | Supplied as `logo-light.png` and `logo-dark.png`; copied to `apps/web/public/`                                                   |
 | Hero photo                             | Hero background                             | Yes. Use a neutral placeholder                                                                                                   |
 | Social media URLs                      | Footer icons                                | Yes. Placeholder links are shown until the real URLs arrive                                                                      |
 | A domain name                          | A proper web address, and newsletter emails | Yes. The waitlist works without it. Email only reaches your own address until a domain is verified with Resend                   |
@@ -47,10 +47,9 @@ later.
   `select`, `toast`
 - Content: `src/content/landing-copy.ts` and `faq.ts`
 - Helpers: `src/lib/api-client.ts`, `validation.ts`, `constants.ts`, `utils.ts`
-- Styles and assets: `src/styles/tokens.css`, `fonts.css`, `public/fonts/`,
-  `public/logo.png` (the product logo from `Four columns.png`),
-  `public/favicon.ico`, `public/icon-192.png`, `public/apple-touch-icon.png`,
-  `public/og-image.png`, `public/images/hero-background.jpg`
+- Styles and assets: `src/styles/tokens.css`, `public/logo-light.png`,
+  `public/logo-dark.png` (the supplied product logo variants; the light variant
+  is the favicon), `public/og-image.png`, `public/images/hero-background.jpg`
 - Tests: `tests/landing-page.test.tsx`, `waitlist-form.test.tsx`,
   `newsletter-form.test.tsx`
 
@@ -96,10 +95,11 @@ separate future slice.
    request template. Done when a test pull request runs lint, tests, build,
    Gitleaks and the dependency audit.
 3. **Frontend scaffold.** Next.js (App Router, strict TypeScript), Tailwind,
-   shadcn/ui, lucide-react, Motion, ESLint with Stylistic rules, Vitest.
-   Download Arimo and Tinos as `.woff2` into `public/fonts/` with their licence
-   text. Write `tokens.css`, `fonts.css` and `globals.css`. Done when a blank
-   page shows the right fonts and colours, in light and dark mode.
+   shadcn/ui, lucide-react, Motion, ESLint with Stylistic rules, Vitest. Add the
+   licensed Ancola and SFT Schrifted Sans font files as `.woff2` with their
+   licence text, declared with `@font-face` at the top of `tokens.css`. Write
+   `tokens.css` and `globals.css`. Done when a blank page shows the right fonts
+   and colours, in light and dark mode.
 4. **Sections, mobile first.** Build the header, map-centered hero, how it
    works, product details, FAQ, newsletter and footer from `src/content/`. Use
    the supplied logo. Add `not-found.tsx` with the crying cat. Done when every
@@ -107,7 +107,7 @@ separate future slice.
 5. **Cats and the map animation.** Make the crying, happy and calm cat SVG
    components and the looping map animation (an SVG animated with Motion; static
    when reduced motion is on or low data mode is set). Done when the animation
-   loops smoothly and does not load Google Maps.
+   loops smoothly and does not load a map library or map tiles.
 6. **Backend slice.** Build the remaining backend files listed above. Validate
    every input with Zod. Newsletter: double opt-in with a confirmation email, an
    unsubscribe link in every email, and pending signups deleted after 7 days.
@@ -146,7 +146,7 @@ The rest of the variables in `AGENTS.md` are not needed yet.
 - Waitlist works end to end with Supabase storage
 - Legal pages show 404 until the owner writes them (then the privacy policy goes
   live before sharing)
-- No tracking cookies, no third-party analytics or ad scripts, self-hosted fonts
+- No tracking cookies, no third-party analytics or ad scripts, system fonts
 - Lint, tests, build and security checks pass in CI
 - No emojis, no secrets, no real personal data in the repository
 - Lighthouse and accessibility targets met

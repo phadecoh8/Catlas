@@ -5,7 +5,7 @@ import {
   createClient,
 } from '@/lib/supabase/server';
 import {
-  mfaIsSatisfied, requiresMfa,
+  mfaIsSatisfied,
 } from './mfa';
 import {
   readProfile,
@@ -54,9 +54,7 @@ export async function getSession(): Promise<AuthSession> {
   const mustChangePassword = isTrue(metadata.must_change_password);
   const redirectTo = mustChangePassword
     ? '/change-password'
-    : !mfaVerified && requiresMfa(profile.role)
-      ? '/two-factor-setup'
-      : dashboardPath;
+    : dashboardPath;
 
   return {
     user: {

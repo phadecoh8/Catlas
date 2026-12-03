@@ -18,6 +18,7 @@ const themeLabels: Record<AppTheme, string> = {
   sepia: 'Sepia',
   amoled: 'AMOLED',
   midnight: 'Midnight',
+  galaxy: 'Galaxy',
 };
 
 type ThemeToggleProps = {
@@ -172,6 +173,7 @@ function getThemeDescription(theme: AppTheme) {
     sepia: 'Coconut and softened cream',
     amoled: 'True black surfaces',
     midnight: 'Deep navy colors',
+    galaxy: 'Galaxy Black, Seal Gray and Sunrise Yellow',
   };
 
   return descriptions[theme];

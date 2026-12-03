@@ -12,21 +12,13 @@ export const metadata: Metadata = {
   description:
     'Find buildings, rooms and campus landmarks, then follow a clear walking route with Catlas.',
   icons: {
-    icon: [
-      {
-        url: '/favicon.ico',
-        sizes: 'any',
-      },
-      {
-        type: 'image/png',
-        url: '/icon-192.png',
-        sizes: '192x192',
-      },
-    ],
+    icon: {
+      type: 'image/png',
+      url: '/logo-light.png',
+    },
     apple: {
       type: 'image/png',
-      url: '/apple-touch-icon.png',
-      sizes: '180x180',
+      url: '/logo-light.png',
     },
   },
 };

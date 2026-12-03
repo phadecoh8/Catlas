@@ -6,7 +6,7 @@ The landing page puts its animated 2D route map in the hero. The map shows a
 user marker following a red route to a destination around Federal University of
 Oye, Ikole Campus. A route card shows the remaining distance and walking time;
 an arrival notice appears as the route completes. The map is an illustration and
-does not load Google Maps.
+does not load a map library or map tiles.
 
 The map is rendered with inline SVG geometry in
 `apps/web/src/components/landing/map-animation.tsx`. Its animation uses
@@ -27,5 +27,5 @@ the visitor's scroll position.
   page sections appear without reveal motion.
 - When the browser reports data-saving mode, the map and arrival notice stop
   animating and the section reveals are disabled.
-- The map is illustrative SVG, not Google Maps tiles or a video.
+- The map is illustrative SVG, not real map tiles or a video.
 - Keep the layout readable and usable when animation is disabled.

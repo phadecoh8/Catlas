@@ -116,14 +116,18 @@ and Faculty of CIESA, with departments listed in `README.md`.
 | Email                                                          | Resend                                                                                                                   |
 | Image storage                                                  | Cloudinary                                                                                                               |
 | AI assistant (graduation advice, customer service, onboarding) | Gemini API, free tier to start                                                                                           |
-| Maps and routing                                               | Google Maps, 2D only                                                                                                     |
+| Maps and routing                                               | OpenStreetMap tiles (Leaflet) with OSRM or OpenRouteService walking routes, 2D only                                      |
 | Package manager                                                | pnpm                                                                                                                     |
 | Quality                                                        | ESLint with Stylistic rules (formats code), Prettier (non-code files), Vitest                                            |
 | CI and security                                                | GitHub Actions (`docs/DEVSECOPS.md`)                                                                                     |
 | Hosting                                                        | Phase 1: Vercel (frontend and backend) with a managed Postgres; move up later (for example Railway or a VPS) when funded |
 
-**Maps cost note:** Google Maps is billed per use. Load the map only on the
-navigate page, lazy-load the map script, and avoid repeat lookups.
+**Maps note:** OpenStreetMap tiles are free but the public tile server is
+rate-limited and not a CDN for a large app. Load the map only on the navigate
+page, lazy-load it, keep the OSM attribution visible, and do not prefetch or
+bulk-download tiles. For the 300,000-user target, set a tile provider in
+`NEXT_PUBLIC_OSM_TILE_URL` or self-host. Walking routes come from OSRM or
+OpenRouteService. The full setup is in `docs/MAP.md`.
 
 **Hosting notes:** The demo expects fewer than 2,000 users, so start on Vercel.
 Vercel's free Hobby plan does not allow commercial use, so move to a paid plan
@@ -137,25 +141,25 @@ business logic) so moving to Railway or a VPS later is simple.
 ## 4. Environment variables
 
 **apps/api/.env.example:** `PORT`, `DATABASE_URL`, `JWT_ACCESS_SECRET`,
-`CRON_SECRET`, `RESEND_API_KEY`, `GOOGLE_MAPS_SERVER_API_KEY`,
-`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`,
-`GEMINI_API_KEY`, `FOUNDER_EMAIL`, `FRONTEND_URL`
+`CRON_SECRET`, `RESEND_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
+`CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`, `FOUNDER_EMAIL`, `FRONTEND_URL`
 
-**apps/web/.env.example:** `NEXT_PUBLIC_API_URL`,
-`NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`,
-`SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+**apps/web/.env.example:** `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_OSM_TILE_URL`,
+`OPENROUTE_SERVICE_API_KEY`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `SITE_URL`,
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
 `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
 `SUPABASE_SERVICE_ROLE_KEY`, `FOUNDER_EMAIL`
 
-Only the browser Google Maps key, the Cloudinary cloud name, and the Supabase
-project URL and publishable key may use the `NEXT_PUBLIC_` prefix.
+Only the OSM tile URL, the Cloudinary cloud name, and the Supabase project URL
+and publishable key may use the `NEXT_PUBLIC_` prefix. The routing key
+(`OPENROUTE_SERVICE_API_KEY`) stays server-side in the Next.js route handler.
 `@supabase/ssr` stores Supabase sessions in httpOnly cookies and refreshes them
 in the proxy; no Auth.js secret is needed. Keep the Supabase secret key
 server-side for waitlist reads. The legacy anon and service-role variables are
-supported as fallbacks. Restrict the Maps key to Catlas domains. Image uploads
-go through the backend using signed uploads, never with the Cloudinary secret in
-the browser. Create the founder account in Supabase Auth before launch; its
-password is not stored in `.env`.
+supported as fallbacks. Restrict any tile-provider key to Catlas domains. Image
+uploads go through the backend using signed uploads, never with the Cloudinary
+secret in the browser. Create the founder account in Supabase Auth before
+launch; its password is not stored in `.env`.
 
 ## 5. Code conventions
 

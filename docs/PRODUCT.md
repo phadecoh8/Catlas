@@ -174,7 +174,8 @@ Rules:
 ## Landing page (build this first)
 
 The landing page is built before the app and lives at `/`. It uses the
-documented white, blue, ash and black palette and a map-centered layout.
+documented Galaxy Black, Seal Gray and Sunrise Yellow palette and a map-centered
+layout.
 
 - **Header:** logo and site name on the left; a **Join waitlist** button on the
   right.
@@ -182,7 +183,7 @@ documented white, blue, ash and black palette and a map-centered layout.
   user's location, destination, walking route and arrival. Under the waitlist
   button sits a small countdown to launch; it stays blurred and blocked from the
   pointer until the owner is ready to show the date. The map animation must not
-  load Google Maps.
+  load a map library or map tiles.
 - **How it works strip:** three short steps with icons: Search, Navigate,
   Arrive. It explains the product at a glance.
 - **About section:** explain building details, visitor access, class changes and
@@ -204,11 +205,10 @@ documented white, blue, ash and black palette and a map-centered layout.
   - Founder: Fadero Joshua (phadecoh)
   - GitHub: github.com/phadecoh8
   - Portfolio: phadecoh.vercel.app
-- **Logo, favicon and social preview:** the product logo is
-  `apps/web/public/logo.png`, taken from the owner's `Four columns.png`. The
-  favicon and app icons (`favicon.ico`, `icon-192.png`, `apple-touch-icon.png`)
-  are made from it. The Open Graph image still needs making so shared links look
-  good.
+- **Logo, favicon and social preview:** use `logo-light.png` on light surfaces
+  and `logo-dark.png` on dark surfaces. Both files are in `apps/web/public/`,
+  and the light variant is the favicon. The Open Graph image still needs making
+  so shared links look good.
 - **Page quality:** server-rendered, semantic HTML, one `h1`, alt text for
   images, visible focus styles, a skip-to-content link, and
   `prefers-reduced-motion` respected. Set the page title, description, Open
@@ -216,8 +216,8 @@ documented white, blue, ash and black palette and a map-centered layout.
   phone: Lighthouse performance of 90 or more and largest contentful paint under
   2.5 seconds, with the hero image served at the right size in a modern format.
 - **Privacy by design:** no tracking cookies, no third-party analytics or ad
-  scripts, and self-hosted fonts, so no cookie banner is needed. Add one only if
-  that changes.
+  scripts, and system fonts, so no cookie banner is needed. Add one only if that
+  changes.
 - **Legal pages:** create the routes for the privacy policy and terms of
   service, but do not write their text. They show the normal 404 "not found"
   page until the owner writes them. The owner writes them to follow the law (the
@@ -292,9 +292,9 @@ documented white, blue, ash and black palette and a map-centered layout.
   (name, coordinates, photo, building details, indoor details) on the device. If
   the network drops, show that saved information and keep guiding with the
   phone's GPS, using the saved coordinates for distance and direction. Do not
-  cache Google map tiles or Google route responses, because Google's terms
-  restrict that. A fully offline turn-by-turn route needs Catlas's own campus
-  path data, which is a later phase.
+  cache map tiles or routing responses, because the providers' terms restrict
+  that. A fully offline turn-by-turn route needs Catlas's own campus path data,
+  which is a later phase.
 - **Next class button:** the homepage shows the soonest upcoming class that a
   class governor has posted (time, course, venue) with a button that opens the
   map straight to that venue. If no class is posted, show the calm cat empty
@@ -364,7 +364,8 @@ Rules:
 
 ## Routing, navigation and indoor mapping
 
-- Outdoor routes use Google's routing for now, in walking mode.
+- Outdoor routes use OpenStreetMap tiles for the map and OSRM or
+  OpenRouteService for walking routes. Setup is in `docs/MAP.md`.
 - **Who edits what:** schools add and edit locations and buildings (including
   photos and visitor access) in the VC dashboard. The owner maps building
   interiors by hand for now; the VC dashboard may later get the same editor.
@@ -395,10 +396,9 @@ Rules:
 - **Arrival:** within 20 m of the destination or building entrance, show the
   arrival message.
 - **Cost control:** one route request when navigation starts, and re-routes only
-  as above. In the Google Cloud console set a monthly budget with alerts and
-  daily quotas on the routing and Maps JavaScript APIs. Limit route requests per
-  user. Never cache Google responses.
-- **If Google fails or the quota is used up:** show the straight-line distance
+  as above. Set a monthly budget with alerts and daily quotas on the routing and
+  tile services. Limit route requests per user. Never cache route responses.
+- **If routing fails or the quota is used up:** show the straight-line distance
   and a compass direction to the destination, with the building details and a
   short message. No trail.
 

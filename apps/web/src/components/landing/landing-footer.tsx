@@ -48,7 +48,7 @@ export function LandingFooter() {
               alt=""
               className="brand-mark"
               height={30}
-              src="/logo.png"
+              src="/logo-light.png"
               width={30}
             />
             <span>

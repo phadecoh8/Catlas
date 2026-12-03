@@ -9,6 +9,13 @@ Changelog, and versions follow Semantic Versioning.
 
 - Supabase Auth for every login, with small session, profile, MFA and cookie
   modules replacing the single Auth.js file; Auth.js and `next-auth` removed
+- Switched maps and routing from Google Maps to OpenStreetMap: Leaflet raster
+  tiles, OSRM or OpenRouteService walking routes, and dependency-free Haversine
+  distance helpers in `apps/web/src/lib/geo.ts`; added `docs/MAP.md` with the
+  full setup
+- Replaced the self-hosted Arimo and Tinos font files with the device system
+  fonts, and removed the two-factor placeholder pages, since MFA now runs inside
+  the admin login form
 - Tests for the code that exists: token signing and verification, password
   hashing, the error and pagination contracts, the role and auth middleware, the
   student login form, the waitlist form and the waitlist route
@@ -69,13 +76,14 @@ Changelog, and versions follow Semantic Versioning.
 - Small blurred launch countdown under the hero early access button, with the
   date in one constant in `hero-countdown.tsx`
 - Owner-supplied product logo `Four columns.png`, copied to
-  `apps/web/public/logo.png`, shown in the header, footer and join page brand
-  marks, and used for `favicon.ico`, `icon-192.png` and `apple-touch-icon.png`
+  `apps/web/public/logo-light.png` and `logo-dark.png`, shown in the header,
+  footer and join page brand marks; the light variant is the favicon and app
+  icon
 
 ### Decided
 
 - Stack: Next.js, Express, PostgreSQL with Drizzle, Supabase Auth, Resend,
-  Cloudinary, Google Maps (2D)
+  Cloudinary, OpenStreetMap (Leaflet, 2D)
 - First hosting on Vercel, moving up later
 - Licence: Catlas Parent-Project Attribution License 1.0, which allows forks and
   reuse, including commercial use, only with clear credit to Catlas as the

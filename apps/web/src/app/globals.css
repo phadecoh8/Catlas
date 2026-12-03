@@ -1,10 +1,9 @@
-/* Global styles: Tailwind, design tokens, fonts, landing page, then
+/* Global styles: Tailwind, design tokens, landing page, then
    app-wide element defaults. Page-specific styles live in landing.css
    (scoped under .landing-page) and home.css (student app). */
 
 @import 'tailwindcss';
 @import '../styles/tokens.css';
-@import '../styles/fonts.css';
 @import './landing.css';
 
 /* Application element defaults. */
@@ -70,16 +69,40 @@ input {
 /* Inline SVG logo used by the app and join page headers. */
 
 .catlas-logo {
+  position: relative;
   width: 100%;
   height: 100%;
   display: block;
   overflow: visible;
 }
 
-.catlas-logo svg {
+.catlas-logo-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: center;
+}
+
+.catlas-logo-light {
+  display: none;
+}
+
+.catlas-logo-dark {
+  display: block;
+}
+
+[data-theme='sepia'] .catlas-logo-light,
+.landing-page .catlas-logo-light {
+  display: block;
+}
+
+[data-theme='sepia'] .catlas-logo-dark,
+.landing-page .catlas-logo-dark {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

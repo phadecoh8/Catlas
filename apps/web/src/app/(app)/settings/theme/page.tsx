@@ -16,7 +16,8 @@ export default function ThemeSettingsPage() {
         <h1>Theme</h1>
       </div>
       <p className="theme-settings-description">
-        Choose the colors you prefer. Your selection is saved on this device.
+        Choose the colors and style you prefer. Your selection is saved on
+        this device.
       </p>
       <ThemeChoices idPrefix="settings-theme" />
     </main>

@@ -36,13 +36,21 @@ export function Providers({
       enableColorScheme={false}
       enableSystem={false}
       storageKey={themeStorageKey}
-      themes={['dark', 'light', 'sepia', 'amoled', 'midnight']}
+      themes={[
+        'dark',
+        'light',
+        'sepia',
+        'amoled',
+        'midnight',
+        'galaxy',
+      ]}
       value={{
         dark: 'dark',
         light: 'sepia',
         sepia: 'sepia',
         amoled: 'amoled',
         midnight: 'midnight',
+        galaxy: 'galaxy',
       }}
     >
       <MigrateLightTheme />

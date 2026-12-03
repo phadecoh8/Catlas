@@ -7,13 +7,19 @@ import {
   flushSync,
 } from 'react-dom';
 
-export type AppTheme = 'dark' | 'sepia' | 'amoled' | 'midnight';
+export type AppTheme =
+  | 'dark'
+  | 'sepia'
+  | 'amoled'
+  | 'midnight'
+  | 'galaxy';
 
 export const appThemes: AppTheme[] = [
   'dark',
   'sepia',
   'amoled',
   'midnight',
+  'galaxy',
 ];
 
 export const themeStorageKey = 'catlas-theme';

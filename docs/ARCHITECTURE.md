@@ -20,14 +20,15 @@ Express API (/api/v1)  -----> PostgreSQL (Drizzle)
     |                            |
     |                            +--> Resend (email)
     |                            +--> Cloudinary (signed uploads)
-    |                            +--> Google Maps (routing, server key)
+    |                            +--> OpenStreetMap tiles and OSRM/OpenRouteService
+    |                                 (walking routes, 2D only)
     |                            +--> Gemini API (no personal data)
     |
     +--> Scheduler endpoints (CRON_SECRET)
 ```
 
-The browser also loads the Google Maps script directly (browser key, restricted
-to Catlas domains) on the navigate page only.
+The browser also loads Leaflet and the OpenStreetMap tiles directly on the
+navigate page only, with the OSM attribution kept visible.
 
 ## Components
 
@@ -79,8 +80,8 @@ separate databases:
    and returns matches, or "not found".
 2. Student opens the location card. The API returns photo, building details,
    offices and classes inside.
-3. Student taps navigate. The map loads (lazy), the route comes from Google
-   routing, and Catlas saves its own location data on the device.
+3. Student taps navigate. The map loads (lazy), the route comes from OSRM or
+   OpenRouteService, and Catlas saves its own location data on the device.
 4. If the network drops, the saved data and the phone's GPS keep guiding the
    student with distance and direction.
 5. If the student leaves the trail, the app shows "Readjusting and redirecting
@@ -113,7 +114,7 @@ do not log in and use public, rate-limited guest endpoints.
 ## Offline and low data
 
 - Catlas's own location data is saved on the device when a location is searched.
-- Google map tiles and routes are not cached.
+- Map tiles and route responses are not cached.
 - Low data mode serves small images, turns off animations and loads the map only
   on tap.
 
@@ -151,7 +152,8 @@ configuration from environment variables).
   in memory where safe.
 - Use Cloudinary automatic format and quality; lazy-load images and the map.
 - Batch emails and use digests for reminders.
-- Watch Google Maps usage, which is billed per use.
+- Watch tile and routing usage; the public OSM tile server is rate-limited, so
+  use a tile provider or self-host for production traffic.
 
 ## Security layers
 

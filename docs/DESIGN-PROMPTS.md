@@ -555,13 +555,10 @@ A paved walkway on a Nigerian university campus, low-rise concrete buildings, pa
 
 The logo is supplied and final. Do not prompt for or generate another one.
 
-- Source file: `Four columns.png` at the repository root.
-- Website copy: `apps/web/public/logo.png`.
-- Favicon and app icons: `apps/web/public/favicon.ico`, `icon-192.png` and
-  `apple-touch-icon.png`, made from the same file.
-- It is a flat blue campus-style building with a map location pin cut into it,
-  on a dark `#17181c` square. No gradients, no shadows, no text. It stays clear
-  at 16 px.
+- Use `apps/web/public/logo-light.png` on light surfaces and
+  `apps/web/public/logo-dark.png` on dark surfaces.
+- `logo-light.png` is also the favicon.
+- Use the supplied files as-is. Do not redraw or recolour them.
 
 For reference only, the supplied logo in words:
 
@@ -572,16 +569,15 @@ A flat vector logo: a simple campus-style building in solid blue #1D4ED8, with a
 ### Cats (ask for each one separately: crying, happy, calm)
 
 ```
-A simple flat vector cat illustration, hand-drawn feel, limited palette (ash #333333, white, blue #1D4ED8, red #EF4444 for tears). Pose: [crying / happy / calm and sitting]. Clean SVG with the eyes, tears, tail and paws as separate named groups so they can be animated later. Plain white background, no text.
+A simple flat vector cat illustration, hand-drawn feel, limited palette (Galaxy Black #060507, Seal Gray #CBCFD2, Sunrise Yellow #F74801, red #EF4444 for tears). Pose: [crying / happy / calm and sitting]. Clean SVG with the eyes, tears, tail and paws as separate named groups so they can be animated later. Plain background, no text.
 ```
 
 ## Checklist before you accept a result
 
 - Text is spelled correctly and readable
-- Only the Catlas colours are used: white, blue, ash, black, plus red and
-  emerald for status
-- Headings are serif (Times New Roman look) and body text is sans-serif (Arial
-  look)
+- Only the Catlas colours are used: Galaxy Black, Seal Gray and Sunrise Yellow,
+  plus red and emerald for status
+- Headlines use Ancola and remaining text uses SFT Schrifted Sans
 - No emojis, no purple or pink, no glow or 3D effects
 - Cards, buttons and icons look the same on every screen
 - Photos show no readable text, no recognisable faces and no odd hands or

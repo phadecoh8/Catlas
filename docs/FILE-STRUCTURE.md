@@ -297,18 +297,10 @@ catlas/
 │   │   └── vitest.config.ts
 │   └── web/
 │       ├── public/
-│       │   ├── fonts/
-│       │   │   ├── Arimo-Bold.woff2
-│       │   │   ├── Arimo-Regular.woff2
-│       │   │   ├── Tinos-Bold.woff2
-│       │   │   ├── Tinos-Regular.woff2
-│       │   │   └── fonts-licence.txt
 │       │   ├── images/
 │       │   │   └── hero-background.jpg
-│       │   ├── apple-touch-icon.png
-│       │   ├── favicon.ico
-│       │   ├── icon-192.png
-│       │   ├── logo.png
+│       │   ├── logo-dark.png
+│       │   ├── logo-light.png
 │       │   └── og-image.png
 │       ├── src/
 │       │   ├── app/
@@ -608,7 +600,7 @@ catlas/
 │       │   │   ├── constants.ts
 │       │   │   ├── format-date.ts
 │       │   │   ├── geo.ts
-│       │   │   ├── google-maps.ts
+│       │   │   ├── osm-map.ts
 │       │   │   ├── low-data.ts
 │       │   │   ├── offline-cache.ts
 │       │   │   ├── supabase/
@@ -619,7 +611,6 @@ catlas/
 │       │   │   ├── utils.ts
 │       │   │   └── validation.ts
 │       │   ├── styles/
-│       │   │   ├── fonts.css
 │       │   │   └── tokens.css
 │       │   ├── types/
 │       │   │   ├── api.ts
@@ -652,8 +643,10 @@ catlas/
 │   ├── FILE-STRUCTURE.md
 │   ├── GLOSSARY.md
 │   ├── LANDING-PAGE-PLAN.md
+│   ├── MAP.md
 │   └── PRODUCT.md
-├── Four columns.png
+├── logo-dark.png
+├── logo-light.png
 ├── .gitignore
 ├── .prettierignore
 ├── .prettierrc
@@ -690,12 +683,12 @@ Notes:
   level), session lock, rate limiting, validation, cron authentication, audit
   and error handling.
 - The cat SVG components (crying, happy, calm) live in
-  `apps/web/src/components/cats/`. The product logo is
-  `apps/web/public/logo.png`, copied from the owner's `Four columns.png` at the
-  repository root; the favicon, app icons and social preview image are in the
-  same public folder.
-- Self-hosted fonts (Arimo and Tinos) are in `apps/web/public/fonts/` and
-  declared in `apps/web/src/styles/fonts.css`.
+  `apps/web/src/components/cats/`. The supplied logo variants, `logo-light.png`
+  and `logo-dark.png`, are copied from the repository root into
+  `apps/web/public/`. The light variant is the favicon.
+- The app uses system fonts: Times New Roman for headings and Arial for body
+  text, set in `apps/web/src/styles/tokens.css`. The old self-hosted Arimo and
+  Tinos font files were removed.
 - Agent instruction files at the root: `AGENTS.md` is the main file.
   `CLAUDE.md`, `GEMINI.md` and `CODEX.md` point to it.
 - `LICENSE` is the Catlas Parent-Project Attribution License 1.0. It allows

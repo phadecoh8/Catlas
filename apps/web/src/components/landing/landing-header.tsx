@@ -18,7 +18,7 @@ export function LandingHeader() {
             alt=""
             className="brand-mark"
             height={42}
-            src="/logo.png"
+            src="/logo-light.png"
             width={42}
           />
           <span>

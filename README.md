@@ -20,8 +20,8 @@ get guided there on a live 2D map.
 - **Off-trail help.** If you leave the route, the app says it is readjusting and
   draws a new one.
 - **Works through network drops.** Catlas's own data for a searched location is
-  saved on the device, so GPS guidance to it keeps working. Google map tiles are
-  not cached.
+  saved on the device, so GPS guidance to it keeps working. Map tiles are not
+  cached.
 - **Inside buildings.** Offices and rooms are mapped by hand, first as a
   directory (building, floor, rooms), later as floor plans if schools provide
   them.
@@ -144,7 +144,7 @@ maps, offline campus paths, and payments.
 | Email               | Resend                                                                                          |
 | Images              | Cloudinary                                                                                      |
 | AI assistant        | Gemini API, free tier to start (graduation advice, customer service, onboarding)                |
-| Maps and routing    | Google Maps (2D only)                                                                           |
+| Maps and routing    | OpenStreetMap tiles (Leaflet) with OSRM or OpenRouteService walking routes (2D only)            |
 | Package manager     | pnpm                                                                                            |
 | Quality             | ESLint with Stylistic rules (formats code), Prettier (non-code files), Conventional Commits     |
 | CI and security     | GitHub Actions (secret scanning, dependency checks, CodeQL, ZAP)                                |
@@ -156,8 +156,8 @@ maps, offline campus paths, and payments.
 - **Buttons:** solid blue; the background gets lighter on hover
 - **Minor colours:** red for errors and the route trail, emerald for success,
   light grey borders
-- **Typography:** Arial for body and UI, Times New Roman for headings, with
-  self-hosted look-alikes (Arimo and Tinos) for phones that lack them
+- **Typography:** Arial for body and UI, Times New Roman for headings, using the
+  device system fonts (no font files are shipped)
 - **Cards** lift up on hover with a shadow; **icons** are lightly animated (the
   location icon bobs)
 - **Logo:** a blue campus building with a location icon (black and ash)
@@ -245,7 +245,6 @@ DATABASE_URL=
 JWT_ACCESS_SECRET=
 CRON_SECRET=
 RESEND_API_KEY=
-GOOGLE_MAPS_SERVER_API_KEY=
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
@@ -258,7 +257,8 @@ FRONTEND_URL=
 
 ```
 NEXT_PUBLIC_API_URL=
-NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+NEXT_PUBLIC_OSM_TILE_URL=
+OPENROUTE_SERVICE_API_KEY=
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
 SITE_URL=
 NEXT_PUBLIC_SUPABASE_URL=
@@ -269,8 +269,10 @@ SUPABASE_SERVICE_ROLE_KEY=
 FOUNDER_EMAIL=
 ```
 
-Restrict the browser Google Maps key to the Catlas domains in the Google Cloud
-console.
+The base OpenStreetMap tiles need no key. Set `NEXT_PUBLIC_OSM_TILE_URL` only
+when you move to a tile provider or self-host. The routing key
+(`OPENROUTE_SERVICE_API_KEY`) stays server-side. Restrict any tile-provider key
+to the Catlas domains.
 
 ## Security
 
@@ -297,9 +299,9 @@ app. Details are in `docs/DEVSECOPS.md`. To report a vulnerability, see
 
 ## Brand
 
-The product logo is `Four columns.png` at the repository root. The website uses
-a copy at `apps/web/public/logo.png`, and the favicon, `icon-192.png` and
-`apple-touch-icon.png` are made from the same file.
+The website uses `logo-light.png` on light surfaces and `logo-dark.png` on dark
+surfaces. Both files live in `apps/web/public/`; `logo-light.png` is also the
+favicon.
 
 ## Docs
 
@@ -312,6 +314,7 @@ a copy at `apps/web/public/logo.png`, and the favicon, `icon-192.png` and
   and images
 - `docs/LANDING-PAGE-PLAN.md`: the landing page build plan, owner inputs and
   draft copy
+- `docs/MAP.md`: the OpenStreetMap setup for the real app map, routing and GPS
 - `docs/DATA-MODEL.md`: tables, fields, data retention
 - `docs/FILE-STRUCTURE.md`: every file and folder
 - `docs/ARCHITECTURE.md`: how the system fits together

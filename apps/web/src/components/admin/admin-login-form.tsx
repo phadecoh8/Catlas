@@ -13,6 +13,9 @@ import {
   completeMfa, startMfa, type MfaStep,
 } from '@/lib/auth/mfa-client';
 import {
+  requiresMfa,
+} from '@/lib/auth/mfa';
+import {
   recordImportantActivity,
 } from '@/lib/site-activity';
 
@@ -49,7 +52,11 @@ export function AdminLoginForm() {
       return;
     }
 
-    if (session.redirectTo !== '/two-factor-setup') {
+    if (
+      session.user.mustChangePassword
+      || session.user.mfaVerified
+      || !requiresMfa(session.user.role)
+    ) {
       finishSignIn(session.redirectTo, session.user.role);
       return;
     }

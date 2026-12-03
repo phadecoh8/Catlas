@@ -1,6 +1,8 @@
 import {
   ArrowDown,
   ArrowRight,
+  ArrowUpRight,
+  MapPin,
   Sparkle,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -53,6 +55,33 @@ export function Hero() {
         />
         <MapAnimation />
       </div>
+
+      <div className="hero-note hero-note-top">
+        <span className="hero-note-image">
+          <MapPin aria-hidden="true" size={18} />
+        </span>
+        <span className="hero-note-caption">CAMPUS, MAPPED</span>
+        <p>Find the places your school has added.</p>
+      </div>
+
+      <div className="hero-note hero-note-bottom">
+        <span className="hero-note-image">
+          <MapPin aria-hidden="true" size={18} />
+        </span>
+        <span className="hero-note-caption">A CLEARER WAY THERE</span>
+        <p>See a walking route before you set out.</p>
+      </div>
+
+      <ScrollLink
+        aria-label="Read more about Catlas"
+        className="hero-readmore"
+        targetId="discover"
+      >
+        <span>Read more</span>
+        <span className="hero-readmore-arrow">
+          <ArrowUpRight aria-hidden="true" size={15} />
+        </span>
+      </ScrollLink>
     </section>
   );
 }

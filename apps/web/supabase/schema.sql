@@ -65,7 +65,7 @@ create unique index if not exists departments_faculty_name_unique
 
 -- Seed the demo school and pilot faculties from README.md.
 insert into public.schools (name)
-values ('Federal University of Oye, Ikole Campus')
+values ('Federal University, Oye-Ekiti (Ikole Campus)')
 on conflict (lower(name)) do nothing;
 
 insert into public.faculties (school_id, name)
@@ -77,7 +77,7 @@ cross join (
     ('Faculty of CIESA')
 ) as faculty(name)
 where lower(school.name) = lower(
-  'Federal University of Oye, Ikole Campus'
+  'Federal University, Oye-Ekiti (Ikole Campus)'
 )
 on conflict (school_id, lower(name)) do nothing;
 
@@ -94,7 +94,7 @@ cross join (
     ('Faculty of CIESA', 'Computer Engineering')
 ) as department(faculty_name, name)
 where lower(school.name) = lower(
-  'Federal University of Oye, Ikole Campus'
+  'Federal University, Oye-Ekiti (Ikole Campus)'
 )
   and lower(faculty.name) = lower(department.faculty_name)
 on conflict (faculty_id, lower(name)) do nothing;
@@ -124,10 +124,6 @@ create table if not exists public.profiles (
   matric_no text,
   avatar_url text,
   consented_at timestamptz not null,
-  enrollment_status text not null default 'pending'
-    check (enrollment_status in ('pending', 'accepted', 'declined')),
-  reviewed_by uuid,
-  reviewed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (faculty_id, school_id)
@@ -187,8 +183,7 @@ begin
     phone,
     level,
     jamb_reg_no,
-    consented_at,
-    enrollment_status
+    consented_at
   )
   values (
     new.id,
@@ -201,8 +196,7 @@ begin
     trim(new.raw_user_meta_data ->> 'phone'),
     (new.raw_user_meta_data ->> 'level')::smallint,
     nullif(trim(new.raw_user_meta_data ->> 'jamb_reg_no'), ''),
-    now(),
-    'pending'
+    now()
   );
 
   return new;

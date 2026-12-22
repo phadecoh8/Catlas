@@ -1,35 +1,34 @@
 import type {
   SupabaseClient,
 } from '@supabase/supabase-js';
-import type {
-  EnrollmentStatus,
-} from './types';
+
+type RelationRow = {
+  name: string | null;
+};
 
 type ProfileRow = {
   first_name: string | null;
   role: string | null;
   surname: string | null;
-  enrollment_status: string | null;
+  schools: RelationRow | RelationRow[] | null;
+  departments: RelationRow | RelationRow[] | null;
 };
 
 export type AuthProfile = {
   name: string;
+  firstName: string;
+  surname: string;
   role: string;
-  enrollmentStatus: EnrollmentStatus | null;
+  school: string;
+  department: string;
 };
 
-function toEnrollmentStatus(
-  value: string | null,
-): EnrollmentStatus | null {
-  if (
-    value === 'pending'
-    || value === 'accepted'
-    || value === 'declined'
-  ) {
-    return value;
-  }
+function relationName(
+  relation: RelationRow | RelationRow[] | null,
+): string {
+  const row = Array.isArray(relation) ? relation[0] : relation;
 
-  return null;
+  return row?.name?.trim() ?? '';
 }
 
 export async function readProfile(
@@ -40,7 +39,9 @@ export async function readProfile(
     data, error,
   } = await supabase
     .from('profiles')
-    .select('role,surname,first_name,enrollment_status')
+    .select(
+      'role,surname,first_name,schools(name),departments(name)',
+    )
     .eq('id', userId)
     .maybeSingle();
 
@@ -48,21 +49,26 @@ export async function readProfile(
     return null;
   }
 
-  const row = data as ProfileRow;
+  const row = data as unknown as ProfileRow;
   const role = row.role?.trim().toLowerCase();
 
   if (!role) {
     return null;
   }
 
-  const name = [row.first_name, row.surname]
+  const firstName = row.first_name?.trim() ?? '';
+  const surname = row.surname?.trim() ?? '';
+  const name = [firstName, surname]
     .filter(Boolean)
     .join(' ')
     .trim();
 
   return {
     name,
+    firstName,
+    surname,
     role,
-    enrollmentStatus: toEnrollmentStatus(row.enrollment_status),
+    school: relationName(row.schools),
+    department: relationName(row.departments),
   };
 }

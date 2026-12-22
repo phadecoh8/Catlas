@@ -10,17 +10,18 @@ const DASHBOARD_BY_ROLE: Record<string, string> = {
   student: '/home',
 };
 
-export type EnrollmentStatus = 'pending' | 'accepted' | 'declined';
-
 export type AuthUser = {
   id: string;
   email: string;
   name: string;
+  firstName: string;
+  surname: string;
+  school: string;
+  department: string;
   role: string;
   provider: 'supabase';
   mfaVerified: boolean;
   mustChangePassword: boolean;
-  enrollmentStatus: EnrollmentStatus | null;
 };
 
 export type ActiveSession = {

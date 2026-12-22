@@ -6,13 +6,11 @@ the future Staff role.
 Account credentials, verified email addresses, passwords, refresh sessions and
 authenticator-app MFA live in Supabase Auth. `Profile` (role, school_id,
 faculty_id, department_id, level, surname, first_name, phone, jamb_reg_no,
-matric_no, avatar_url, consented_at, enrollment_status, reviewed_by,
-reviewed_at) references `auth.users` by ID and is used by every role. Dashboard
-profiles are seeded with their role; the sign-up trigger can only assign
-`student`. `enrollment_status` records pending, accepted or declined school
-review; only accepted student profiles can enter student app routes.
-`reviewed_by` and `reviewed_at` record the school's decision. On acceptance,
-redirect the student to the student home page. The Supabase SQL in
+matric_no, avatar_url, consented_at) references `auth.users` by ID and is used
+by every role. Dashboard profiles are seeded with their role; the sign-up
+trigger can only assign `student`. Enrollment review is deferred for now, so
+there is no pending, accepted or declined state; a verified student goes
+straight to the student home page. The Supabase SQL in
 `apps/web/supabase/schema.sql` also defines the public school, faculty and
 department choices used during sign-up. The app PostgreSQL database contains
 `AcademicSession` (school_id, name, ends_on, next_starts_on, status),

@@ -44,7 +44,7 @@ In the project dashboard:
 
 The signup code uses the publishable key with RLS. The waitlist server routes
 need the secret key to read and write waitlist data. Do not send either key in
-chat. Use your local .env.local file as described in step 5.
+chat. Use your local .env file as described in step 5.
 
 3. RUN THE DATABASE SQL
 
@@ -52,18 +52,16 @@ In the project dashboard, open SQL Editor, choose New query, paste all of the
 SQL found under FULL SQL SCRIPT below, and click Run. This creates the waitlist
 table, schools, faculties, departments, student profiles, access policies and
 a profile trigger. The trigger always creates student profiles with role
-student; it does not take a role from signup form metadata. Student status is
-reviewed by the school: email confirmation verifies the email address, not
-student enrollment. Keep a signup pending and block student app access until
-the school accepts it. Acceptance activates access and sends the student
-automatically to the student home page. The schema and app need the school's
-review status and decision fields/policies before this workflow can be used;
-do not treat email confirmation alone as acceptance.
+student; it does not take a role from signup form metadata. Email confirmation
+verifies the email address. Enrollment review by the school is deferred for
+now, so a verified student can enter the student app straight away. If the
+project was set up with the earlier enrollment review fields, run
+`apps/web/supabase/remove-enrollment-review.sql` once in the SQL Editor.
 
 4. ADD THE DEMO SCHOOL AND FACULTIES
 
 The full schema below seeds the demo options documented in README.md:
-Federal University of Oye, Ikole Campus; Faculty of Engineering; and Faculty
+Federal University, Oye-Ekiti (Ikole Campus); Faculty of Engineering; and Faculty
 of CIESA. It also seeds the four listed pilot departments so signup can be
 used after the schema is applied. These values are the initial demo data; use
 the statements below to add other schools, faculties, or departments later.
@@ -71,7 +69,7 @@ the statements below to add other schools, faculties, or departments later.
 The signup page reads these rows from the Supabase tables and displays them
 in its School, Faculty, and Department dropdowns. After you run the full SQL
 script and configure the Supabase URL and publishable key in
-apps/web/.env.local, open the registration page; the demo options will appear
+apps/web/.env, open the registration page; the demo options will appear
 there. The same rows will be visible under Table Editor for schools,
 faculties, and departments.
 
@@ -106,7 +104,7 @@ the school_id and faculty_id relationships.
 
 5. CONFIGURE THE WEB APP
 
-Create or edit apps/web/.env.local. Use these variable names and your own
+Create or edit apps/web/.env. Use these variable names and your own
 values; do not commit this file:
 
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
@@ -166,21 +164,19 @@ to other addresses, configure custom SMTP under Authentication
 
 7. RESTART AND TRY SIGNUP
 
-Restart the dev server after changing .env.local. Open http://localhost:3000/signup,
+Restart the dev server after changing .env. Open http://localhost:3000/signup,
 choose a school, faculty and department, and create an account with an email
-you can access. Click the confirmation link, then wait for the school to
-review and accept the enrollment request. Once accepted, the student is sent
-automatically to their student home page. Check Authentication > Users for the
-Auth user and Table Editor > profiles for the student profile and its school
-review status.
+you can access. Click the confirmation link, then sign in. The student lands on
+the student home page. Check Authentication > Users for the Auth user and Table
+Editor > profiles for the student profile.
 
 If the school dropdown is empty, check the Network panel for
 `/api/auth/schools`. A successful response should include a `schools` array.
 If it returns an error, confirm that `NEXT_PUBLIC_SUPABASE_URL` and
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` point to this same Supabase project,
-restart the web dev server after changing `.env.local`, and run the full SQL
+restart the web dev server after changing `.env`, and run the full SQL
 script above in that project's SQL Editor. The script seeds
-Federal University of Oye, Ikole Campus and is safe to run again. In Table
+Federal University, Oye-Ekiti (Ikole Campus) and is safe to run again. In Table
 Editor, confirm that `public.schools` contains that name and its `is_active`
 value is `true`; also confirm the related faculty and department rows are
 active. The public select grants and active-row policies at the end of the
@@ -262,7 +258,7 @@ create unique index if not exists departments_faculty_name_unique
 
 -- Seed the demo school and pilot faculties from README.md.
 insert into public.schools (name)
-values ('Federal University of Oye, Ikole Campus')
+values ('Federal University, Oye-Ekiti (Ikole Campus)')
 on conflict (lower(name)) do nothing;
 
 insert into public.faculties (school_id, name)
@@ -274,7 +270,7 @@ cross join (
     ('Faculty of CIESA')
 ) as faculty(name)
 where lower(school.name) = lower(
-  'Federal University of Oye, Ikole Campus'
+  'Federal University, Oye-Ekiti (Ikole Campus)'
 )
 on conflict (school_id, lower(name)) do nothing;
 
@@ -291,7 +287,7 @@ cross join (
     ('Faculty of CIESA', 'Computer Engineering')
 ) as department(faculty_name, name)
 where lower(school.name) = lower(
-  'Federal University of Oye, Ikole Campus'
+  'Federal University, Oye-Ekiti (Ikole Campus)'
 )
   and lower(faculty.name) = lower(department.faculty_name)
 on conflict (faculty_id, lower(name)) do nothing;

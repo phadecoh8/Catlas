@@ -1,15 +1,42 @@
 import Link from 'next/link';
 import {
+  redirect,
+} from 'next/navigation';
+import {
   ArrowLeft, Upload, UserRound,
 } from 'lucide-react';
 import {
   DeleteAccountDialog,
 } from '@/components/account/delete-account-dialog';
 import {
-  mockUser,
-} from '@/lib/mock-user';
+  getSession,
+} from '@/lib/auth/session';
 
-export default function AccountPage() {
+export default async function AccountPage() {
+  const session = await getSession();
+
+  if (!session) {
+    if (process.env.NODE_ENV !== 'development') {
+      redirect('/login');
+    }
+
+    return (
+      <main className="app-screen information-screen account-screen">
+        <div className="detail-page-title">
+          <Link aria-label="Back to settings" href="/settings">
+            <ArrowLeft aria-hidden="true" />
+          </Link>
+          <h1>Account</h1>
+        </div>
+        <p>Sign in to see your account details.</p>
+      </main>
+    );
+  }
+
+  const {
+    user,
+  } = session;
+
   return (
     <main className="app-screen information-screen account-screen">
       <div className="detail-page-title">
@@ -33,19 +60,19 @@ export default function AccountPage() {
       <section className="account-fields">
         <div className="account-field">
           <h2>Surname</h2>
-          <p>{mockUser.surname}</p>
+          <p>{user.surname}</p>
         </div>
         <div className="account-field">
           <h2>First name</h2>
-          <p>{mockUser.firstName}</p>
+          <p>{user.firstName}</p>
         </div>
         <div className="account-field">
           <h2>School</h2>
-          <p>{mockUser.school}</p>
+          <p>{user.school}</p>
         </div>
         <div className="account-field">
           <h2>Department</h2>
-          <p>{mockUser.department}</p>
+          <p>{user.department}</p>
         </div>
       </section>
       <DeleteAccountDialog />

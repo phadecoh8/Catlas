@@ -46,12 +46,12 @@ navigate page only, with the OSM attribution kept visible.
 - **Supabase:** provides Auth for all roles and a separate PostgreSQL project
   for profiles, school enrollment options and waitlist entries. The profile
   trigger always assigns the student role; admin profiles are seeded with their
-  role. School review determines whether enrollment is accepted. Pending or
-  declined profiles cannot access student routes. Row-level security limits
-  profile reads and updates. `@supabase/ssr` stores session cookies and
-  refreshes them in the Next.js proxy. Next.js reads waitlist entries with
-  server-side `fetch` and a server-only Supabase secret key. Legacy anon and
-  service-role keys are supported as fallbacks.
+  role. Enrollment review is deferred for now: a verified student can enter the
+  student app straight away. Row-level security limits profile reads and
+  updates. `@supabase/ssr` stores session cookies and refreshes them in the
+  Next.js proxy. Next.js reads waitlist entries with server-side `fetch` and a
+  server-only Supabase secret key. Legacy anon and service-role keys are
+  supported as fallbacks.
 - **Jobs:** level rollover, session lock, graduation recommendation, reminders,
   retention cleanup. All are safe to run twice.
 - **Images:** stored on Cloudinary. The database keeps the `public_id` and URL.
@@ -92,13 +92,13 @@ separate databases:
 
 Summarised from `docs/PRODUCT.md` (Login and session flow): Supabase Auth
 verifies email addresses, manages passwords and rotates refresh tokens for
-students and dashboard accounts. The school separately reviews enrollment; a
-verified email alone does not grant student access. On acceptance, redirect the
-student to the student home page. `@supabase/ssr` keeps the session in httpOnly
-cookies and refreshes it in the proxy. Senior dashboard roles complete TOTP MFA
-before the admin console or audit log opens; Express checks role and scope on
-business requests. Student routes require an accepted student session; visitors
-do not log in and use public, rate-limited guest endpoints.
+students and dashboard accounts. Enrollment review by the school is deferred for
+now, so a verified student goes straight to the student home page.
+`@supabase/ssr` keeps the session in httpOnly cookies and refreshes it in the
+proxy. Senior dashboard roles complete TOTP MFA before the admin console or
+audit log opens; Express checks role and scope on business requests. Student
+routes require a signed-in student session; visitors do not log in and use
+public, rate-limited guest endpoints.
 
 ## Academic session lifecycle
 

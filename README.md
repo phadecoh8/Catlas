@@ -66,12 +66,9 @@ and notices. Dashboard accounts (School Admin, Dean, HOD, committee, governor)
 are created by the founder and handed over with a one-time temporary password
 that must be changed at first login.
 
-**Student enrollment verification:** the school checks whether each new signup
-is actually a student. Email verification confirms control of the email address;
-it does not establish student status. A signup remains pending until the school
-accepts it. Once accepted, the student is signed in and sent automatically to
-their student home page. The school manages this review; Catlas does not
-validate enrollment numbers on the school's behalf.
+**Student enrollment verification:** deferred for now. Email verification
+confirms control of the email address, and a verified student goes straight to
+their student home page. School review of signups can be added back later.
 
 ## Academic session
 

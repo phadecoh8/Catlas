@@ -49,11 +49,10 @@ role may create the accounts below it.
   policy and terms of service, as data protection law requires.
 - **Level is self-declared.** If a student's level is wrong, they send feedback
   and it reaches the founder dashboard, where the owner corrects it.
-- **Enrollment review:** the school checks whether each signup is an actual
-  student and accepts or declines the request. Until accepted, the account
-  cannot enter the student app. After acceptance, sign the student in and
-  redirect them automatically to the student home page. Email verification
-  confirms control of the email address only; it does not verify enrollment.
+- **Enrollment review is deferred for now.** Email verification confirms control
+  of the email address, and the new student can enter the student app straight
+  away. The school review that accepts or declines signups can be added back
+  later without changing the signup choices.
 
 **Supabase Auth** verifies email addresses and manages passwords, refresh
 sessions and authenticator-app MFA for students and dashboard accounts. The
@@ -95,17 +94,13 @@ authenticator assurance level 2 before the admin console or audit log opens.
    trigger creates a student profile with the `student` role; user metadata
    cannot assign an admin role.
 3. Supabase sends the email verification link. A student must verify the email
-   before sign-in; this confirms the email address only.
-4. The school reviews the signup to determine whether the person is a student.
-   Keep the account pending and deny access to student app routes until the
-   school accepts it. The school may decline the request.
-5. When the school accepts the request, activate student access, establish the
-   signed-in session, and redirect the student automatically to the student home
-   page. Subsequent sign-ins also go to the student's page.
-6. Supabase SSR reads and refreshes the session on the server. Row-level
+   before sign-in.
+4. After sign-in, the student lands on the student home page. Enrollment review
+   by the school is deferred for now.
+5. Supabase SSR reads and refreshes the session on the server. Row-level
    security limits profile reads to the signed-in user, and logout revokes the
    Supabase session.
-7. Dashboard roles sign in through Supabase Auth on the shared admin login page.
+6. Dashboard roles sign in through Supabase Auth on the shared admin login page.
    Senior roles complete a TOTP challenge or enter a recovery code; first-time
    senior users enrol their authenticator app and save the recovery codes shown
    once. The profile role chooses the role-specific dashboard, and Express
@@ -418,10 +413,10 @@ requires the newsletter email endpoint, which is not implemented yet.
    demo), app-bug reports, the waitlist list, feedback (including requests to
    correct a student's level), the audit log for all schools, and the newsletter
    subscribers.
-2. **VC:** school-wide student section, pending enrollment reviews, user
-   feedback, session dates, a location and building editor (add, edit, photos,
-   visitor access), bulk CSV upload, reports about locations, graduation
-   approvals, school-wide announcements and events, and the school's audit log.
+2. **VC:** school-wide student section, user feedback, session dates, a location
+   and building editor (add, edit, photos, visitor access), bulk CSV upload,
+   reports about locations, graduation approvals, school-wide announcements and
+   events, and the school's audit log.
 3. **Dean:** student section for the faculty, user feedback; faculty
    announcements and events.
 4. **Department (HOD and committee):** each level 100 to 500 as a section, user

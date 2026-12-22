@@ -3,6 +3,15 @@
 import {
   useState, type FormEvent,
 } from 'react';
+import {
+  createClient,
+} from '@/lib/supabase/client';
+
+type DeleteAccountResponse = {
+  error?: {
+    message?: string;
+  };
+};
 
 export function DeleteAccountDialog() {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,7 +31,7 @@ export function DeleteAccountDialog() {
     setErrorMessage('');
 
     try {
-      const response = await fetch('/api/v1/me', {
+      const response = await fetch('/api/auth/account', {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -34,8 +43,23 @@ export function DeleteAccountDialog() {
       });
 
       if (!response.ok) {
-        setErrorMessage('We could not delete your account. Please try again later.');
+        const body = (await response.json().catch(() => null)) as
+          | DeleteAccountResponse
+          | null;
+
+        setErrorMessage(
+          body?.error?.message
+          ?? 'We could not delete your account. Please try again later.',
+        );
         return;
+      }
+
+      try {
+        await createClient().auth.signOut({
+          scope: 'local',
+        });
+      } catch {
+        // The deleted account cannot use its old session anyway.
       }
 
       window.location.assign('/login');
@@ -119,9 +143,9 @@ export function DeleteAccountDialog() {
                 <button
                   className="delete-account-confirm"
                   disabled={
-                    confirmation !== 'delete account' ||
-                    !password ||
-                    isSubmitting
+                    confirmation !== 'delete account'
+                    || !password
+                    || isSubmitting
                   }
                   type="submit"
                 >

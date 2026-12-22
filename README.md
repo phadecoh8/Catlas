@@ -61,10 +61,11 @@ get guided there on a live 2D map.
 | Founder           | Personal login                        | Sees all schools and user counts per school; creates dashboard accounts; adds faculties and departments during the demo; corrects a student's level when asked |
 
 Every user picks their **school** at login and lands in that school's own space.
-New users verify their email. Emails (Resend) cover verification, password reset
-and notices. Dashboard accounts (School Admin, Dean, HOD, committee, governor)
-are created by the founder and handed over with a one-time temporary password
-that must be changed at first login.
+New users verify their email with a 6-digit code and a one-click link sent
+through EmailJS (Supabase Send Email Hook). Auth emails use EmailJS for now;
+notices are not built yet. Dashboard accounts (School Admin, Dean, HOD,
+committee, governor) are created by the founder and handed over with a one-time
+temporary password that must be changed at first login.
 
 **Student enrollment verification:** deferred for now. Email verification
 confirms control of the email address, and a verified student goes straight to
@@ -138,7 +139,7 @@ maps, offline campus paths, and payments.
 | Backend             | Node.js + Express                                                                               |
 | Database            | PostgreSQL with Drizzle ORM for the app; Supabase PostgreSQL for the separate waitlist database |
 | Auth                | Supabase Auth for students and all admin roles; Express owns business rules and scope checks    |
-| Email               | Resend                                                                                          |
+| Email               | EmailJS (free plan for now; auth emails via Supabase Send Email Hook)                           |
 | Images              | Cloudinary                                                                                      |
 | AI assistant        | Gemini API, free tier to start (graduation advice, customer service, onboarding)                |
 | Maps and routing    | OpenStreetMap tiles (Leaflet) with OSRM or OpenRouteService walking routes (2D only)            |
@@ -264,6 +265,11 @@ SUPABASE_SECRET_KEY=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 FOUNDER_EMAIL=
+EMAILJS_SERVICE_ID=
+EMAILJS_TEMPLATE_ID=
+EMAILJS_PUBLIC_KEY=
+EMAILJS_PRIVATE_KEY=
+SEND_EMAIL_HOOK_SECRET=
 ```
 
 The base OpenStreetMap tiles need no key. Set `NEXT_PUBLIC_OSM_TILE_URL` only

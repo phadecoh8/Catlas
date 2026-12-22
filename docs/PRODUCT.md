@@ -56,8 +56,10 @@ role may create the accounts below it.
 
 **Supabase Auth** verifies email addresses and manages passwords, refresh
 sessions and authenticator-app MFA for students and dashboard accounts. The
-`profiles` table holds each account's role and campus scope. Resend covers
-notices (announcements, class changes and assignment reminders).
+`profiles` table holds each account's role and campus scope. EmailJS delivers
+auth emails through a server-side Send Email Hook: the signup hook route sends
+the 6-digit code and one-click verification link to the signup address. Notices
+and password reset emails are not built yet.
 
 **Notifications** go both in-app and by email. Keep email volume sensible (batch
 or digest where possible).
@@ -93,10 +95,13 @@ authenticator assurance level 2 before the admin console or audit log opens.
 2. The Next.js signup route sends validated details to Supabase Auth. A database
    trigger creates a student profile with the `student` role; user metadata
    cannot assign an admin role.
-3. Supabase sends the email verification link. A student must verify the email
-   before sign-in.
-4. After sign-in, the student lands on the student home page. Enrollment review
-   by the school is deferred for now.
+3. Supabase calls its Send Email Hook (`/api/auth/email-hook`), which sends the
+   verification email through EmailJS to the signup address. The email carries a
+   6-digit code and a one-click link. Opening the link fills the code on
+   `/verify-email` and verifies automatically; the student can also type the
+   code. On success the student goes straight to `/home`.
+4. After verification or sign-in, the student lands on the student home page.
+   Enrollment review by the school is deferred for now.
 5. Supabase SSR reads and refreshes the session on the server. Row-level
    security limits profile reads to the signed-in user, and logout revokes the
    Supabase session.

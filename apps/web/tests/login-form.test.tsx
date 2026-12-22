@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => {
   return {
     signInWithPassword: vi.fn(),
     getClientSession: vi.fn(),
+    push: vi.fn(),
     replace: vi.fn(),
     refresh: vi.fn(),
     recordImportantActivity: vi.fn(),
@@ -29,6 +30,7 @@ vi.mock('next/navigation', () => {
   return {
     useRouter: () => {
       return {
+        push: mocks.push,
         replace: mocks.replace,
         refresh: mocks.refresh,
       };
@@ -64,6 +66,7 @@ function fillAndSubmit(
 beforeEach(() => {
   mocks.signInWithPassword.mockReset();
   mocks.getClientSession.mockReset();
+  mocks.push.mockReset();
   mocks.replace.mockReset();
   mocks.refresh.mockReset();
   mocks.recordImportantActivity.mockReset();
@@ -80,7 +83,9 @@ describe('student login form', () => {
   });
 
   it('signs in with the typed email and password', async () => {
-    mocks.signInWithPassword.mockResolvedValue(true);
+    mocks.signInWithPassword.mockResolvedValue({
+      ok: true,
+    });
     mocks.getClientSession.mockResolvedValue({
       redirectTo: '/home',
     });
@@ -97,7 +102,10 @@ describe('student login form', () => {
   });
 
   it('explains a failed sign in', async () => {
-    mocks.signInWithPassword.mockResolvedValue(false);
+    mocks.signInWithPassword.mockResolvedValue({
+      ok: false,
+      reason: 'unknown',
+    });
     render(<LoginForm />);
 
     fillAndSubmit();
@@ -110,8 +118,44 @@ describe('student login form', () => {
     expect(mocks.replace).not.toHaveBeenCalled();
   });
 
+  it('sends an unverified student to the code page', async () => {
+    mocks.signInWithPassword.mockResolvedValue({
+      ok: false,
+      reason: 'email_not_confirmed',
+    });
+    render(<LoginForm />);
+
+    fillAndSubmit('Ada+Test@Example.com', 'a-long-password');
+
+    await waitFor(() => {
+      expect(mocks.push).toHaveBeenCalledWith(
+        '/verify-email?email=Ada%2BTest%40Example.com',
+      );
+    });
+    expect(mocks.getClientSession).not.toHaveBeenCalled();
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
+  it('explains when sign in is rate limited', async () => {
+    mocks.signInWithPassword.mockResolvedValue({
+      ok: false,
+      reason: 'rate_limited',
+    });
+    render(<LoginForm />);
+
+    fillAndSubmit();
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toContain(
+        'Too many attempts',
+      );
+    });
+  });
+
   it('follows the redirect the session asks for', async () => {
-    mocks.signInWithPassword.mockResolvedValue(true);
+    mocks.signInWithPassword.mockResolvedValue({
+      ok: true,
+    });
     mocks.getClientSession.mockResolvedValue({
       redirectTo: '/change-password',
     });
@@ -125,9 +169,13 @@ describe('student login form', () => {
     expect(mocks.refresh).toHaveBeenCalled();
   });
 
-  it('falls back to the home page when there is no redirect', async () => {
-    mocks.signInWithPassword.mockResolvedValue(true);
-    mocks.getClientSession.mockResolvedValue(null);
+  it('falls back to the home page when the session has no redirect', async () => {
+    mocks.signInWithPassword.mockResolvedValue({
+      ok: true,
+    });
+    mocks.getClientSession.mockResolvedValue({
+      redirectTo: '',
+    });
     render(<LoginForm />);
 
     fillAndSubmit();
@@ -135,6 +183,23 @@ describe('student login form', () => {
     await waitFor(() => {
       expect(mocks.replace).toHaveBeenCalledWith('/home');
     });
+  });
+
+  it('does not navigate when the session is missing', async () => {
+    mocks.signInWithPassword.mockResolvedValue({
+      ok: true,
+    });
+    mocks.getClientSession.mockResolvedValue(null);
+    render(<LoginForm />);
+
+    fillAndSubmit();
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toContain(
+        'could not open your account session',
+      );
+    });
+    expect(mocks.replace).not.toHaveBeenCalled();
   });
 
   it('reports an unavailable sign in service', async () => {

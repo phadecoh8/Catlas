@@ -111,11 +111,11 @@ NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_VALUE
 SUPABASE_SECRET_KEY=sb_secret_YOUR_VALUE
 SITE_URL=http://localhost:3000
-AUTH_SECRET=GENERATE_A_RANDOM_SECRET
-AUTH_URL=
-
-AUTH_URL is the Auth.js base URL. Leave it empty for local development and
-set it to the production site URL when you publish if Auth.js asks for it.
+EMAILJS_SERVICE_ID=YOUR_EMAILJS_SERVICE_ID
+EMAILJS_TEMPLATE_ID=YOUR_EMAILJS_TEMPLATE_ID
+EMAILJS_PUBLIC_KEY=YOUR_EMAILJS_PUBLIC_KEY
+EMAILJS_PRIVATE_KEY=YOUR_EMAILJS_PRIVATE_KEY
+SEND_EMAIL_HOOK_SECRET=v1,whsec_YOUR_HOOK_SECRET
 
 Two legacy variable names are still read as fallbacks by some server routes
 (apps/web/src/app/api/founder/waitlist/route.ts reads
@@ -127,16 +127,17 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_YOUR_VALUE
 SUPABASE_SERVICE_ROLE_KEY=sb_secret_YOUR_VALUE
 
 Never rename the secret key or service role key with a NEXT_PUBLIC_ prefix;
-both must stay server-side only.
+both must stay server-side only. EMAILJS_PRIVATE_KEY and
+SEND_EMAIL_HOOK_SECRET are server-side secrets too; never give them a
+NEXT_PUBLIC_ prefix or paste them in chat. SITE_URL is the deployed site URL
+(https://mycatlas.vercel.app in production); the email hook builds the
+one-click verification link from it.
 
-AUTH_SECRET can be generated locally with this command, then copied into the
-environment file:
-
-node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
-
-The student login/signup flow only needs NEXT_PUBLIC_SUPABASE_URL and
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. SUPABASE_SECRET_KEY is used by server-only
-waitlist routes. Never rename it to NEXT_PUBLIC_SUPABASE_SECRET_KEY.
+The student login/signup flow needs NEXT_PUBLIC_SUPABASE_URL and
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Email verification also needs the five
+EMAILJS_* and SEND_EMAIL_HOOK_SECRET values above. SUPABASE_SECRET_KEY is used
+by server-only waitlist routes. Never rename it to
+NEXT_PUBLIC_SUPABASE_SECRET_KEY.
 
 6. CONFIGURE SUPABASE AUTH
 
@@ -147,28 +148,43 @@ In the dashboard, open Authentication > Sign In / Providers > Email:
 
 Then open Authentication > URL Configuration:
 
-- Set Site URL to http://localhost:3000 for local development.
-- Add http://localhost:3000/verify-email to the Redirect URLs allow list.
+- Set Site URL to http://localhost:3000 for local development (or
+  https://mycatlas.vercel.app in production).
 - Add http://localhost:3000/reset-password to the Redirect URLs allow list
   too. The password reset pages are not finished yet, so the link is unused
   today; adding it now avoids a broken reset flow after launch.
 
-The signup route redirects confirmation emails to /verify-email. When you
-publish the site, replace the local URLs with the production site URL and add
-the production verification and reset URLs to the allow list.
+Email verification uses the Send Email Hook instead of Supabase's built-in
+sender or SMTP:
 
-Supabase's built-in email sender is for limited testing. It only sends to
-project team email addresses and has a very low limit. To send confirmations
-to other addresses, configure custom SMTP under Authentication
-(Advanced > SMTP Settings in the project dashboard).
+1. In EmailJS, create the verification template using {{to_email}} in the To
+   Email field and {{code}} and {{verify_link}} in the HTML body. Enable
+   non-browser/server-side API requests under Account > Security and create a
+   Private Key.
+2. In Supabase, open Authentication > Hooks, add a Send Email hook of type
+   HTTPS, and set its URL to
+   https://mycatlas.vercel.app/api/auth/email-hook (or your local tunnel URL
+   while developing). Generate the secret and save it as
+   SEND_EMAIL_HOOK_SECRET. Keep Confirm email on and raise the email sending
+   rate limit so testing is not blocked.
+3. Set the five EMAILJS_* and SEND_EMAIL_HOOK_SECRET values in apps/web/.env
+   locally and in the Vercel project, then redeploy.
+
+The hook route verifies Supabase's signature, builds the /verify-email link
+with the signup email and 6-digit code, and sends it through EmailJS to the
+student's signup address. Opening the link fills the code, verifies it
+automatically and goes to /home; typing the code on /verify-email does the
+same. The Supabase Confirm signup email template is not used while the hook is
+enabled. EmailJS's free plan is for demo volume.
 
 7. RESTART AND TRY SIGNUP
 
 Restart the dev server after changing .env. Open http://localhost:3000/signup,
 choose a school, faculty and department, and create an account with an email
-you can access. Click the confirmation link, then sign in. The student lands on
-the student home page. Check Authentication > Users for the Auth user and Table
-Editor > profiles for the student profile.
+you can access. Check that inbox for a code and one-click link. Clicking the
+link verifies automatically and lands on /home; typing the code on
+/verify-email also lands on /home. Check Authentication > Users for the Auth
+user and Table Editor > profiles for the student profile.
 
 If the school dropdown is empty, check the Network panel for
 `/api/auth/schools`. A successful response should include a `schools` array.

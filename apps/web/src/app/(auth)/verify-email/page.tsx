@@ -1,22 +1,22 @@
-import Link from 'next/link';
+import {
+  VerifyEmailForm,
+} from '@/components/auth/verify-email-form';
 
-export default function VerifyEmailPage() {
+function firstValue(value: string | string[] | undefined): string {
+  return typeof value === 'string' ? value : '';
+}
+
+export default async function VerifyEmailPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+
   return (
-    <main className="admin-login-page">
-      <section
-        aria-labelledby="verify-email-heading"
-        className="admin-login-card"
-      >
-        <p className="admin-login-eyebrow">EMAIL VERIFICATION</p>
-        <h1 id="verify-email-heading">Check your inbox</h1>
-        <p className="admin-login-description">
-          Use the verification link we emailed you. After your email is
-          verified, sign in to continue.
-        </p>
-        <Link className="admin-login-submit auth-verify-link" href="/login">
-          Go to sign in
-        </Link>
-      </section>
-    </main>
+    <VerifyEmailForm
+      initialCode={firstValue(params.code).trim()}
+      initialEmail={firstValue(params.email).trim()}
+    />
   );
 }

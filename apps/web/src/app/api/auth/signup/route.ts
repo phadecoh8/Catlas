@@ -84,12 +84,10 @@ export async function POST(request: Request) {
   const {
     data,
   } = parsed;
-  const siteUrl = process.env.SITE_URL?.trim() || new URL(request.url).origin;
 
   try {
-    const redirectTo = new URL('/verify-email', siteUrl).toString();
     const response = await fetch(
-      `${config.url}/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`,
+      `${config.url}/auth/v1/signup`,
       {
         method: 'POST',
         headers: {
@@ -140,7 +138,7 @@ export async function POST(request: Request) {
 
     return Response.json(
       {
-        message: 'Check your email for a verification link, then sign in.',
+        message: 'Check your email for a verification code.',
       },
       {
         status: 201,

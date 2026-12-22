@@ -17,6 +17,16 @@ import {
   recordImportantActivity,
 } from '@/lib/site-activity';
 
+function signInErrorMessage(
+  reason: 'email_not_confirmed' | 'rate_limited' | 'unknown',
+): string {
+  if (reason === 'rate_limited') {
+    return 'Too many attempts. Wait a little and try again.';
+  }
+
+  return 'Sign in failed. Check your email and password.';
+}
+
 export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -30,16 +40,29 @@ export function LoginForm() {
     setIsSubmitting(true);
 
     try {
-      const signedIn = await signInWithPassword(email, password);
+      const result = await signInWithPassword(email, password);
 
-      if (!signedIn) {
-        setError('Sign in failed. Check your email and password, and verify your email address.');
+      if (!result.ok) {
+        if (result.reason === 'email_not_confirmed') {
+          router.push(`/verify-email?email=${encodeURIComponent(email.trim())}`);
+          return;
+        }
+
+        setError(signInErrorMessage(result.reason));
         return;
       }
 
       const session = await getClientSession();
+
+      if (!session) {
+        setError(
+          'We could not open your account session. Try signing in again.',
+        );
+        return;
+      }
+
       recordImportantActivity('AUTH', 'Student sign-in succeeded');
-      router.replace(session?.redirectTo || '/home');
+      router.replace(session.redirectTo || '/home');
       router.refresh();
     } catch {
       setError('Sign in is unavailable right now. Try again shortly.');

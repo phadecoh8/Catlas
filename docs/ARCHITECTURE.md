@@ -13,12 +13,14 @@ Next.js frontend (Vercel)  <-- Supabase session cookie (httpOnly)
     |                           |
     |                           +--> Supabase Auth, profiles and waitlist
     |                                (separate project)
+    |                                | Send Email Hook (signed)
+    |                                v
+    |                           /api/auth/email-hook --> EmailJS
     |
     | server calls with access token
     v
 Express API (/api/v1)  -----> PostgreSQL (Drizzle)
     |                            |
-    |                            +--> Resend (email)
     |                            +--> Cloudinary (signed uploads)
     |                            +--> OpenStreetMap tiles and OSRM/OpenRouteService
     |                                 (walking routes, 2D only)
@@ -49,9 +51,11 @@ navigate page only, with the OSM attribution kept visible.
   role. Enrollment review is deferred for now: a verified student can enter the
   student app straight away. Row-level security limits profile reads and
   updates. `@supabase/ssr` stores session cookies and refreshes them in the
-  Next.js proxy. Next.js reads waitlist entries with server-side `fetch` and a
-  server-only Supabase secret key. Legacy anon and service-role keys are
-  supported as fallbacks.
+  Next.js proxy. Supabase's Send Email Hook calls `/api/auth/email-hook`, which
+  verifies the hook signature and sends auth verification emails through EmailJS
+  using server-only keys. Next.js reads waitlist entries with server-side
+  `fetch` and a server-only Supabase secret key. Legacy anon and service-role
+  keys are supported as fallbacks.
 - **Jobs:** level rollover, session lock, graduation recommendation, reminders,
   retention cleanup. All are safe to run twice.
 - **Images:** stored on Cloudinary. The database keeps the `public_id` and URL.
@@ -92,13 +96,16 @@ separate databases:
 
 Summarised from `docs/PRODUCT.md` (Login and session flow): Supabase Auth
 verifies email addresses, manages passwords and rotates refresh tokens for
-students and dashboard accounts. Enrollment review by the school is deferred for
-now, so a verified student goes straight to the student home page.
-`@supabase/ssr` keeps the session in httpOnly cookies and refreshes it in the
-proxy. Senior dashboard roles complete TOTP MFA before the admin console or
-audit log opens; Express checks role and scope on business requests. Student
-routes require a signed-in student session; visitors do not log in and use
-public, rate-limited guest endpoints.
+students and dashboard accounts. It sends signup emails through the Send Email
+Hook route, which delivers a 6-digit code and one-click link with EmailJS. The
+link opens `/verify-email` with the code filled in and verifies automatically,
+then sends the student to `/home`; typing the code on the page does the same.
+Enrollment review by the school is deferred for now, so a verified student goes
+straight to the student home page. `@supabase/ssr` keeps the session in httpOnly
+cookies and refreshes it in the proxy. Senior dashboard roles complete TOTP MFA
+before the admin console or audit log opens; Express checks role and scope on
+business requests. Student routes require a signed-in student session; visitors
+do not log in and use public, rate-limited guest endpoints.
 
 ## Academic session lifecycle
 

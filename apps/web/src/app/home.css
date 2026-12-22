@@ -3918,6 +3918,59 @@
   text-underline-offset: 3px;
 }
 
+.auth-code-input {
+  min-height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-login-field input.auth-code-input {
+  padding: 0 8px;
+}
+
+.auth-code-input::placeholder {
+  color: var(--color-muted);
+  opacity: 0.55;
+}
+
+.auth-success-note {
+  margin: 0;
+  color: var(--color-success);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-resend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.auth-text-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth-text-button:disabled {
+  color: var(--color-muted);
+  cursor: wait;
+  text-decoration: none;
+}
+
 .auth-verify-link {
   display: grid;
   place-items: center;

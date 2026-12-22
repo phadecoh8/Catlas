@@ -3878,8 +3878,21 @@
 }
 
 .admin-login-field input,
-.admin-login-field select {
+.admin-login-field select,
+.admin-login-field textarea {
   font: inherit;
+}
+
+.admin-login-field textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  outline-color: #328cf2;
+  background: var(--color-bg);
+  color: var(--color-text);
+  resize: vertical;
 }
 
 .admin-login-field select {

@@ -27,6 +27,9 @@ Changelog, and versions follow Semantic Versioning.
 - Supabase migration for buildings, locations and indoor places, with school
   isolation, coordinate checks, indexes, update timestamps and service-role-only
   access
+- VC building and location editors at `/admin/vc/buildings` and
+  `/admin/vc/locations`, backed by school-scoped Next.js routes with audit
+  logging, cascade deletes and signed Cloudinary photo uploads
 - Tests for the code that exists: token signing and verification, password
   hashing, the error and pagination contracts, the role and auth middleware, the
   student login form, the waitlist form and the waitlist route

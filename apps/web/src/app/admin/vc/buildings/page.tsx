@@ -1,7 +1,16 @@
 import {
-  RoutePlaceholder,
-} from '@/components/layout/route-placeholder';
+  BuildingEditor,
+} from '@/components/admin/building-editor';
+import {
+  requireAdminPage,
+} from '@/lib/auth/guard';
 
-export default function PlaceholderPage() {
-  return <RoutePlaceholder title="Buildings" />;
+export const dynamic = 'force-dynamic';
+
+export default async function ViceChancellorBuildingsPage() {
+  const {
+    previewMode,
+  } = await requireAdminPage(['vc']);
+
+  return <BuildingEditor previewMode={previewMode} />;
 }

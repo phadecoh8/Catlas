@@ -659,8 +659,12 @@ Notes:
 - Admin sign-in lives at `apps/web/src/app/meh/login/` with
   `AdminLoginForm`; dashboard pages live under `apps/web/src/app/admin/` and
   shared admin components in `apps/web/src/components/admin/`. Server handlers
-  are under `apps/web/src/app/api/` (including `auth`, `admin/students` and
-  `founder`).
+  are under `apps/web/src/app/api/` (including `auth`, `admin/students`,
+  `admin/buildings`, `admin/locations`, `admin/uploads` and `founder`). The VC
+  building and location editors use `building-editor.tsx`,
+  `location-editor.tsx` and `place-photo-field.tsx`; server helpers live in
+  `apps/web/src/lib/admin/` and Cloudinary signing in
+  `apps/web/src/lib/cloudinary/`.
 - `apps/web/supabase/schema.sql` creates the separate Supabase tables for
   waitlist entries, school choices, auth profiles, the `audit_log` and the
   interim buildings, locations and indoor places. Supabase Auth owns user

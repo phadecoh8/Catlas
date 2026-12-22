@@ -145,7 +145,8 @@ business logic) so moving to Railway or a VPS later is simple.
 `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`, `FOUNDER_EMAIL`, `FRONTEND_URL`
 
 **apps/web/.env.example:** `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_OSM_TILE_URL`,
-`OPENROUTE_SERVICE_API_KEY`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `SITE_URL`,
+`OPENROUTE_SERVICE_API_KEY`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`,
+`CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `SITE_URL`,
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
 `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
 `SUPABASE_SERVICE_ROLE_KEY`, `FOUNDER_EMAIL`, `EMAILJS_SERVICE_ID`,
@@ -154,8 +155,9 @@ business logic) so moving to Railway or a VPS later is simple.
 
 Only the OSM tile URL, the Cloudinary cloud name, and the Supabase project URL
 and publishable key may use the `NEXT_PUBLIC_` prefix. The routing key
-(`OPENROUTE_SERVICE_API_KEY`), EmailJS private key, Supabase hook signing secret
-and Supabase secret key stay server-side in Next.js route handlers.
+(`OPENROUTE_SERVICE_API_KEY`), Cloudinary API key and API secret, EmailJS
+private key, Supabase hook signing secret and Supabase secret key stay
+server-side in Next.js route handlers.
 `@supabase/ssr` stores Supabase sessions in httpOnly cookies and refreshes them
 in the proxy; no Auth.js secret is needed. Keep the Supabase secret key
 server-side for waitlist reads. The legacy anon and service-role variables are

@@ -63,6 +63,9 @@ navigate page only, with the OSM attribution kept visible.
 - **Jobs:** level rollover, session lock, graduation recommendation, reminders,
   retention cleanup. All are safe to run twice.
 - **Images:** stored on Cloudinary. The database keeps the `public_id` and URL.
+  Until the Express API is set up, `POST /api/admin/uploads/sign` signs VC
+  building and location photo uploads from a Next.js route handler; the
+  Cloudinary API secret stays server-side.
 - **Catlas AI assistant:** answers from the knowledge files in
   `apps/api/src/modules/assistant/knowledge/`. It never sees personal data and
   cannot perform actions.

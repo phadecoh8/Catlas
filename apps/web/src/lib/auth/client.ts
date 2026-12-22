@@ -75,6 +75,12 @@ export async function getClientSession(): Promise<AuthSession> {
   return body.session;
 }
 
+export async function endClientSession(): Promise<void> {
+  await createClient().auth.signOut({
+    scope: 'local',
+  });
+}
+
 export async function signOut(options: {
   redirectTo: string
 }): Promise<void> {

@@ -5,7 +5,7 @@ import {
 
 export default function AdminPreviewPage() {
   if (process.env.NODE_ENV !== 'development') {
-    redirect('/admin/login');
+    redirect('/meh/login');
   }
 
   return (

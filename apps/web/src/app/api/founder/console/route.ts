@@ -44,11 +44,10 @@ const requestCounts = new Map<string, {
 const RATE_LIMIT = 30;
 const RATE_WINDOW = 60_000;
 
-function isFounderMfa(session: AuthSession): session is ActiveSession {
+function isFounder(session: AuthSession): session is ActiveSession {
   return (
     session?.user.role === 'founder' &&
     session.user.provider === 'supabase' &&
-    session.user.mfaVerified === true &&
     Boolean(session.user.id)
   );
 }
@@ -243,8 +242,8 @@ function rateLimited(id: string) {
 
 export async function GET(request: Request) {
   const session = await getSession();
-  if (!isFounderMfa(session)) return NextResponse.json({
-    message: 'Founder sign-in with verified MFA is required.',
+  if (!isFounder(session)) return NextResponse.json({
+    message: 'Founder sign-in is required.',
   }, {
     status: 403,
   });
@@ -284,8 +283,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!isFounderMfa(session)) return NextResponse.json({
-    message: 'Founder sign-in with verified MFA is required.',
+  if (!isFounder(session)) return NextResponse.json({
+    message: 'Founder sign-in is required.',
   }, {
     status: 403,
   });

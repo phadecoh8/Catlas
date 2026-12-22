@@ -1,20 +1,20 @@
-import {
-  getSession,
-} from '@/lib/auth/session';
-import {
-  redirect,
-} from 'next/navigation';
 import AuditLogPage from '@/components/admin/audit-terminal';
+import {
+  FounderAuditLogPage,
+} from '@/components/admin/founder-pages';
+import {
+  requireAdminPage,
+} from '@/lib/auth/guard';
+
+export const dynamic = 'force-dynamic';
 
 export default async function FounderAuditLogRoute() {
-  const session = await getSession();
+  const {
+    previewMode,
+  } = await requireAdminPage(['founder']);
 
-  if (
-    session?.user.role !== 'founder' ||
-    session.user.provider !== 'supabase' ||
-    session.user.mfaVerified !== true
-  ) {
-    redirect('/admin/login');
+  if (previewMode) {
+    return <FounderAuditLogPage previewMode />;
   }
 
   return <AuditLogPage />;

@@ -3,5 +3,5 @@ import {
 } from 'next/navigation';
 
 export default function FounderLoginPage() {
-  redirect('/admin/login');
+  redirect('/meh/login');
 }

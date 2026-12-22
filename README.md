@@ -91,9 +91,9 @@ their student home page. School review of signups can be added back later.
   building details, class updates, visitor access, FAQ, and waitlist links at
   `/join`.
 - **Login:** email address and password, a Continue as guest button, email
-  verification, password reset, senior-role two-factor authentication and admin
-  entry. School selection, JAMB Reg. No and matric number are sign-up and
-  enrollment details, not login names
+  verification, password reset and admin entry at `/meh/login`. School
+  selection, JAMB Reg. No and matric number are sign-up and enrollment details,
+  not login names
 - **App pages:** a shared Catlas logo header with a time-of-day greeting and the
   signed-in user's surname, notifications and an Account profile button; a
   shared footer with Home, Search, Classroom, Settings and Catline
@@ -109,9 +109,11 @@ their student home page. School review of signups can be added back later.
 - **Settings:** Account (photo, surname and first name, school, department,
   delete account), Feedback (to the founder dashboard), privacy policy, terms of
   service, low data mode, Log out. Catlas does not use usernames.
-- **Admin dashboards:** Supabase Auth sign-in for every role, with authenticator
-  app codes for senior roles, and a founder dashboard for reviewing waitlist
-  entries.
+- **Admin dashboards:** Supabase Auth sign-in for every role at `/meh/login`;
+  the founder creates dashboard accounts with a one-time temporary password
+  that must be changed at first login, and reviews waitlist entries, school
+  counts and accounts from the founder dashboard. Scoped student lists are
+  available to class governors, HODs and committees, Deans and the VC.
 
 ## Pilot scope
 

@@ -5,18 +5,11 @@ import {
   createClient,
 } from '@/lib/supabase/server';
 import {
-  mfaIsSatisfied,
-} from './mfa';
-import {
   readProfile,
 } from './profile';
 import {
   getDashboardPath, type AuthSession,
 } from './types';
-
-function isTrue(value: unknown): boolean {
-  return value === true || value === 'true';
-}
 
 function displayName(name: string, email: string | undefined): string {
   return name || email?.split('@')[0] || 'There';
@@ -49,10 +42,7 @@ export async function getSession(): Promise<AuthSession> {
     return null;
   }
 
-  const mfaVerified = await mfaIsSatisfied(supabase, profile.role);
-  const metadata = user.user_metadata as Record<string, unknown>;
-  const mustChangePassword = isTrue(metadata.must_change_password);
-  const redirectTo = mustChangePassword
+  const redirectTo = profile.mustChangePassword
     ? '/change-password'
     : dashboardPath;
 
@@ -63,12 +53,17 @@ export async function getSession(): Promise<AuthSession> {
       name: displayName(profile.name, user.email),
       firstName: profile.firstName,
       surname: profile.surname,
+      phone: profile.phone,
       school: profile.school,
+      schoolId: profile.schoolId,
+      faculty: profile.faculty,
+      facultyId: profile.facultyId,
       department: profile.department,
+      departmentId: profile.departmentId,
+      level: profile.level,
       role: profile.role,
       provider: 'supabase',
-      mfaVerified,
-      mustChangePassword,
+      mustChangePassword: profile.mustChangePassword,
     },
     redirectTo,
   };

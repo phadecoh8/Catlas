@@ -51,8 +51,6 @@ visibility before launch.
 - Supabase Auth hashes passwords; `@supabase/ssr` uses secure, httpOnly,
   sameSite session cookies
 - Email verification and reset flows that do not reveal whether an email exists
-- Supabase TOTP and recovery codes for founder, VC, Dean, HOD and department
-  committee accounts
 - Accounts created with one-time temporary passwords and a forced change at
   first login; no per-user passwords in `.env`
 - No personal data sent to the AI service

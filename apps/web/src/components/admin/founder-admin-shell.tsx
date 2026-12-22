@@ -21,6 +21,7 @@ import {
   School,
   Send,
   ScrollText,
+  UserRoundPlus,
   X,
 } from 'lucide-react';
 
@@ -34,6 +35,11 @@ const navigation = [
     label: 'Waitlist',
     href: '/admin/founder/waitlist',
     Icon: Mail,
+  },
+  {
+    label: 'Accounts',
+    href: '/admin/founder/accounts',
+    Icon: UserRoundPlus,
   },
   {
     label: 'Schools',

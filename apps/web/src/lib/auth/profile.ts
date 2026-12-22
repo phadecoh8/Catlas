@@ -1,6 +1,9 @@
 import type {
   SupabaseClient,
 } from '@supabase/supabase-js';
+import {
+  normalizeRole,
+} from './types';
 
 type RelationRow = {
   name: string | null;
@@ -8,9 +11,16 @@ type RelationRow = {
 
 type ProfileRow = {
   first_name: string | null;
-  role: string | null;
   surname: string | null;
+  phone: string | null;
+  role: string | null;
+  school_id: string | null;
+  faculty_id: string | null;
+  department_id: string | null;
+  level: number | null;
+  must_change_password: boolean | null;
   schools: RelationRow | RelationRow[] | null;
+  faculties: RelationRow | RelationRow[] | null;
   departments: RelationRow | RelationRow[] | null;
 };
 
@@ -18,9 +28,16 @@ export type AuthProfile = {
   name: string;
   firstName: string;
   surname: string;
+  phone: string;
   role: string;
   school: string;
+  schoolId: string | null;
+  faculty: string;
+  facultyId: string | null;
   department: string;
+  departmentId: string | null;
+  level: number | null;
+  mustChangePassword: boolean;
 };
 
 function relationName(
@@ -29,6 +46,12 @@ function relationName(
   const row = Array.isArray(relation) ? relation[0] : relation;
 
   return row?.name?.trim() ?? '';
+}
+
+function cleanId(value: string | null): string | null {
+  const trimmed = value?.trim();
+
+  return trimmed ? trimmed : null;
 }
 
 export async function readProfile(
@@ -40,7 +63,9 @@ export async function readProfile(
   } = await supabase
     .from('profiles')
     .select(
-      'role,surname,first_name,schools(name),departments(name)',
+      'role,surname,first_name,phone,level,must_change_password,' +
+      'school_id,faculty_id,department_id,' +
+      'schools(name),faculties(name),departments(name)',
     )
     .eq('id', userId)
     .maybeSingle();
@@ -50,7 +75,9 @@ export async function readProfile(
   }
 
   const row = data as unknown as ProfileRow;
-  const role = row.role?.trim().toLowerCase();
+  const role = row.role?.trim()
+    ? normalizeRole(row.role)
+    : '';
 
   if (!role) {
     return null;
@@ -58,7 +85,10 @@ export async function readProfile(
 
   const firstName = row.first_name?.trim() ?? '';
   const surname = row.surname?.trim() ?? '';
-  const name = [firstName, surname]
+  const name = [
+    firstName,
+    surname,
+  ]
     .filter(Boolean)
     .join(' ')
     .trim();
@@ -67,8 +97,15 @@ export async function readProfile(
     name,
     firstName,
     surname,
+    phone: row.phone?.trim() ?? '',
     role,
     school: relationName(row.schools),
+    schoolId: cleanId(row.school_id),
+    faculty: relationName(row.faculties),
+    facultyId: cleanId(row.faculty_id),
     department: relationName(row.departments),
+    departmentId: cleanId(row.department_id),
+    level: row.level ?? null,
+    mustChangePassword: row.must_change_password === true,
   };
 }

@@ -7,15 +7,23 @@ Changelog, and versions follow Semantic Versioning.
 
 ### Added
 
-- Supabase Auth for every login, with small session, profile, MFA and cookie
+- Supabase Auth for every login, with small session, profile and cookie
   modules replacing the single Auth.js file; Auth.js and `next-auth` removed
 - Switched maps and routing from Google Maps to OpenStreetMap: Leaflet raster
   tiles, OSRM or OpenRouteService walking routes, and dependency-free Haversine
   distance helpers in `apps/web/src/lib/geo.ts`; added `docs/MAP.md` with the
   full setup
 - Replaced the self-hosted Arimo and Tinos font files with the device system
-  fonts, and removed the two-factor placeholder pages, since MFA now runs inside
-  the admin login form
+  fonts
+- Admin sign-in now lives at `/meh/login`, rejects student accounts and points
+  them to `/login`; the old admin login route and unused dependencies were
+  removed
+- Dashboard account creation for the founder, first-login password change at
+  `/change-password`, scoped student lists at `/api/admin/students` and the
+  minimal `audit_log` table for account creation, password changes and
+  student-list access
+- A founder overview lists school-level counts only and blocks the founder from
+  individual student lists
 - Tests for the code that exists: token signing and verification, password
   hashing, the error and pagination contracts, the role and auth middleware, the
   student login form, the waitlist form and the waitlist route
@@ -57,9 +65,9 @@ Changelog, and versions follow Semantic Versioning.
   plus `docs/PRODUCT.md`, `DESIGN.md`, `DATA-MODEL.md`, `FILE-STRUCTURE.md` and
   `DEVSECOPS.md`; `CLAUDE.md`, `GEMINI.md` and `CODEX.md` point to `AGENTS.md`
 - Decided: Staff role moved to a future version; class governors keep their
-  class as levels rise; classes are posted one at a time; waitlist fields; 2FA
-  with an authenticator app; walking routes with GPS fallbacks; self-hosted
-  look-alike fonts; public repository for now; demo faculties and departments
+  class as levels rise; classes are posted one at a time; waitlist fields;
+  walking routes with GPS fallbacks; self-hosted look-alike fonts; public
+  repository for now; demo faculties and departments
 - Design prompts for the app, landing page and images in
   `docs/DESIGN-PROMPTS.md`
 - Decided: hover blue `#2563eb` and accessible text colours; Neon Postgres for
@@ -90,5 +98,4 @@ Changelog, and versions follow Semantic Versioning.
   parent project
 - Auth: students sign in with email and password, and JAMB and matric numbers
   identify enrollment rather than acting as login names. Supabase Auth owns all
-  sessions, including TOTP and recovery codes for senior dashboard roles;
-  Express keeps business rules and scope checks
+  sessions; server route handlers keep business rules and scope checks

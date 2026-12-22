@@ -1,7 +1,16 @@
 import {
-  RoutePlaceholder,
-} from '@/components/layout/route-placeholder';
+  AccountCreateForm,
+} from '@/components/admin/account-create-form';
+import {
+  requireAdminPage,
+} from '@/lib/auth/guard';
 
-export default function PlaceholderPage() {
-  return <RoutePlaceholder title="Accounts" />;
+export const dynamic = 'force-dynamic';
+
+export default async function FounderAccountsPage() {
+  const {
+    previewMode,
+  } = await requireAdminPage(['founder']);
+
+  return <AccountCreateForm previewMode={previewMode} />;
 }

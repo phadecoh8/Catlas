@@ -11,22 +11,23 @@ Every dashboard role has a **personal login** (no shared school password).
 | Role                         | Created by (for now)       | Signs in with              | Lands on             |
 | ---------------------------- | -------------------------- | -------------------------- | -------------------- |
 | Founder                      | The owner in Supabase Auth | Email and password         | Founder dashboard    |
-| VC (Vice-Chancellor)         | The owner                  | Email and password         | VC dashboard         |
-| Dean (one per faculty)       | The owner                  | Email and password         | Dean dashboard       |
-| HOD and department committee | The owner                  | Email and password         | Department dashboard |
-| Class governor               | The owner                  | Email and password         | Governor dashboard   |
+| VC (Vice-Chancellor)         | Founder dashboard or seed  | Email and password         | VC dashboard         |
+| Dean (one per faculty)       | Founder dashboard or seed  | Email and password         | Dean dashboard       |
+| HOD and department committee | Founder dashboard or seed  | Email and password         | Department dashboard |
+| Class governor               | Founder dashboard or seed  | Email and password         | Governor dashboard   |
 | Student                      | Self sign-up               | Email and password         | Student app          |
 | Visitor                      | No account                 | "Continue as guest" button | Demo page            |
 
 The **Staff** role is planned for a future version (see Future versions).
 
-**Account handover.** The owner creates every dashboard account in Supabase Auth
-and hands the login over when the person is ready. Do not store per-user
-passwords in `.env`; that file is only for app secrets. Instead, an admin tool
-or seed script creates each account with a one-time temporary password that is
-shown once, plus a matching profile row with its role and campus scope. The user
-must change it at first login, and senior roles must set up 2FA. Later, each
-role may create the accounts below it.
+**Account handover.** The owner creates the founder Auth user in Supabase and
+hands the login over when the person is ready. Do not store per-user passwords
+in `.env`; that file is only for app secrets. Dashboard accounts are created
+from the founder dashboard (or a seed script) with a one-time temporary
+password shown once, plus a matching profile row with its role and campus
+scope. The temporary password is never stored or logged in plain text. The user
+must change it at first login. Later, each role may create the accounts below
+it.
 
 **Visitors**
 
@@ -54,44 +55,31 @@ role may create the accounts below it.
   away. The school review that accepts or declines signups can be added back
   later without changing the signup choices.
 
-**Supabase Auth** verifies email addresses and manages passwords, refresh
-sessions and authenticator-app MFA for students and dashboard accounts. The
-`profiles` table holds each account's role and campus scope. EmailJS delivers
-auth emails through a server-side Send Email Hook: the signup hook route sends
-the 6-digit code and one-click verification link to the signup address. Notices
-and password reset emails are not built yet.
+**Supabase Auth** verifies email addresses and manages passwords and refresh
+sessions for students and dashboard accounts. The `profiles` table holds each
+account's role and campus scope, plus `must_change_password` for the forced
+first-login password change. EmailJS delivers auth emails through a server-side
+Send Email Hook: the signup hook route sends the 6-digit code and one-click
+verification link to the signup address. Notices and password reset emails are
+not built yet.
 
 **Notifications** go both in-app and by email. Keep email volume sensible (batch
 or digest where possible).
 
-**Two-factor authentication (decided)**
-
-- The founder, VC, Dean, HOD and department committee accounts use an
-  authenticator app (a time-based code).
-- At first login, after the temporary password is changed, the user scans a QR
-  code and receives 10 one-time backup codes. The backup codes are shown once
-  and stored hashed.
-- Lost phone: the user signs in with a backup code. If none are left, the
-  founder resets the 2FA of a VC, Dean or HOD after checking the person's
-  identity. The founder's own recovery uses the backup codes, which the owner
-  keeps safe.
-- Email and SMS codes are not used: email codes are weaker, and SMS is costly
-  and unreliable.
-
 **Login and session flow (decided)**
 
-Supabase Auth owns passwords, email verification, refresh sessions and MFA for
-every signed-in account. The `profiles` table stores role and campus scope; a
-database trigger assigns the student role, while dashboard roles are seeded with
-their role. `@supabase/ssr` keeps the Supabase session in httpOnly cookies and
-refreshes it in the Next.js proxy, so tokens are not exposed to browser
-JavaScript. Express enforces business rules and role, school, faculty,
-department and level scope on the server. Senior dashboard accounts must reach
-authenticator assurance level 2 before the admin console or audit log opens.
+Supabase Auth owns passwords, email verification and refresh sessions for every
+signed-in account. The `profiles` table stores role and campus scope; a database
+trigger assigns the student role, while dashboard profiles keep their role.
+`@supabase/ssr` keeps the Supabase session in httpOnly cookies and refreshes it
+in the Next.js proxy, so tokens are not exposed to browser JavaScript. Server
+route handlers enforce business rules and role, school, faculty, department and
+level scope; Express will take over when it is set up.
 
 1. A student signs up with email, password and their school, faculty, department
    and level. Visitors use **Continue as guest** and do not create accounts.
-   Dashboard roles use email and password on the shared admin login page.
+   Dashboard roles use email and password at `/meh/login`, which rejects
+   student accounts and points them to `/login`.
 2. The Next.js signup route sends validated details to Supabase Auth. A database
    trigger creates a student profile with the `student` role; user metadata
    cannot assign an admin role.
@@ -105,11 +93,11 @@ authenticator assurance level 2 before the admin console or audit log opens.
 5. Supabase SSR reads and refreshes the session on the server. Row-level
    security limits profile reads to the signed-in user, and logout revokes the
    Supabase session.
-6. Dashboard roles sign in through Supabase Auth on the shared admin login page.
-   Senior roles complete a TOTP challenge or enter a recovery code; first-time
-   senior users enrol their authenticator app and save the recovery codes shown
-   once. The profile role chooses the role-specific dashboard, and Express
-   checks scope on every business request.
+6. Dashboard roles sign in through Supabase Auth at `/meh/login`. A dashboard
+   account created with a temporary password must change it at
+   `/change-password` before continuing. The profile role chooses the
+   role-specific dashboard, and the server checks scope on every business
+   request.
 
 The Supabase project URL and publishable key are browser-safe. Keep the Supabase
 secret key on the server for waitlist reads, and keep `JWT_ACCESS_SECRET` on the
@@ -245,8 +233,7 @@ layout.
   loads.
 - **Login:** school selection, email address and password, a **Continue as
   guest** button, email verification, forgot and reset password, forced password
-  change for temporary passwords, the two-factor screens for senior roles, admin
-  entry.
+  change for temporary passwords, and admin entry at `/meh/login`.
 - **App shell:** every student app page uses the same header and footer. The
   header shows the Catlas logo and name, a time-of-day greeting with the
   signed-in user's surname in Africa/Lagos time, notifications, a theme menu and

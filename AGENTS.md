@@ -112,7 +112,7 @@ and Faculty of CIESA, with departments listed in `README.md`.
 | Database                                                       | PostgreSQL with Drizzle ORM (use the `pg_trgm` extension for fuzzy search)                                               |
 | Waitlist database                                              | A separate Supabase PostgreSQL project, also used for Supabase Auth profiles                                             |
 | Validation                                                     | Zod                                                                                                                      |
-| Auth                                                           | Supabase Auth for all roles, with TOTP MFA and recovery codes; Express owns business rules and scope checks              |
+| Auth                                                           | Supabase Auth for all roles with email and password; Next.js route handlers own admin business rules and scope checks until Express is set up |
 | Email                                                          | EmailJS (free plan for now; auth emails via Supabase Send Email Hook)                                                    |
 | Image storage                                                  | Cloudinary                                                                                                               |
 | AI assistant (graduation advice, customer service, onboarding) | Gemini API, free tier to start                                                                                           |

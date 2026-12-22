@@ -1,11 +1,16 @@
 import {
   FounderOverview,
 } from '@/components/admin/founder-pages';
+import {
+  requireAdminPage,
+} from '@/lib/auth/guard';
 
-export default function FounderPage() {
-  return (
-    <FounderOverview
-      previewMode={process.env.NODE_ENV === 'development'}
-    />
-  );
+export const dynamic = 'force-dynamic';
+
+export default async function FounderPage() {
+  const {
+    previewMode,
+  } = await requireAdminPage(['founder']);
+
+  return <FounderOverview previewMode={previewMode} />;
 }

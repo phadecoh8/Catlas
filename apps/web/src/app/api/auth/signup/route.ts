@@ -98,6 +98,7 @@ export async function POST(request: Request) {
           email: data.email,
           password: data.password,
           data: {
+            account_type: 'student',
             surname: data.surname,
             first_name: data.firstName,
             phone: data.phone,

@@ -22,7 +22,7 @@ export function FounderPageLayout({
 }: FounderPageLayoutProps) {
   async function handleSignOut() {
     await signOut({
-      redirectTo: '/admin/login',
+      redirectTo: '/meh/login',
     });
   }
 

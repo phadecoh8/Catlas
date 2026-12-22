@@ -127,8 +127,7 @@ catlas/
 │   │   │   │   │   ├── controller.ts
 │   │   │   │   │   ├── routes.ts
 │   │   │   │   │   ├── schema.ts
-│   │   │   │   │   ├── service.ts
-│   │   │   │   │   └── two-factor.ts
+│   │   │   │   │   └── service.ts
 │   │   │   │   ├── bookmarks/
 │   │   │   │   │   ├── controller.ts
 │   │   │   │   │   ├── routes.ts
@@ -351,10 +350,6 @@ catlas/
 │       │   │   │   │   └── page.tsx
 │       │   │   │   ├── signup/
 │       │   │   │   │   └── page.tsx
-│       │   │   │   ├── two-factor/
-│       │   │   │   │   └── page.tsx
-│       │   │   │   ├── two-factor-setup/
-│       │   │   │   │   └── page.tsx
 │       │   │   │   ├── verify-email/
 │       │   │   │   │   └── page.tsx
 │       │   │   │   └── layout.tsx
@@ -412,8 +407,6 @@ catlas/
 │       │   │   │   │   │   └── page.tsx
 │       │   │   │   │   ├── students/
 │       │   │   │   │   │   └── page.tsx
-│       │   │   │   │   └── page.tsx
-│       │   │   │   ├── login/
 │       │   │   │   │   └── page.tsx
 │       │   │   │   ├── vc/
 │       │   │   │   │   ├── announcements/
@@ -493,9 +486,7 @@ catlas/
 │       │   │   │   ├── login-form.tsx
 │       │   │   │   ├── password-fields.tsx
 │       │   │   │   ├── school-picker.tsx
-│       │   │   │   ├── signup-form.tsx
-│       │   │   │   ├── two-factor-form.tsx
-│       │   │   │   └── two-factor-setup.tsx
+│       │   │   │   └── signup-form.tsx
 │       │   │   ├── cats/
 │       │   │   │   ├── calm-cat.tsx
 │       │   │   │   ├── crying-cat.tsx
@@ -592,8 +583,6 @@ catlas/
 │       │   │   ├── api-client.ts
 │       │   │   ├── auth/
 │       │   │   │   ├── client.ts
-│       │   │   │   ├── mfa-client.ts
-│       │   │   │   ├── mfa.ts
 │       │   │   │   ├── profile.ts
 │       │   │   │   ├── session.ts
 │       │   │   │   └── types.ts
@@ -667,12 +656,14 @@ Notes:
 
 - `apps/web/src/components/landing/landing-page.tsx` composes the landing page;
   the waitlist page (`join`) and its Supabase route are in the same app.
-- Founder sign-in and waitlist review live in `apps/web/src/components/admin/`
-  and `apps/web/src/app/admin/founder/`. Server handlers are under
-  `apps/web/src/app/api/founder/`.
+- Admin sign-in lives at `apps/web/src/app/meh/login/` with
+  `AdminLoginForm`; dashboard pages live under `apps/web/src/app/admin/` and
+  shared admin components in `apps/web/src/components/admin/`. Server handlers
+  are under `apps/web/src/app/api/` (including `auth`, `admin/students` and
+  `founder`).
 - `apps/web/supabase/schema.sql` creates the separate Supabase tables for
-  waitlist entries, school choices and auth profiles. Supabase Auth owns user
-  credentials and MFA.
+  waitlist entries, school choices, auth profiles and the `audit_log`.
+  Supabase Auth owns user credentials and refresh sessions.
 - `apps/web` is the pnpm package `@catlas/web` (Next.js). `apps/api` is
   `@catlas/api` (Express). Paths in the docs and CI use those package names, for
   example `pnpm --filter @catlas/api db:generate`.

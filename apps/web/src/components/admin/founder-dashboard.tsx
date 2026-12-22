@@ -118,7 +118,7 @@ export function FounderDashboard({
 
   async function signOut() {
     await authSignOut({
-      redirectTo: '/admin/login',
+      redirectTo: '/meh/login',
     });
   }
 
@@ -141,7 +141,7 @@ export function FounderDashboard({
         </h1>
         <a
           className="rounded-md bg-[var(--color-primary)] px-5 py-3 font-bold text-white hover:bg-[var(--color-primary-hover)]"
-          href="/admin/founder/login"
+          href="/meh/login"
         >
           Go to sign in
         </a>

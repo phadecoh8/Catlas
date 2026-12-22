@@ -3,16 +3,18 @@
 Draft; confirm before building. Staff fields (such as `staff_id`) arrive with
 the future Staff role.
 
-Account credentials, verified email addresses, passwords, refresh sessions and
-authenticator-app MFA live in Supabase Auth. `Profile` (role, school_id,
-faculty_id, department_id, level, surname, first_name, phone, jamb_reg_no,
-matric_no, avatar_url, consented_at) references `auth.users` by ID and is used
-by every role. Dashboard profiles are seeded with their role; the sign-up
-trigger can only assign `student`. Enrollment review is deferred for now, so
-there is no pending, accepted or declined state; a verified student goes
-straight to the student home page. The Supabase SQL in
+Account credentials, verified email addresses, passwords and refresh sessions
+live in Supabase Auth. `Profile` (role, school_id, faculty_id, department_id,
+level, surname, first_name, phone, jamb_reg_no, matric_no, avatar_url,
+consented_at, must_change_password) references `auth.users` by ID and is used
+by every role. Dashboard profiles are seeded with their role and scope; the
+sign-up trigger can only assign `student`. Enrollment review is deferred for
+now, so there is no pending, accepted or declined state; a verified student
+goes straight to the student home page. The Supabase SQL in
 `apps/web/supabase/schema.sql` also defines the public school, faculty and
-department choices used during sign-up. The app PostgreSQL database contains
+department choices used during sign-up and the minimal `audit_log` table used
+for account creation, password changes and student-list access. The app
+PostgreSQL database contains
 `AcademicSession` (school_id, name, ends_on, next_starts_on, status),
 `GraduationBatch` and `GraduationBatchStudent` (status, recommended_at,
 decided_by, decided_at, grace_until), `Building` (name, description, photo, lat,

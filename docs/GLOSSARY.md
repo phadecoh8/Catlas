@@ -62,7 +62,6 @@ Terms used across the project, so people and AI tools read them the same way.
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Scope         | The slice of data a role may see (school, faculty, department, level)                                                    |
 | IDOR          | A bug where changing an ID in a request shows someone else's data. Scoping tests prevent it                              |
-| 2FA           | Two-factor authentication: a code from an authenticator app in addition to the password. Backup codes cover a lost phone |
 | JWT           | A signed token proving who the user is. Catlas access tokens last about 15 minutes                                       |
 | Refresh token | A longer-lived token used to get a new access token. Stored hashed and rotated                                           |
 | CSP           | Content Security Policy, a browser rule limiting what a page may load                                                    |

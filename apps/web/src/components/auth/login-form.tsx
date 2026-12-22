@@ -123,7 +123,7 @@ export function LoginForm() {
         <p className="auth-form-note">
           Need an account? <Link href="/signup">Create one</Link>
         </p>
-        <Link className="admin-login-back" href="/admin/login">
+        <Link className="admin-login-back" href="/meh/login">
           Admin sign in
         </Link>
       </section>

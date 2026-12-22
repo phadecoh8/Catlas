@@ -214,7 +214,7 @@ export default function AuditLogPage() {
     if (cmd === 'date') { appendLine(new Date().toString()); return; }
     if (cmd === 'pwd') { appendLine(window.location.pathname); return; }
     if (cmd === 'ls') { appendLine('audit-events  schools  users  waitlist  jobs  quota  reports'); return; }
-    if (cmd === 'whoami') { appendLine('founder · MFA session'); return; }
+    if (cmd === 'whoami') { appendLine('founder session'); return; }
     if (cmd === 'echo') { appendLine(argument); return; }
     if (cmd === 'zoom') {
       if (argument === 'in') setZoom((value) => Math.min(150, value + 10));

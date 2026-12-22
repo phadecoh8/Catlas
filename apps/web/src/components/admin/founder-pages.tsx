@@ -1,4 +1,10 @@
+'use client';
+
 import Link from 'next/link';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import {
   ArrowUpRight,
   Building2,
@@ -15,31 +21,276 @@ type PreviewProps = {
   previewMode: boolean;
 };
 
+type SchoolCount = {
+  id: string;
+  name: string;
+  isActive: boolean;
+  registeredUsers: number;
+  students: number;
+  dashboardAccounts: number;
+};
+
+type FounderCounts = {
+  totals: {
+    schools: number;
+    registeredUsers: number;
+    students: number;
+    dashboardAccounts: number;
+  };
+  schools: SchoolCount[];
+};
+
+type CountsState =
+  | {
+    kind: 'preview';
+  }
+  | {
+    kind: 'loading';
+  }
+  | {
+    kind: 'ready';
+    data: FounderCounts;
+  }
+  | {
+    kind: 'error';
+    message: string;
+  };
+
 const unavailableMessage =
-  'This section is ready for the dashboard data source, which has not been connected yet.';
+  'Feedback and problem reports are not connected yet.';
+
+function formatCount(value: number) {
+  return new Intl.NumberFormat('en-NG').format(value);
+}
+
+function metricValue(
+  state: CountsState,
+  readValue: (data: FounderCounts) => number,
+) {
+  if (state.kind === 'preview') {
+    return 'Preview';
+  }
+
+  if (state.kind === 'loading') {
+    return 'Loading';
+  }
+
+  if (state.kind === 'error') {
+    return 'Unavailable';
+  }
+
+  return formatCount(readValue(state.data));
+}
+
+function useFounderCounts(previewMode: boolean): CountsState {
+  const [state, setState] = useState<CountsState>(
+    previewMode
+      ? {
+        kind: 'preview',
+      }
+      : {
+        kind: 'loading',
+      },
+  );
+
+  useEffect(() => {
+    if (previewMode) {
+      setState({
+        kind: 'preview',
+      });
+      return;
+    }
+
+    let active = true;
+
+    async function loadCounts() {
+      try {
+        const response = await fetch('/api/founder/counts', {
+          cache: 'no-store',
+        });
+        const result = (await response.json()
+          .catch(() => null)) as {
+            totals?: FounderCounts['totals'];
+            schools?: SchoolCount[];
+            error?: {
+              message?: string;
+            };
+          } | null;
+
+        if (
+          !response.ok
+          || !result?.totals
+          || !Array.isArray(result.schools)
+        ) {
+          throw new Error(
+            result?.error?.message
+            ?? 'We could not load school counts.',
+          );
+        }
+
+        if (!active) {
+          return;
+        }
+
+        setState({
+          kind: 'ready',
+          data: {
+            totals: result.totals,
+            schools: result.schools,
+          },
+        });
+      } catch (error) {
+        if (!active) {
+          return;
+        }
+
+        setState({
+          kind: 'error',
+          message: error instanceof Error
+            ? error.message
+            : 'We could not load school counts.',
+        });
+      }
+    }
+
+    void loadCounts();
+
+    return () => {
+      active = false;
+    };
+  }, [previewMode]);
+
+  return state;
+}
+
+function SchoolCountsSection({
+  state,
+}: {
+  state: CountsState;
+}) {
+  let body: React.ReactNode;
+
+  if (state.kind === 'error') {
+    body = (
+      <p
+        className="p-6 text-sm text-[var(--color-muted)]"
+        role="alert"
+      >
+        {state.message}
+      </p>
+    );
+  } else if (state.kind === 'preview' || state.kind === 'loading') {
+    body = (
+      <p className="p-6 text-sm text-[var(--color-muted)]">
+        {state.kind === 'preview'
+          ? 'Preview mode does not load real school totals.'
+          : 'Loading school-level totals...'}
+      </p>
+    );
+  } else if (state.data.schools.length === 0) {
+    body = (
+      <p className="p-6 text-sm text-[var(--color-muted)]">
+        No schools are configured yet.
+      </p>
+    );
+  } else {
+    body = (
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+          <thead className="bg-[var(--color-surface)] text-[var(--color-muted)]">
+            <tr>
+              <th className="px-4 py-3 font-semibold">School</th>
+              <th className="px-4 py-3 font-semibold">Registered users</th>
+              <th className="px-4 py-3 font-semibold">Students</th>
+              <th className="px-4 py-3 font-semibold">Dashboard accounts</th>
+              <th className="px-4 py-3 font-semibold">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {state.data.schools.map((school) => {
+              return (
+                <tr
+                  className="border-t border-[var(--color-border)]"
+                  key={school.id}
+                >
+                  <td className="px-4 py-3 font-medium">
+                    {school.name}
+                  </td>
+                  <td className="px-4 py-3">
+                    {formatCount(school.registeredUsers)}
+                  </td>
+                  <td className="px-4 py-3">
+                    {formatCount(school.students)}
+                  </td>
+                  <td className="px-4 py-3">
+                    {formatCount(school.dashboardAccounts)}
+                  </td>
+                  <td className="px-4 py-3">
+                    {school.isActive ? 'Active' : 'Inactive'}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
+  return (
+    <section aria-label="School counts" className="mt-8">
+      <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div className="border-b border-[var(--color-border)] p-6">
+          <h2 className="font-[var(--font-heading)] text-xl font-bold">
+            School-level counts
+          </h2>
+          <p className="mt-2 text-sm text-[var(--color-muted)]">
+            Registered users per school, without individual student details.
+          </p>
+        </div>
+        {body}
+      </div>
+    </section>
+  );
+}
 
 export function FounderOverview({
   previewMode,
 }: PreviewProps) {
+  const counts = useFounderCounts(previewMode);
   const metrics = [
     {
-      label: 'Active users',
-      value: 'Not connected',
+      label: 'Registered users',
+      value: metricValue(
+        counts,
+        (data) => {
+          return data.totals.registeredUsers;
+        },
+      ),
+      note: 'School-level totals only',
       Icon: Users,
     },
     {
       label: 'Schools using Catlas',
-      value: 'Not connected',
+      value: metricValue(
+        counts,
+        (data) => {
+          return data.totals.schools;
+        },
+      ),
+      note: 'Configured schools',
       Icon: School,
     },
     {
       label: 'Open feedback',
       value: 'Not connected',
+      note: 'Awaiting connected records',
       Icon: MessageSquare,
     },
     {
       label: 'Reported problems',
       value: 'Not connected',
+      note: 'Awaiting connected records',
       Icon: FileText,
     },
   ];
@@ -53,7 +304,7 @@ export function FounderOverview({
       <section aria-label="Platform totals" className="mt-8">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {metrics.map(({
-            label, value, Icon,
+            label, value, note, Icon,
           }) => (
             <article
               className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
@@ -70,12 +321,14 @@ export function FounderOverview({
               </div>
               <p className="mt-5 text-xl font-semibold">{value}</p>
               <p className="mt-1 text-xs text-[var(--color-muted)]">
-                Awaiting connected records
+                {note}
               </p>
             </article>
           ))}
         </div>
       </section>
+
+      <SchoolCountsSection state={counts} />
 
       <section className="mt-8 grid gap-5 xl:grid-cols-2">
         <article className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
@@ -91,6 +344,7 @@ export function FounderOverview({
             Founder tasks
           </h2>
           <ul className="mt-4 grid gap-3">
+            <QuickLink href="/admin/founder/accounts" label="Manage dashboard accounts" />
             <QuickLink href="/admin/founder/schools" label="Review schools" />
             <QuickLink href="/admin/founder/feedback" label="Review feedback" />
             <QuickLink href="/admin/founder/reports" label="Review reported problems" />
@@ -111,10 +365,67 @@ export function FounderOverview({
 export function FounderSchoolsPage({
   previewMode,
 }: PreviewProps) {
+  const counts = useFounderCounts(previewMode);
+  let body: React.ReactNode;
+
+  if (counts.kind === 'error') {
+    body = (
+      <tr>
+        <td
+          className="px-4 py-8 text-center text-[var(--color-muted)]"
+          colSpan={5}
+        >
+          {counts.message}
+        </td>
+      </tr>
+    );
+  } else if (
+    counts.kind === 'ready'
+    && counts.data.schools.length > 0
+  ) {
+    body = counts.data.schools.map((school) => {
+      return (
+        <tr
+          className="border-t border-[var(--color-border)]"
+          key={school.id}
+        >
+          <td className="px-4 py-3 font-medium">{school.name}</td>
+          <td className="px-4 py-3">
+            {formatCount(school.registeredUsers)}
+          </td>
+          <td className="px-4 py-3">
+            {formatCount(school.students)}
+          </td>
+          <td className="px-4 py-3">
+            {formatCount(school.dashboardAccounts)}
+          </td>
+          <td className="px-4 py-3">
+            {school.isActive ? 'Active' : 'Inactive'}
+          </td>
+        </tr>
+      );
+    });
+  } else {
+    body = (
+      <tr>
+        <td
+          className="px-4 py-8 text-center text-[var(--color-muted)]"
+          colSpan={5}
+        >
+          {counts.kind === 'preview'
+            ? 'Preview mode does not load real school totals.'
+            : counts.kind === 'loading'
+              ? 'Loading school-level totals...'
+              : 'No schools are configured yet.'}
+        </td>
+      </tr>
+    );
+  }
+
   return (
     <FounderPageLayout
       previewMode={previewMode}
-      subtitle="Schools and their active user totals, faculties, and departments."
+      subtitle="Schools and their registered user totals."
       title="Schools"
     >
       <section className="mt-8">
@@ -124,8 +435,7 @@ export function FounderSchoolsPage({
               School directory
             </h2>
             <p className="mt-1 text-sm text-[var(--color-muted)]">
-              Open a school to review its faculties, departments, and user
-              counts.
+              Review registered-user counts for each school.
             </p>
           </div>
         </div>
@@ -134,22 +444,14 @@ export function FounderSchoolsPage({
             <thead className="bg-[var(--color-surface)] text-[var(--color-muted)]">
               <tr>
                 <th className="px-4 py-3 font-semibold">School</th>
-                <th className="px-4 py-3 font-semibold">Active users</th>
-                <th className="px-4 py-3 font-semibold">Faculties</th>
-                <th className="px-4 py-3 font-semibold">Departments</th>
+                <th className="px-4 py-3 font-semibold">Registered users</th>
+                <th className="px-4 py-3 font-semibold">Students</th>
+                <th className="px-4 py-3 font-semibold">Dashboard accounts</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td
-                  className="px-4 py-8 text-center text-[var(--color-muted)]"
-                  colSpan={5}
-                >
-                  School records will appear here when the school data source is
-                  connected.
-                </td>
-              </tr>
+              {body}
             </tbody>
           </table>
         </div>
@@ -162,8 +464,8 @@ export function FounderSchoolsPage({
             <h2 className="font-semibold">School structure</h2>
           </div>
           <p className="mt-2 text-sm text-[var(--color-muted)]">
-            Each school will expand to show its faculties, then departments,
-            with active user totals at each level.
+            Founder access is limited to school-level counts. Individual
+            student details are available only to the scoped dashboards.
           </p>
         </div>
       </section>

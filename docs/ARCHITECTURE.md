@@ -41,8 +41,10 @@ navigate page only, with the OSM attribution kept visible.
   submits through a Next.js route handler to a separate Supabase project.
 - **API (Express):** owns app business rules and scope checks. It verifies the
   signed-in identity before applying role, school, faculty, department and level
-  rules. Supabase Auth owns credentials, MFA and refresh sessions for all roles.
-  Organised as modules, each with routes, controller, service and schema.
+  rules. Supabase Auth owns credentials and refresh sessions for all roles.
+  Organised as modules, each with routes, controller, service and schema. Admin
+  and student endpoints are currently Next.js route handlers until the Express
+  API is set up.
 - **Database (PostgreSQL):** one database for all schools; every school-scoped
   row carries `school_id`. `pg_trgm` powers fuzzy search.
 - **Supabase:** provides Auth for all roles and a separate PostgreSQL project
@@ -102,10 +104,12 @@ link opens `/verify-email` with the code filled in and verifies automatically,
 then sends the student to `/home`; typing the code on the page does the same.
 Enrollment review by the school is deferred for now, so a verified student goes
 straight to the student home page. `@supabase/ssr` keeps the session in httpOnly
-cookies and refreshes it in the proxy. Senior dashboard roles complete TOTP MFA
-before the admin console or audit log opens; Express checks role and scope on
-business requests. Student routes require a signed-in student session; visitors
-do not log in and use public, rate-limited guest endpoints.
+cookies and refreshes it in the proxy. Dashboard roles sign in at `/meh/login`;
+student accounts are rejected and pointed to `/login`. Dashboard accounts with
+a temporary password must change it at `/change-password` before continuing.
+Server route handlers check role and scope on business requests. Student routes
+require a signed-in student session; visitors do not log in and use public,
+rate-limited guest endpoints.
 
 ## Academic session lifecycle
 
@@ -166,7 +170,7 @@ configuration from environment variables).
 
 Described in `docs/DEVSECOPS.md`: CI checks, secret scanning, dependency checks,
 code scanning, DAST, pipeline hardening and app-level hardening (headers, CORS
-allowlist, rate limits, input validation, 2FA for senior roles, audit log,
+allowlist, rate limits, input validation, role and scope guards, audit log,
 scoping tests).
 
 ## Data retention

@@ -101,9 +101,9 @@ on conflict (faculty_id, lower(name)) do nothing;
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  school_id uuid not null references public.schools (id),
-  faculty_id uuid not null,
-  department_id uuid not null,
+  school_id uuid references public.schools (id),
+  faculty_id uuid,
+  department_id uuid,
   role text not null default 'student'
     check (role in (
       'student',
@@ -116,21 +116,68 @@ create table if not exists public.profiles (
     )),
   surname text not null,
   first_name text not null,
-  phone text not null,
-  level smallint not null check (
-    level between 100 and 800 and level % 100 = 0
+  phone text,
+  level smallint check (
+    level is null or (level between 100 and 800 and level % 100 = 0)
   ),
   jamb_reg_no text,
   matric_no text,
   avatar_url text,
-  consented_at timestamptz not null,
+  consented_at timestamptz,
+  must_change_password boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (faculty_id, school_id)
     references public.faculties (id, school_id),
   foreign key (department_id, school_id, faculty_id)
-    references public.departments (id, school_id, faculty_id)
+    references public.departments (id, school_id, faculty_id),
+  constraint profiles_role_scope_check check (
+    (
+      role = 'founder'
+      and school_id is null
+      and faculty_id is null
+      and department_id is null
+      and level is null
+    )
+    or (
+      role = 'vc'
+      and school_id is not null
+      and faculty_id is null
+      and department_id is null
+      and level is null
+    )
+    or (
+      role = 'dean'
+      and school_id is not null
+      and faculty_id is not null
+      and department_id is null
+      and level is null
+    )
+    or (
+      role in ('hod', 'committee')
+      and school_id is not null
+      and faculty_id is not null
+      and department_id is not null
+      and level is null
+    )
+    or (
+      role in ('student', 'class_governor')
+      and school_id is not null
+      and faculty_id is not null
+      and department_id is not null
+      and level is not null
+    )
+  )
 );
+
+create index if not exists profiles_school_role_idx
+  on public.profiles (school_id, role);
+
+create index if not exists profiles_faculty_idx
+  on public.profiles (faculty_id);
+
+create index if not exists profiles_department_level_idx
+  on public.profiles (department_id, level);
 
 create unique index if not exists profiles_jamb_number_unique
   on public.profiles (school_id, lower(jamb_reg_no))
@@ -139,6 +186,39 @@ create unique index if not exists profiles_jamb_number_unique
 create unique index if not exists profiles_matric_number_unique
   on public.profiles (school_id, lower(matric_no))
   where matric_no is not null;
+
+create table if not exists public.audit_log (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid references public.schools (id),
+  category text not null default 'system'
+    check (category in (
+      'auth',
+      'ai',
+      'enrollment',
+      'admin_action',
+      'system',
+      'console'
+    )),
+  severity text not null default 'info'
+    check (severity in ('info', 'warn', 'critical')),
+  result text not null default 'ok'
+    check (result in ('ok', 'failed')),
+  request_id text,
+  actor_role text not null,
+  actor_ref text not null,
+  action text not null,
+  summary text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists audit_log_created_at_idx
+  on public.audit_log (created_at desc);
+
+create index if not exists audit_log_category_created_at_idx
+  on public.audit_log (category, created_at desc);
+
+create index if not exists audit_log_school_created_at_idx
+  on public.audit_log (school_id, created_at desc);
 
 create or replace function public.create_student_profile()
 returns trigger
@@ -154,6 +234,13 @@ declare
   selected_department_id uuid :=
     (new.raw_user_meta_data ->> 'department_id')::uuid;
 begin
+  if coalesce(
+    new.raw_user_meta_data ->> 'account_type',
+    ''
+  ) <> 'student' then
+    return new;
+  end if;
+
   if not exists (
     select 1
     from public.schools as school
@@ -227,6 +314,7 @@ alter table public.schools enable row level security;
 alter table public.faculties enable row level security;
 alter table public.departments enable row level security;
 alter table public.profiles enable row level security;
+alter table public.audit_log enable row level security;
 
 drop policy if exists "Active schools are visible" on public.schools;
 create policy "Active schools are visible"
@@ -258,6 +346,7 @@ revoke all on public.schools from public, anon, authenticated;
 revoke all on public.faculties from public, anon, authenticated;
 revoke all on public.departments from public, anon, authenticated;
 revoke all on public.profiles from public, anon, authenticated;
+revoke all on public.audit_log from public, anon, authenticated;
 
 grant select on public.schools to anon, authenticated;
 grant select on public.faculties to anon, authenticated;
@@ -270,3 +359,4 @@ grant all on public.schools to service_role;
 grant all on public.faculties to service_role;
 grant all on public.departments to service_role;
 grant all on public.profiles to service_role;
+grant select, insert on public.audit_log to service_role;

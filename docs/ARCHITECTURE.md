@@ -57,7 +57,9 @@ navigate page only, with the OSM attribution kept visible.
   verifies the hook signature and sends auth verification emails through EmailJS
   using server-only keys. Next.js reads waitlist entries with server-side
   `fetch` and a server-only Supabase secret key. Legacy anon and service-role
-  keys are supported as fallbacks.
+  keys are supported as fallbacks. The project also holds the interim buildings,
+  locations and indoor places used by the VC dashboard and student app until
+  the Express API is set up.
 - **Jobs:** level rollover, session lock, graduation recommendation, reminders,
   retention cleanup. All are safe to run twice.
 - **Images:** stored on Cloudinary. The database keeps the `public_id` and URL.

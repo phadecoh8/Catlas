@@ -24,6 +24,9 @@ Changelog, and versions follow Semantic Versioning.
   student-list access
 - A founder overview lists school-level counts only and blocks the founder from
   individual student lists
+- Supabase migration for buildings, locations and indoor places, with school
+  isolation, coordinate checks, indexes, update timestamps and service-role-only
+  access
 - Tests for the code that exists: token signing and verification, password
   hashing, the error and pagination contracts, the role and auth middleware, the
   student login form, the waitlist form and the waitlist route

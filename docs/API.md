@@ -98,6 +98,10 @@ Each row matches a folder in `apps/api/src/modules/`.
 | audit             | audit log writes and reads (who may read it is an open question)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | jobs              | `POST /jobs/:name` (scheduler only, requires `CRON_SECRET`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
+Buildings, locations and indoor places are stored in Supabase tables for now.
+Next.js route handlers under `/api/` will own their CRUD and scope checks until
+the Express API is set up.
+
 ## Bulk import flow
 
 1. School downloads the CSV template for locations, buildings or indoor places.

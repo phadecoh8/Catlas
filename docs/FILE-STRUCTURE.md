@@ -662,8 +662,9 @@ Notes:
   are under `apps/web/src/app/api/` (including `auth`, `admin/students` and
   `founder`).
 - `apps/web/supabase/schema.sql` creates the separate Supabase tables for
-  waitlist entries, school choices, auth profiles and the `audit_log`.
-  Supabase Auth owns user credentials and refresh sessions.
+  waitlist entries, school choices, auth profiles, the `audit_log` and the
+  interim buildings, locations and indoor places. Supabase Auth owns user
+  credentials and refresh sessions.
 - `apps/web` is the pnpm package `@catlas/web` (Next.js). `apps/api` is
   `@catlas/api` (Express). Paths in the docs and CI use those package names, for
   example `pnpm --filter @catlas/api db:generate`.

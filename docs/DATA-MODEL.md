@@ -12,15 +12,18 @@ sign-up trigger can only assign `student`. Enrollment review is deferred for
 now, so there is no pending, accepted or declined state; a verified student
 goes straight to the student home page. The Supabase SQL in
 `apps/web/supabase/schema.sql` also defines the public school, faculty and
-department choices used during sign-up and the minimal `audit_log` table used
-for account creation, password changes and student-list access. The app
-PostgreSQL database contains
+department choices used during sign-up, the minimal `audit_log` table used for
+account creation, password changes and student-list access, and the interim
+`buildings` (name, description, photo_url, photo_public_id, lat, lng,
+opening_hours), `locations` (building_id, name, category, description, photo_url,
+photo_public_id, lat, lng, visitor_accessible) and `indoor_places` (building_id,
+floor, name, type, description, photo_url, photo_public_id) tables used by the
+VC dashboard and student app until the Express API takes them over. The app
+PostgreSQL database will contain
 `AcademicSession` (school_id, name, ends_on, next_starts_on, status),
 `GraduationBatch` and `GraduationBatchStudent` (status, recommended_at,
-decided_by, decided_at, grace_until), `Building` (name, description, photo, lat,
-lng, opening_hours), `Location` (building_id, name, category, description,
-photo, lat, lng, visitor_accessible), `IndoorPlace` (building_id, floor, name,
-type, description, photo), `ClassUpdate` (status: scheduled, cancelled or moved;
+decided_by, decided_at, grace_until), `ClassUpdate` (status: scheduled,
+cancelled or moved;
 previous_time and previous_location_id when moved), `Assignment` (department_id,
 level, course_code, title, deadline_at, submission_location_id, notes,
 posted_by), `Announcement`, `Event`, `Bookmark` (user_id, location_id),

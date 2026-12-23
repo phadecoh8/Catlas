@@ -144,7 +144,7 @@ describe('walking route proxy', () => {
       ...sessionFor(),
       user: {
         ...sessionFor().user,
-        role: 'vc',
+        role: 'school',
       },
     });
 

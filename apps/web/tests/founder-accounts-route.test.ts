@@ -133,12 +133,12 @@ describe('founder accounts route', () => {
   it('rejects listing for a non-founder', async () => {
     mocks.getSession.mockResolvedValue({
       user: {
-        id: 'vc-1',
-        role: 'vc',
+        id: 'school-1',
+        role: 'school',
         mustChangePassword: false,
         provider: 'supabase',
       },
-      redirectTo: '/admin/vc',
+      redirectTo: '/admin/school',
     });
     const response = await GET();
 
@@ -205,7 +205,7 @@ describe('founder accounts route', () => {
   it('rejects a role with invalid scope details', async () => {
     const response = await POST(createRequest({
       ...validBody,
-      role: 'vc',
+      role: 'school',
     }));
 
     expect(response.status).toBe(400);

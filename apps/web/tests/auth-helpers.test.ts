@@ -10,7 +10,7 @@ import {
 describe('dashboard paths', () => {
   it('maps every dashboard role to its landing page', () => {
     expect(getDashboardPath('founder')).toBe('/admin/founder');
-    expect(getDashboardPath('vc')).toBe('/admin/vc');
+    expect(getDashboardPath('school')).toBe('/admin/school');
     expect(getDashboardPath('dean')).toBe('/admin/dean');
     expect(getDashboardPath('hod')).toBe('/admin/department');
     expect(getDashboardPath('committee')).toBe('/admin/department');
@@ -19,7 +19,14 @@ describe('dashboard paths', () => {
     expect(getDashboardPath('student')).toBe('/home');
   });
 
+  it('maps legacy VC roles to the School dashboard', () => {
+    expect(getDashboardPath('vc')).toBe('/admin/school');
+    expect(getDashboardPath('vice_chancellor')).toBe('/admin/school');
+  });
+
   it('normalizes role aliases and ignores case', () => {
+    expect(normalizeRole('vc')).toBe('school');
+    expect(normalizeRole('vice_chancellor')).toBe('school');
     expect(normalizeRole('governor')).toBe('class_governor');
     expect(normalizeRole('department_committee')).toBe('committee');
     expect(normalizeRole(' HOD ')).toBe('hod');
@@ -34,6 +41,7 @@ describe('dashboard paths', () => {
 describe('admin role checks', () => {
   it('accepts every dashboard role as an admin role', () => {
     expect(isAdminRole('founder')).toBe(true);
+    expect(isAdminRole('school')).toBe(true);
     expect(isAdminRole('vc')).toBe(true);
     expect(isAdminRole('dean')).toBe(true);
     expect(isAdminRole('hod')).toBe(true);

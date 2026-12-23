@@ -140,17 +140,17 @@ describe('admin login form', () => {
     mocks.signInWithPassword.mockResolvedValue({
       ok: true,
     });
-    mocks.getClientSession.mockResolvedValue(adminSession('vc'));
+    mocks.getClientSession.mockResolvedValue(adminSession('school'));
     render(<AdminLoginForm />);
 
     fillAndSubmit();
 
     await waitFor(() => {
-      expect(assign).toHaveBeenCalledWith('/admin/vc');
+      expect(assign).toHaveBeenCalledWith('/admin/school');
     });
     expect(mocks.recordImportantActivity).toHaveBeenCalledWith(
       'AUTH',
-      'Admin sign-in succeeded - role=vc',
+      'Admin sign-in succeeded - role=school',
     );
   });
 

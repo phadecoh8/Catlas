@@ -4717,3 +4717,218 @@
     padding: 20px;
   }
 }
+
+.home-screen .saved-section .home-feed-list .event-row {
+  padding: 16px 0;
+}
+
+.home-screen .saved-section .home-feed-list .event-copy p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.home-screen .saved-section .home-feed-list .announcement-card {
+  min-height: 0;
+}
+
+.home-screen .saved-section .home-feed-list .announcement-card p {
+  margin: 0;
+}
+
+.home-screen .saved-section .home-feed-list .announcement-copy {
+  margin-top: 12px;
+}
+
+.home-screen .saved-section .home-feed-list .announcement-copy p {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.home-screen .saved-section .home-feed-list .bookmark-row {
+  min-height: 68px;
+}
+
+.class-card-list {
+  display: grid;
+  gap: 12px;
+}
+
+.class-card-list .next-class-card {
+  display: grid;
+  gap: 12px;
+}
+
+.class-card-list .next-class-info p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.next-class-info p svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  margin-top: 1px;
+  color: #80baff;
+}
+
+.class-status-scheduled {
+  color: var(--color-success);
+}
+
+.class-course-row .class-status-cancelled,
+.class-detail-heading > span.class-status-cancelled {
+  color: #ff7a80;
+}
+
+.class-course-row .class-status-moved,
+.class-detail-heading > span.class-status-moved {
+  color: #ffb020;
+}
+
+.class-card-list .class-directions-button {
+  min-height: 42px;
+}
+
+.class-place-section .location-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.class-place-section .location-state svg {
+  width: 17px;
+  height: 17px;
+  color: #80baff;
+}
+
+.assignment-preview-list,
+.assignment-card-list {
+  display: grid;
+}
+
+.assignment-card-list {
+  gap: 14px;
+}
+
+.assignment-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 9px;
+  background: var(--color-surface);
+}
+
+.assignment-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.assignment-card-heading strong {
+  color: #80baff;
+  font-size: 12px;
+}
+
+.assignment-card-heading h2 {
+  margin: 3px 0 0;
+  font-size: 17px;
+}
+
+.assignment-deadline,
+.assignment-notes {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.assignment-deadline strong {
+  color: var(--color-text);
+}
+
+.assignment-card .outline-action {
+  width: 100%;
+  text-decoration: none;
+}
+
+.assignments-page .detail-page-title h1 {
+  font-size: 20px;
+}
+
+.app-profile-link {
+  overflow: hidden;
+}
+
+.app-profile-avatar {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.account-avatar-uploader {
+  display: grid;
+  gap: 8px;
+}
+
+.account-avatar-large {
+  overflow: hidden;
+}
+
+.account-avatar-large img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.account-form {
+  display: grid;
+  gap: 12px;
+}
+
+.account-field label {
+  cursor: pointer;
+}
+
+.account-name-input {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  outline-color: #328cf2;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.account-name-input:disabled {
+  opacity: 0.7;
+}
+
+.account-form-message {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.account-form-error {
+  color: var(--color-error-text);
+}
+
+.account-form-success {
+  color: var(--color-success);
+}
+
+.account-save-button {
+  width: 100%;
+}

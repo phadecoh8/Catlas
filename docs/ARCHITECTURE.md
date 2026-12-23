@@ -58,22 +58,24 @@ navigate page only, with the OSM attribution kept visible.
   using server-only keys. Next.js reads waitlist entries with server-side
   `fetch` and a server-only Supabase secret key. Legacy anon and service-role
   keys are supported as fallbacks. The project also holds the interim buildings,
-  locations and indoor places used by the VC dashboard and student app until the
-  Express API is set up. Next.js route handlers read those tables for the
-  student app: student reads require a signed-in student session and filter by
-  the session's school, while public guest reads require a school ID, are rate
-  limited and return only visitor-accessible locations.
+  locations, indoor places, announcements, events, class updates, assignments
+  and bookmarks used by the School dashboard and student app until the Express
+  API is set up. Next.js route handlers read and write those tables: student
+  reads require a signed-in student session and filter by the session's school
+  and scope, while public guest reads require a school ID, are rate limited and
+  return only visitor-accessible locations.
 - **Jobs:** level rollover, session lock, graduation recommendation, reminders,
   retention cleanup. All are safe to run twice.
 - **Images:** stored on Cloudinary. The database keeps the `public_id` and URL.
-  Until the Express API is set up, `POST /api/admin/uploads/sign` signs VC
-  building, location and indoor place photo uploads from a Next.js route
-  handler; the Cloudinary API secret stays server-side.
-- **Admin place editors:** the VC dashboard at `/admin/vc/buildings`,
-  `/admin/vc/locations` and `/admin/vc/indoor-places` manages campus buildings,
-  locations and indoor places. The building and location editors share a
-  map-click coordinate picker that loads OpenStreetMap tiles only after a tap
-  and can also use the device location.
+  Until the Express API is set up, `POST /api/admin/uploads/sign` signs School
+  building, location and indoor place photo uploads, and signed-in user avatar
+  uploads, from a Next.js route handler; the Cloudinary API secret stays
+  server-side.
+- **Admin place editors:** the School dashboard at `/admin/school/buildings`,
+  `/admin/school/locations` and `/admin/school/indoor-places` manages campus
+  buildings, locations and indoor places. The building and location editors
+  share a map-click coordinate picker that loads OpenStreetMap tiles only after
+  a tap and can also use the device location.
 - **Catlas AI assistant:** answers from the knowledge files in
   `apps/api/src/modules/assistant/knowledge/`. It never sees personal data and
   cannot perform actions.
@@ -111,37 +113,36 @@ Until the Express API is set up, the student read side runs on Next.js route
 handlers and Supabase tables. Search queries the signed-in student's school
 places, the location page shows the real building photo, details, rooms and
 indoor places, and Near me sorts buildings by distance from the device after
-location permission. The Home pin label also follows the device location,
-choosing the nearest building with coordinates or a neutral current-location
-label. Bookmarks and recent searches stay on the device.
+location permission. Home shows the student's session school name beside the pin
+after location permission, persisted announcements, events and bookmarks. Recent
+searches stay on the device.
 
 ## Login and sessions
 
 Summarised from `docs/PRODUCT.md` (Login and session flow): Supabase Auth
 verifies email addresses, manages passwords and rotates refresh tokens for
 students and dashboard accounts. It sends signup emails through the Send Email
-Hook route, which delivers a 6 to 10 digit verification code and one-click
-link with EmailJS. The
-link opens `/verify-email` with the code filled in and verifies automatically,
-then sends the student to `/home`; typing the code on the page does the same.
-Enrollment review by the school is deferred for now, so a verified student goes
-straight to the student home page. `@supabase/ssr` keeps the session in httpOnly
-cookies and refreshes it in the proxy. Dashboard roles sign in at `/meh/login`;
-student accounts are rejected and pointed to `/login`. Dashboard accounts with a
-temporary password must change it at `/change-password` before continuing.
-Server route handlers check role and scope on business requests. Student routes
-require a signed-in student session; visitors do not log in and use public,
-rate-limited guest endpoints.
+Hook route, which delivers a 6 to 10 digit verification code and one-click link
+with EmailJS. The link opens `/verify-email` with the code filled in and
+verifies automatically, then sends the student to `/home`; typing the code on
+the page does the same. Enrollment review by the school is deferred for now, so
+a verified student goes straight to the student home page. `@supabase/ssr` keeps
+the session in httpOnly cookies and refreshes it in the proxy. Dashboard roles
+sign in at `/meh/login`; student accounts are rejected and pointed to `/login`.
+Dashboard accounts with a temporary password must change it at
+`/change-password` before continuing. Server route handlers check role and scope
+on business requests. Student routes require a signed-in student session;
+visitors do not log in and use public, rate-limited guest endpoints.
 
 ## Academic session lifecycle
 
-1. VC sets the session end date. Posting of classes, assignments, announcements
-   and events is blocked for that school.
-2. VC sets the new session date. A job raises every student's level by one.
+1. School sets the session end date. Posting of classes, assignments,
+   announcements and events is blocked for that school.
+2. School sets the new session date. A job raises every student's level by one.
 3. A job builds the graduation recommendation by rule. Gemini adds an advisory
    note using anonymised data only.
-4. The VC approves. Accounts are deactivated at once and purged after 7 days.
-   Without approval they stay active for 30 days and the recommendation is
+4. The School approves. Accounts are deactivated at once and purged after 7
+   days. Without approval they stay active for 30 days and the recommendation is
    raised again.
 
 ## Offline and low data

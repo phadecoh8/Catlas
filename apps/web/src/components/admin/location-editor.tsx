@@ -341,7 +341,7 @@ export function LocationEditor({
   return (
     <RoleAdminPageLayout
       previewMode={previewMode}
-      role="vc"
+      role="school"
       subtitle="Add and edit places inside campus buildings, photos and visitor access."
       title="Locations"
     >
@@ -540,7 +540,7 @@ export function LocationEditor({
                   </p>
                   <Link
                     className="inline-flex min-h-10 w-fit items-center gap-2 rounded-md border border-[var(--color-border)] px-4 py-2 font-semibold text-[var(--color-text)] hover:bg-[var(--color-bg)]"
-                    href="/admin/vc/buildings"
+                    href="/admin/school/buildings"
                   >
                     <Building2 aria-hidden="true" className="h-4 w-4" />
                     Go to buildings

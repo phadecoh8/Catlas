@@ -80,7 +80,7 @@ const STUDENT_ROLES = new Set([
   'committee',
   'hod',
   'dean',
-  'vc',
+  'school',
 ]);
 
 function relationName(

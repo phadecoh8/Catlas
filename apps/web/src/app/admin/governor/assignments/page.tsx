@@ -1,7 +1,16 @@
 import {
-  RoutePlaceholder,
-} from '@/components/layout/route-placeholder';
+  AssignmentManager,
+} from '@/components/admin/class-assignment-manager';
+import {
+  requireAdminPage,
+} from '@/lib/auth/guard';
 
-export default function PlaceholderPage() {
-  return <RoutePlaceholder title="Assignments" />;
+export const dynamic = 'force-dynamic';
+
+export default async function GovernorAssignmentsPage() {
+  const {
+    previewMode,
+  } = await requireAdminPage(['class_governor']);
+
+  return <AssignmentManager previewMode={previewMode} />;
 }

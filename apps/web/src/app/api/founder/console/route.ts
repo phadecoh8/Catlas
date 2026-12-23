@@ -160,7 +160,7 @@ async function runSafeCommand(command: string, args: string[]) {
       const schools = await schoolsResponse.json() as SchoolRow[];
       const school = schools.find((item) => slugify(item.name) === slug);
       if (!school) return [`no school found for ${slug}`];
-      const roles = ['student', 'class_governor', 'committee', 'hod', 'dean', 'vc', 'founder'];
+      const roles = ['student', 'class_governor', 'committee', 'hod', 'dean', 'school', 'founder'];
       const rows = await Promise.all(roles.map(async (role) => ({
         role,
         total: await countRows(`profiles?select=id&school_id=eq.${encodeURIComponent(school.id)}&role=eq.${encodeURIComponent(role)}`),

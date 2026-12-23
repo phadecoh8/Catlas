@@ -11,7 +11,7 @@ Every dashboard role has a **personal login** (no shared school password).
 | Role                         | Created by (for now)       | Signs in with              | Lands on             |
 | ---------------------------- | -------------------------- | -------------------------- | -------------------- |
 | Founder                      | The owner in Supabase Auth | Email and password         | Founder dashboard    |
-| VC (Vice-Chancellor)         | Founder dashboard or seed  | Email and password         | VC dashboard         |
+| School                       | Founder dashboard or seed  | Email and password         | School dashboard     |
 | Dean (one per faculty)       | Founder dashboard or seed  | Email and password         | Dean dashboard       |
 | HOD and department committee | Founder dashboard or seed  | Email and password         | Department dashboard |
 | Class governor               | Founder dashboard or seed  | Email and password         | Governor dashboard   |
@@ -23,11 +23,10 @@ The **Staff** role is planned for a future version (see Future versions).
 **Account handover.** The owner creates the founder Auth user in Supabase and
 hands the login over when the person is ready. Do not store per-user passwords
 in `.env`; that file is only for app secrets. Dashboard accounts are created
-from the founder dashboard (or a seed script) with a one-time temporary
-password shown once, plus a matching profile row with its role and campus
-scope. The temporary password is never stored or logged in plain text. The user
-must change it at first login. Later, each role may create the accounts below
-it.
+from the founder dashboard (or a seed script) with a one-time temporary password
+shown once, plus a matching profile row with its role and campus scope. The
+temporary password is never stored or logged in plain text. The user must change
+it at first login. Later, each role may create the accounts below it.
 
 **Visitors**
 
@@ -78,8 +77,8 @@ level scope; Express will take over when it is set up.
 
 1. A student signs up with email, password and their school, faculty, department
    and level. Visitors use **Continue as guest** and do not create accounts.
-   Dashboard roles use email and password at `/meh/login`, which rejects
-   student accounts and points them to `/login`.
+   Dashboard roles use email and password at `/meh/login`, which rejects student
+   accounts and points them to `/login`.
 2. The Next.js signup route sends validated details to Supabase Auth. A database
    trigger creates a student profile with the `student` role; user metadata
    cannot assign an admin role.
@@ -110,7 +109,7 @@ backend for access tokens signed by Express.
 | Class governor    | Students in their own department and level only                                                                                                                                                                                 |
 | HOD and committee | Students in their own department, shown as a section per level (100 to 500)                                                                                                                                                     |
 | Dean              | Students of every department in their faculty                                                                                                                                                                                   |
-| VC                | All students in the school                                                                                                                                                                                                      |
+| School            | All students in the school                                                                                                                                                                                                      |
 | Founder           | School-level counts only (registered users per school). One exception: from a feedback item the founder can see that student's name and declared level and correct the level. Every such correction is written to the audit log |
 
 Rules:
@@ -119,24 +118,25 @@ Rules:
   data.
 - Log every dashboard access to student lists in the audit log.
 - Only class governors post class updates and assignments, and only for their
-  own department and level. HODs, committees, Deans and the VC can view but
+  own department and level. HODs, committees, Deans and the School can view but
   cannot post them.
 - **Announcements and events** are posted by every dashboard role except class
   governors, each for their own scope: HOD and committee for their department,
-  Dean for their faculty, VC for the whole school. The founder sends platform
-  notices only (for example maintenance). Class governors cannot post them.
-- **Feedback** sent by users from Settings goes to the HOD, Dean and VC
+  Dean for their faculty, School for the whole school. The founder sends
+  platform notices only (for example maintenance). Class governors cannot post
+  them.
+- **Feedback** sent by users from Settings goes to the HOD, Dean and School
   dashboards of the user's school, and to the founder dashboard.
-- **Audit log:** the founder reads the log for all schools. A VC reads only
-  their own school's log. No other role can read it.
+- **Audit log:** the founder reads the log for all schools. The School reads
+  only their own school's log. No other role can read it.
 
 ## Academic session, levels and graduation
 
-- The **VC sets the session end date** per school. After that date, uploads of
-  events, classes and assignments are blocked for that school.
-- The **VC sets the new session start date.** On that day a scheduled job moves
-  every student up one level (100 to 200, and so on). The job must be safe to
-  run twice.
+- The **School sets the session end date** per school. After that date, uploads
+  of events, classes, assignments and announcements are blocked for that school.
+- The **School sets the new session start date.** On that day a scheduled job
+  moves every student up one level (100 to 200, and so on). The job must be safe
+  to run twice.
 - The final level differs by department (for example 400 or 500). Make it a
   setting.
 - **Class governors are not reassigned.** Their level rises automatically with
@@ -149,15 +149,15 @@ Rules:
 - Send the AI **no personal data**: no names, phone numbers, matric numbers or
   emails. Send only anonymised counts and IDs. Free-tier prompts may be used by
   Google to improve its products.
-- The **VC approves** it (the "head of the database"). Nothing is deleted
+- The **School approves** it (the "head of the database"). Nothing is deleted
   without that approval, and the approval is written to the audit log.
 - After approval, accounts are deactivated at once and permanently purged after
   a **7-day recovery window**, so a mistaken approval can be undone.
 - If it is not approved, those accounts stay active for **30 days**, after which
   the recommendation is raised again. Accounts are never auto-deleted.
 - A final-year student who has not graduated (for example a carry-over) must
-  never be deleted automatically. The VC reviews the list and can remove names
-  before approving.
+  never be deleted automatically. The School reviews the list and can remove
+  names before approving.
 
 ## Landing page (build this first)
 
@@ -244,7 +244,7 @@ layout.
   Announcements sections, alongside recent searches, the Next class card, a
   Legend row of faculty tiles, and Category cards of building types. HODs and
   department committees post for their department, Deans for their faculty, and
-  the VC for the whole school. Students see items scoped to their school and
+  the School for the whole school. Students see items scoped to their school and
   academic scope.
 - **Near me:** the home shortcut opens nearby search. It uses the user's
   location to find and show nearby campus buildings, ordered by distance. Ask
@@ -298,18 +298,18 @@ layout.
   email reminders.
 - **Report a problem:** a button on every location card and in the help centre.
   The user picks a type (wrong location, wrong photo, wrong office or room
-  details, app bug, other) and may add a note. Location reports go to the VC
+  details, app bug, other) and may add a note. Location reports go to the School
   dashboard; app bugs go to the founder dashboard.
 - **Low data mode:** a toggle in Settings, also suggested when the connection is
   slow. It loads small images (or none until tapped), turns off animations,
   loads the map only after a tap, and avoids prefetching. Use Cloudinary
   automatic format and quality in every mode.
-- **Bulk upload (VC dashboard):** CSV upload for locations, buildings and indoor
-  places. Provide a downloadable template. Validate every row with Zod and show
-  a preview with row-level errors before anything is saved. Import
+- **Bulk upload (School dashboard):** CSV upload for locations, buildings and
+  indoor places. Provide a downloadable template. Validate every row with Zod
+  and show a preview with row-level errors before anything is saved. Import
   all-or-nothing, set `school_id` from the uploader's account and never from the
   file, neutralise spreadsheet formulas (cells starting with `=`, `+`, `-` or
-  `@`), limit file size, and write the import to the audit log.
+  `@`), limit file size to 1 MB, and write the import to the audit log.
 - **Settings:** Preferences (including Account), Feedback, privacy policy, terms
   of service, low data mode, and Log out.
   - **Account page:** profile photo upload (Cloudinary); surname and first name
@@ -320,7 +320,7 @@ layout.
     database immediately, with no waiting period. This cannot be undone, so the
     confirmation screen must say so.
   - **Feedback page:** the user sends feedback to their school. It appears in
-    the HOD, Dean and VC dashboards.
+    the HOD, Dean and School dashboards.
 - **Extras:** bookmarks, campus events, class reminders, and Dark, Sepia, AMOLED
   and Midnight themes.
 
@@ -354,8 +354,8 @@ Rules:
 - Outdoor routes use OpenStreetMap tiles for the map and OSRM or
   OpenRouteService for walking routes. Setup is in `docs/MAP.md`.
 - **Who edits what:** schools add and edit locations and buildings (including
-  photos and visitor access) in the VC dashboard. The owner maps building
-  interiors by hand for now; the VC dashboard may later get the same editor.
+  photos and visitor access) in the School dashboard. The owner maps building
+  interiors by hand for now; the School dashboard may later get the same editor.
 - **Indoor, phase 1 (now): directory.** Building, then floor, then offices and
   rooms, each with a photo, description and "how to reach it from the entrance"
   steps. The owner maps interiors by hand. Do not auto-generate them.
@@ -394,7 +394,7 @@ Rules:
 The Founder dashboard sidebar includes Dashboard, Waitlist, Schools, Feedback,
 Reported problems, Audit log and Newsletter subscribers. Account creation and
 faculty/department setup are not separate Founder sidebar sections. In local
-development, `/admin/preview` links to the Founder, VC, Dean, Department and
+development, `/admin/preview` links to the Founder, School, Dean, Department and
 Class governor dashboard previews. Preview pages do not load or change real
 records. Newsletter updates has a separate composer for writing or uploading
 HTML/text content and previewing an email. Delivery to confirmed subscribers
@@ -405,10 +405,10 @@ requires the newsletter email endpoint, which is not implemented yet.
    demo), app-bug reports, the waitlist list, feedback (including requests to
    correct a student's level), the audit log for all schools, and the newsletter
    subscribers.
-2. **VC:** school-wide student section, user feedback, session dates, a location
-   and building editor (add, edit, photos, visitor access), bulk CSV upload,
-   reports about locations, graduation approvals, school-wide announcements and
-   events, and the school's audit log.
+2. **School:** school-wide student section, user feedback, session dates, a
+   location and building editor (add, edit, photos, visitor access), bulk CSV
+   upload, reports about locations, graduation approvals, school-wide
+   announcements and events, and the school's audit log.
 3. **Dean:** student section for the faculty, user feedback; faculty
    announcements and events.
 4. **Department (HOD and committee):** each level 100 to 500 as a section, user
@@ -437,15 +437,15 @@ Electrical, Systems Engineering) come later. Keep the data model general.
   buildings. The seed uses clearly marked placeholders until the owner supplies
   the real data.
 - Seed a demo school with demo accounts for each role (class governor, HOD,
-  Dean, VC, student, guest). Demo data is clearly fake, the school is flagged
-  `is_demo`, and all demo accounts are deleted before launch.
+  Dean, School, student, guest). Demo data is clearly fake, the school is
+  flagged `is_demo`, and all demo accounts are deleted before launch.
 - The seed lives in `apps/api/src/db/seed.ts` with data in
   `apps/api/src/db/seed-data/`.
 
 ## Future versions
 
 - **Staff role:** a Role field on the login page (Staff or Student), staff ID
-  sign-in and verification, staff sign-up fields, a Staff section in the VC,
+  sign-in and verification, staff sign-up fields, a Staff section in the School,
   Dean and department dashboards, and full campus access for staff.
 - **Dean dashboard:** add and edit departments in the faculty.
 - Floor-plan indoor maps (if schools supply plans).

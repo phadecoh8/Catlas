@@ -58,9 +58,23 @@ export default async function DeanDashboardPage() {
           Faculty updates
         </h2>
         <p className="mt-2 text-sm text-[var(--color-muted)]">
-          Announcements, events and feedback will be connected in later
-          phases.
+          Post announcements and events for students in your faculty. Feedback
+          management is still to come.
         </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link
+            className="inline-flex min-h-11 items-center rounded-md border border-[var(--color-border)] px-4 text-sm font-semibold hover:border-[var(--color-primary)]"
+            href="/admin/dean/announcements"
+          >
+            Announcements
+          </Link>
+          <Link
+            className="inline-flex min-h-11 items-center rounded-md border border-[var(--color-border)] px-4 text-sm font-semibold hover:border-[var(--color-primary)]"
+            href="/admin/dean/events"
+          >
+            Events
+          </Link>
+        </div>
       </section>
     </RoleAdminPageLayout>
   );

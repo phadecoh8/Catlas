@@ -3,29 +3,18 @@ import {
   ArrowLeft,
   Bookmark,
 } from 'lucide-react';
+import {
+  getSession,
+} from '@/lib/auth/session';
+import {
+  getSupabaseAdminConfig,
+} from '@/lib/supabase/config';
+import {
+  loadStudentBookmarks,
+  type StudentBookmark,
+} from '@/lib/student/bookmarks';
 
-const bookmarks = [
-  {
-    name: 'Mechatronics Lab',
-    details: 'Faculty of Engineering',
-    href: '/location/mte-lab',
-  },
-  {
-    name: 'Central Library',
-    details: 'Library services',
-    href: '/location/central-library',
-  },
-  {
-    name: 'Engineering LT',
-    details: 'Faculty of Engineering',
-    href: '/location/engineering-lt',
-  },
-  {
-    name: 'Senate House',
-    details: 'Administration',
-    href: '/location/senate-house',
-  },
-];
+export const dynamic = 'force-dynamic';
 
 function EmptyBookmarks() {
   return (
@@ -35,7 +24,7 @@ function EmptyBookmarks() {
       </div>
       <h2>No saved places yet</h2>
       <p>
-        Save a place to find it quickly next time you’re heading across campus.
+        Save a place to find it quickly next time you are heading across campus.
       </p>
       <Link className="bookmarks-add-button" href="/search">
         ADD BOOKMARKS
@@ -44,7 +33,30 @@ function EmptyBookmarks() {
   );
 }
 
-export default function BookmarksPage() {
+export default async function BookmarksPage() {
+  const session = await getSession();
+  const config = getSupabaseAdminConfig();
+  let bookmarks: StudentBookmark[] = [];
+  let loadFailed = false;
+
+  if (
+    config
+    && session?.user.role === 'student'
+    && session.user.schoolId
+  ) {
+    const result = await loadStudentBookmarks(
+      config,
+      session.user.schoolId,
+      session.user.id,
+    );
+
+    if (result.ok) {
+      bookmarks = result.bookmarks;
+    } else {
+      loadFailed = true;
+    }
+  }
+
   return (
     <main className="app-screen information-screen bookmarks-page">
       <div className="detail-page-title">
@@ -54,7 +66,12 @@ export default function BookmarksPage() {
         <h1>Bookmarks</h1>
       </div>
 
-      {bookmarks.length === 0 ? (
+      {loadFailed ? (
+        <section className="bookmarks-empty">
+          <h2>Saved places are unavailable right now</h2>
+          <p>Try again shortly.</p>
+        </section>
+      ) : bookmarks.length === 0 ? (
         <EmptyBookmarks />
       ) : (
         <>
@@ -62,22 +79,26 @@ export default function BookmarksPage() {
             Your saved places, ready when you need them.
           </p>
           <section aria-label="Saved places" className="bookmark-list">
-            {bookmarks.map(({
-              name, details, href,
-            }) => (
-              <Link className="bookmark-row" href={href} key={name}>
-                <span aria-hidden="true" className="bookmark-thumbnail" />
-                <span className="bookmark-copy">
-                  <strong>{name}</strong>
-                  <span>{details}</span>
-                </span>
-                <Bookmark
-                  aria-label="Bookmarked"
-                  className="bookmark-mark"
-                  fill="currentColor"
-                />
-              </Link>
-            ))}
+            {bookmarks.map((bookmark) => {
+              return (
+                <Link
+                  className="bookmark-row"
+                  href={bookmark.href}
+                  key={bookmark.placeId}
+                >
+                  <span aria-hidden="true" className="bookmark-thumbnail" />
+                  <span className="bookmark-copy">
+                    <strong>{bookmark.name}</strong>
+                    <span>{bookmark.details}</span>
+                  </span>
+                  <Bookmark
+                    aria-label="Bookmarked"
+                    className="bookmark-mark"
+                    fill="currentColor"
+                  />
+                </Link>
+              );
+            })}
           </section>
         </>
       )}

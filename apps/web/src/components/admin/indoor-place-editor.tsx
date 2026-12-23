@@ -314,7 +314,7 @@ export function IndoorPlaceEditor({
   return (
     <RoleAdminPageLayout
       previewMode={previewMode}
-      role="vc"
+      role="school"
       subtitle="Add and edit rooms, labs and offices inside campus buildings."
       title="Indoor places"
     >
@@ -492,7 +492,7 @@ export function IndoorPlaceEditor({
                   </p>
                   <Link
                     className="inline-flex min-h-10 w-fit items-center gap-2 rounded-md border border-[var(--color-border)] px-4 py-2 font-semibold text-[var(--color-text)] hover:bg-[var(--color-bg)]"
-                    href="/admin/vc/buildings"
+                    href="/admin/school/buildings"
                   >
                     <Building2 aria-hidden="true" className="h-4 w-4" />
                     Go to buildings

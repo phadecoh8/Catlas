@@ -1,6 +1,6 @@
 const DASHBOARD_BY_ROLE: Record<string, string> = {
   founder: '/admin/founder',
-  vc: '/admin/vc',
+  school: '/admin/school',
   dean: '/admin/dean',
   hod: '/admin/department',
   committee: '/admin/department',
@@ -26,6 +26,7 @@ export type AuthUser = {
   firstName: string;
   surname: string;
   phone: string;
+  avatarUrl: string;
   school: string;
   schoolId: string | null;
   faculty: string;
@@ -48,6 +49,10 @@ export type AuthSession = ActiveSession | null;
 export function normalizeRole(role: string): string {
   const value = role.trim()
     .toLowerCase();
+
+  if (value === 'vc' || value === 'vice_chancellor') {
+    return 'school';
+  }
 
   if (value === 'governor') {
     return 'class_governor';

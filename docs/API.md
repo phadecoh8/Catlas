@@ -95,37 +95,67 @@ Each row matches a folder in `apps/api/src/modules/`.
 | waitlist          | `POST /api/waitlist` (Next.js route; requires consent, honeypot and minimum fill time; saves to Supabase; replies "already registered" for repeats). Founder reads entries at `/api/founder/waitlist` after Supabase Auth verifies the founder's role.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | newsletter        | `POST /newsletter/subscribe` (sends a confirmation email), `GET /newsletter/confirm?token=`, `POST /newsletter/unsubscribe` (also reached from the link in every email); public, rate limited; stored in the waitlist database                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | assistant         | `POST /assistant/chat` (rate limited; answers from the Catlas knowledge base; no personal data sent to the AI)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| admin             | dashboards and student lists by scope; `GET /api/admin/students` (Next.js route; cursor paginated; class governors see own department and level, HOD/committee see own department by level, Deans see own faculty, VC sees own school; founder gets `FOUNDER_COUNTS_ONLY`; every list view is audit logged)                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| admin             | dashboards and student lists by scope; `GET /api/admin/students` (Next.js route; cursor paginated; class governors see own department and level, HOD/committee see own department by level, Deans see own faculty, School sees own school; founder gets `FOUNDER_COUNTS_ONLY`; every list view is audit logged)                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | audit             | audit log writes and reads (who may read it is an open question)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | jobs              | `POST /jobs/:name` (scheduler only, requires `CRON_SECRET`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 Buildings, locations and indoor places are stored in Supabase tables for now.
-Next.js route handlers own VC building, location and indoor place CRUD and photo
-signing until the Express API is set up:
+Next.js route handlers own School building, location and indoor place CRUD and
+photo signing until the Express API is set up:
 
 - `GET /api/admin/buildings`, `POST /api/admin/buildings`,
-  `PATCH /api/admin/buildings/:id`, `DELETE /api/admin/buildings/:id` (VC only;
-  every query and write is scoped to the VC's own school; cross-school rows
-  return 404; create, update and delete are audit logged).
+  `PATCH /api/admin/buildings/:id`, `DELETE /api/admin/buildings/:id` (School
+  only; every query and write is scoped to the School account's own school;
+  cross-school rows return 404; create, update and delete are audit logged).
 - `GET /api/admin/locations`, `POST /api/admin/locations`,
-  `PATCH /api/admin/locations/:id`, `DELETE /api/admin/locations/:id` (same VC
-  rules; a location must reference a building in the same school).
+  `PATCH /api/admin/locations/:id`, `DELETE /api/admin/locations/:id` (same
+  School rules; a location must reference a building in the same school).
 - `GET /api/admin/indoor-places`, `POST /api/admin/indoor-places`,
   `PATCH /api/admin/indoor-places/:id`, `DELETE /api/admin/indoor-places/:id`
-  (same VC rules; an indoor place must reference a building in the same school
-  and requires a floor and name; type, description and photo are optional).
-- `POST /api/admin/uploads/sign` (VC only; returns a short-lived signed
-  Cloudinary image upload for `buildings`, `locations` or `indoor-places` inside
-  the VC school folder; returns 503 `UPLOADS_NOT_CONFIGURED` until Cloudinary
-  server keys are set).
+  (same School rules; an indoor place must reference a building in the same
+  school and requires a floor and name; type, description and photo are
+  optional).
+- `GET /api/admin/locations/options` returns the signed-in school's locations
+  for admin role pickers.
+- `POST /api/admin/uploads/sign` returns a short-lived signed Cloudinary image
+  upload for `buildings`, `locations`, `indoor-places` inside the School
+  account's school folder, or for `avatars` inside the signed-in user's folder.
+  School-scoped kinds require the School role; avatars require any signed-in
+  Supabase session. Returns 503 `UPLOADS_NOT_CONFIGURED` until Cloudinary server
+  keys are set.
 
 Deleting a building also deletes its locations and indoor places through
 database cascades. Old Cloudinary images are removed on a best-effort basis when
 a photo is replaced or removed, and when a building is deleted.
 
-Student and guest place reads are Next.js route handlers backed by the same
-Supabase tables until the Express API is set up. Every response sets
-`Cache-Control: no-store`:
+## School content and session routes
+
+Next.js route handlers own content posting and student reads until the Express
+API is set up. Every query filters by the session's `school_id` and role scope;
+scope values are never accepted from the client. Writes that post announcements,
+events, class updates or assignments return 423 `SESSION_LOCKED` when the
+school's current academic session has ended (Africa/Lagos date).
+
+- `GET /api/admin/session` and `GET /api/admin/academic-sessions/current` read
+  the school's current academic session. `PUT` sets its end date and next start
+  date (School only, audit logged).
+- `GET /api/admin/announcements`, `POST /api/admin/announcements` and
+  `GET /api/admin/events`, `POST /api/admin/events` are available to Deans,
+  HODs, committees and School, each posting only for their own scope. The list
+  endpoints return only that scope.
+- `GET /api/admin/class-updates`, `POST /api/admin/class-updates`,
+  `PATCH /api/admin/class-updates/:id` and `GET /api/admin/assignments`,
+  `POST /api/admin/assignments`, `PATCH /api/admin/assignments/:id` are
+  available to class governors only, always scoped to their own school, faculty,
+  department and level. Location IDs are validated against the same school.
+  Previous class details are stored only when status is `moved`.
+
+## Student content, bookmarks and account
+
+Student reads load persisted content from Supabase; static demo content is no
+longer used. Announcements and events are filtered to the student's school and
+matching faculty and department audience (School items reach every student).
+Class updates and assignments require the student's department and level.
 
 - `GET /api/student/places` requires a signed-in student session; the school
   always comes from the session, never the client. It returns that school's
@@ -133,23 +163,34 @@ Supabase tables until the Express API is set up. Every response sets
 - `GET /api/student/places/:id` returns a building with its locations and indoor
   places, or a location with its sibling locations and indoor places in the same
   building. Invalid or cross-school IDs return 404 `PLACE_NOT_FOUND`.
+- `GET /api/student/bookmarks` lists the signed-in student's saved places.
+  `GET`, `PUT` and `DELETE /api/student/bookmarks/:locationId` check saved
+  state, save a place and remove a save. The place must exist in the student's
+  school. Bookmarks are stored in Supabase (`bookmarks`), not only on the
+  device.
 - `GET /api/guest/places?school_id=` is public and requires a valid school UUID.
   It returns only that school's visitor-accessible locations, with no indoor
   places.
 - `GET /api/guest/places/:id?school_id=` returns one visitor-accessible
   location; buildings and other locations return 404.
+- `PATCH /api/auth/account` updates the signed-in user's first name, surname or
+  Cloudinary avatar. An avatar public ID must sit in the user's own
+  `catlas/avatars/<userId>/` folder; the old avatar is removed on replacement.
+- `DELETE /api/auth/account` deletes the signed-in user's own account after
+  password confirmation.
 
-All four routes return 503 `PLACES_NOT_CONFIGURED` when the Supabase server
-config is missing, 503 `PLACES_UNAVAILABLE` when Supabase cannot be reached, 502
-`PLACES_QUERY_FAILED` when a query fails, and 400 `INVALID_INPUT` for a missing
-or invalid guest `school_id`. Student routes also reject non-student roles
-(`FORBIDDEN_ROLE`) and accounts still required to change their password
-(`PASSWORD_CHANGE_REQUIRED`).
+All student and guest place routes return 503 `PLACES_NOT_CONFIGURED` when the
+Supabase server config is missing, 503 `PLACES_UNAVAILABLE` when Supabase cannot
+be reached, 502 `PLACES_QUERY_FAILED` when a query fails, and 400
+`INVALID_INPUT` for a missing or invalid guest `school_id`. Student routes also
+reject non-student roles (`FORBIDDEN_ROLE`) and accounts still required to
+change their password (`PASSWORD_CHANGE_REQUIRED`).
 
 Search and Near me call the student places endpoint from the browser and use the
 device location; Home and the location detail page load places on the server.
-Bookmarks and recent searches are kept only on the device (`localStorage`) for
-now, not on the server.
+Recent searches stay on the device. Home shows real events, announcements and
+saved places from Supabase, and the location line uses the signed-in user's
+school name after device location permission is granted.
 
 Navigation routes go through `POST /api/route` (signed-in students only,
 rate-limited). It accepts `{ origin, destination }` coordinates, calls
@@ -164,13 +205,20 @@ offline place data stay on the device only.
 
 ## Bulk import flow
 
+Next.js route handlers:
+
+- `GET /api/admin/bulk-imports/templates/:kind` downloads the CSV template.
+- `POST /api/admin/bulk-imports/preview` validates rows and returns row-level
+  errors without saving.
+- `POST /api/admin/bulk-imports/commit` saves only when every row is valid.
+
 1. School downloads the CSV template for locations, buildings or indoor places.
 2. School uploads the file to `preview`. The API validates every row and returns
    row-level errors. Nothing is saved.
 3. If the file is clean, School calls `commit`. The import is all-or-nothing and
    written to the audit log.
 4. Cells starting with `=`, `+`, `-` or `@` are neutralised, file size is
-   limited, and `school_id` always comes from the account.
+   limited to 1 MB, and `school_id` always comes from the account.
 
 ## Jobs
 

@@ -69,7 +69,7 @@ const otherSchoolId = '99999999-9999-4999-8999-999999999999';
 const buildingId = '44444444-4444-4444-8444-444444444444';
 const locationId = '55555555-5555-4555-8555-555555555555';
 const indoorPlaceId = '66666666-6666-4666-8666-666666666666';
-const vcId = 'vc-11111-1111-4111-8111-111111111111';
+const schoolAdminId = 'vc-11111-1111-4111-8111-111111111111';
 
 const buildingRow = {
   id: buildingId,
@@ -148,9 +148,9 @@ function sessionFor(overrides: Record<string, unknown> = {
 }) {
   return {
     user: {
-      id: vcId,
-      email: 'vc@example.com',
-      role: 'vc',
+      id: schoolAdminId,
+      email: 'school@example.com',
+      role: 'school',
       schoolId,
       facultyId: null,
       departmentId: null,
@@ -159,7 +159,7 @@ function sessionFor(overrides: Record<string, unknown> = {
       provider: 'supabase',
       ...overrides,
     },
-    redirectTo: '/admin/vc',
+    redirectTo: '/admin/school',
   };
 }
 
@@ -229,7 +229,7 @@ describe('admin buildings and locations access', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('rejects roles other than the VC', async () => {
+  it('rejects roles other than the School', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
       role: 'dean',
     }));
@@ -245,7 +245,7 @@ describe('admin buildings and locations access', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('rejects a VC without a school scope', async () => {
+  it('rejects a School without a school scope', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
       schoolId: null,
     }));
@@ -267,7 +267,7 @@ describe('admin buildings and locations access', () => {
 });
 
 describe('admin buildings route', () => {
-  it('lists only buildings in the VC school', async () => {
+  it('lists only buildings in the School school', async () => {
     fetchMock.mockResolvedValue(Response.json([buildingRow]));
     const response = await getBuildings();
     const url = callUrl(0);
@@ -314,8 +314,8 @@ describe('admin buildings route', () => {
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
       category: 'admin_action',
       schoolId,
-      actorRole: 'vc',
-      actorId: vcId,
+      actorRole: 'school',
+      actorId: schoolAdminId,
       action: 'building.created',
       summary: 'Created building Test Building',
     });
@@ -349,7 +349,7 @@ describe('admin buildings route', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('updates a building in the VC school only', async () => {
+  it('updates a building in the School school only', async () => {
     fetchMock.mockImplementation((input: string, init?: RequestInit) => {
       const url = new URL(input);
       const method = init?.method ?? 'GET';
@@ -403,14 +403,14 @@ describe('admin buildings route', () => {
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
       category: 'admin_action',
       schoolId,
-      actorRole: 'vc',
-      actorId: vcId,
+      actorRole: 'school',
+      actorId: schoolAdminId,
       action: 'building.updated',
       summary: 'Updated building Updated Building',
     });
   });
 
-  it('returns 404 when updating a building outside the VC school', async () => {
+  it('returns 404 when updating a building outside the School school', async () => {
     fetchMock.mockResolvedValue(Response.json([]));
     const response = await updateBuilding(
       jsonRequest(
@@ -432,7 +432,7 @@ describe('admin buildings route', () => {
     expect(mocks.writeAuditEntry).not.toHaveBeenCalled();
   });
 
-  it('deletes a building in the VC school only', async () => {
+  it('deletes a building in the School school only', async () => {
     fetchMock.mockImplementation((input: string, init?: RequestInit) => {
       const url = new URL(input);
       const method = init?.method ?? 'GET';
@@ -487,8 +487,8 @@ describe('admin buildings route', () => {
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
       category: 'admin_action',
       schoolId,
-      actorRole: 'vc',
-      actorId: vcId,
+      actorRole: 'school',
+      actorId: schoolAdminId,
       action: 'building.deleted',
       summary: 'Deleted building Test Building',
     });
@@ -554,7 +554,7 @@ describe('admin locations route', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('creates a location inside a building of the VC school', async () => {
+  it('creates a location inside a building of the School school', async () => {
     fetchMock.mockImplementation((input: string, init?: RequestInit) => {
       const url = new URL(input);
       const method = init?.method ?? 'GET';
@@ -596,14 +596,14 @@ describe('admin locations route', () => {
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
       category: 'admin_action',
       schoolId,
-      actorRole: 'vc',
-      actorId: vcId,
+      actorRole: 'school',
+      actorId: schoolAdminId,
       action: 'location.created',
       summary: 'Created location Test Room',
     });
   });
 
-  it('updates a location in the VC school only', async () => {
+  it('updates a location in the School school only', async () => {
     fetchMock.mockImplementation((input: string, init?: RequestInit) => {
       const url = new URL(input);
       const method = init?.method ?? 'GET';
@@ -662,14 +662,14 @@ describe('admin locations route', () => {
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
       category: 'admin_action',
       schoolId,
-      actorRole: 'vc',
-      actorId: vcId,
+      actorRole: 'school',
+      actorId: schoolAdminId,
       action: 'location.updated',
       summary: 'Updated location Updated Room',
     });
   });
 
-  it('returns 404 when updating a location outside the VC school', async () => {
+  it('returns 404 when updating a location outside the School school', async () => {
     fetchMock.mockResolvedValue(Response.json([]));
     const response = await updateLocation(
       jsonRequest(
@@ -685,7 +685,7 @@ describe('admin locations route', () => {
     expect(mocks.writeAuditEntry).not.toHaveBeenCalled();
   });
 
-  it('deletes a location in the VC school only', async () => {
+  it('deletes a location in the School school only', async () => {
     fetchMock.mockImplementation((input: string, init?: RequestInit) => {
       const url = new URL(input);
       const method = init?.method ?? 'GET';
@@ -724,8 +724,8 @@ describe('admin locations route', () => {
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
       category: 'admin_action',
       schoolId,
-      actorRole: 'vc',
-      actorId: vcId,
+      actorRole: 'school',
+      actorId: schoolAdminId,
       action: 'location.deleted',
       summary: 'Deleted location Test Room',
     });
@@ -733,7 +733,7 @@ describe('admin locations route', () => {
 });
 
 describe('admin indoor places route', () => {
-  it('lists indoor places with their building names in the VC school', async () => {
+  it('lists indoor places with their building names in the School school', async () => {
     fetchMock.mockResolvedValue(Response.json([
       {
         ...indoorPlaceRow,
@@ -795,7 +795,7 @@ describe('admin indoor places route', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('creates an indoor place inside a building of the VC school', async () => {
+  it('creates an indoor place inside a building of the School school', async () => {
     fetchMock.mockImplementation((input: string, init?: RequestInit) => {
       const url = new URL(input);
       const method = init?.method ?? 'GET';
@@ -840,14 +840,14 @@ describe('admin indoor places route', () => {
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
       category: 'admin_action',
       schoolId,
-      actorRole: 'vc',
-      actorId: vcId,
+      actorRole: 'school',
+      actorId: schoolAdminId,
       action: 'indoor_place.created',
       summary: 'Created indoor place Room B12',
     });
   });
 
-  it('updates an indoor place in the VC school only', async () => {
+  it('updates an indoor place in the School school only', async () => {
     fetchMock.mockImplementation((input: string, init?: RequestInit) => {
       const url = new URL(input);
       const method = init?.method ?? 'GET';
@@ -906,14 +906,14 @@ describe('admin indoor places route', () => {
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
       category: 'admin_action',
       schoolId,
-      actorRole: 'vc',
-      actorId: vcId,
+      actorRole: 'school',
+      actorId: schoolAdminId,
       action: 'indoor_place.updated',
       summary: 'Updated indoor place Room B14',
     });
   });
 
-  it('returns 404 when updating an indoor place outside the VC school', async () => {
+  it('returns 404 when updating an indoor place outside the School school', async () => {
     fetchMock.mockResolvedValue(Response.json([]));
     const response = await updateIndoorPlace(
       jsonRequest(
@@ -929,7 +929,7 @@ describe('admin indoor places route', () => {
     expect(mocks.writeAuditEntry).not.toHaveBeenCalled();
   });
 
-  it('deletes an indoor place in the VC school only', async () => {
+  it('deletes an indoor place in the School school only', async () => {
     fetchMock.mockImplementation((input: string, init?: RequestInit) => {
       const url = new URL(input);
       const method = init?.method ?? 'GET';
@@ -968,8 +968,8 @@ describe('admin indoor places route', () => {
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
       category: 'admin_action',
       schoolId,
-      actorRole: 'vc',
-      actorId: vcId,
+      actorRole: 'school',
+      actorId: schoolAdminId,
       action: 'indoor_place.deleted',
       summary: 'Deleted indoor place Room B12',
     });
@@ -1016,7 +1016,7 @@ describe('admin upload signing route', () => {
     expect(body.error.code).toBe('UPLOADS_NOT_CONFIGURED');
   });
 
-  it('rejects roles other than the VC', async () => {
+  it('rejects roles other than the School', async () => {
     enableCloudinary();
     mocks.getSession.mockResolvedValue(sessionFor({
       role: 'dean',
@@ -1032,7 +1032,7 @@ describe('admin upload signing route', () => {
     expect(response.status).toBe(403);
   });
 
-  it('signs an upload inside the VC school folder', async () => {
+  it('signs an upload inside the School school folder', async () => {
     enableCloudinary();
     const response = await signUpload(jsonRequest(
       'https://mycatlas.vercel.app/api/admin/uploads/sign',
@@ -1062,7 +1062,7 @@ describe('admin upload signing route', () => {
     ));
   });
 
-  it('signs an indoor place upload inside the VC school folder', async () => {
+  it('signs an indoor place upload inside the School school folder', async () => {
     enableCloudinary();
     const response = await signUpload(jsonRequest(
       'https://mycatlas.vercel.app/api/admin/uploads/sign',

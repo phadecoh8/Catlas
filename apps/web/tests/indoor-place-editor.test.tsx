@@ -36,7 +36,7 @@ vi.mock('next/link', () => {
 
 vi.mock('next/navigation', () => {
   return {
-    usePathname: () => '/admin/vc/indoor-places',
+    usePathname: () => '/admin/school/indoor-places',
   };
 });
 

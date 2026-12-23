@@ -2,6 +2,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from '@testing-library/react';
 import type {
   AnchorHTMLAttributes,
@@ -101,8 +102,12 @@ const room: StudentIndoorPlace = {
   photoUrl: null,
 };
 
+const fetchMock = vi.fn();
+
 beforeEach(() => {
   window.localStorage.clear();
+  fetchMock.mockReset();
+  vi.stubGlobal('fetch', fetchMock);
 });
 
 describe('location card', () => {
@@ -197,8 +202,22 @@ describe('indoor list', () => {
 });
 
 describe('bookmark button', () => {
-  it('toggles a local-device bookmark', () => {
-    render(<BookmarkButton placeId="place-library" />);
+  it('toggles a place bookmark through the API', async () => {
+    fetchMock
+      .mockResolvedValueOnce(Response.json({
+        saved: true,
+      }, {
+        status: 201,
+      }))
+      .mockResolvedValueOnce(Response.json({
+        saved: false,
+      }));
+    render(
+      <BookmarkButton
+        initialSaved={false}
+        placeId="place-library"
+      />,
+    );
 
     const button = screen.getByRole('button', {
       name: 'SAVE PLACE',
@@ -208,36 +227,74 @@ describe('bookmark button', () => {
 
     fireEvent.click(button);
 
-    expect(screen.getByRole('button', {
-      name: 'SAVED ON THIS DEVICE',
-    }).getAttribute('aria-pressed')).toBe('true');
-    expect(window.localStorage.getItem('catlas:bookmarks')).toBe(
-      JSON.stringify([
-        'place-library',
-      ]),
+    expect((await screen.findByRole('button', {
+      name: 'SAVED',
+    })).getAttribute('aria-pressed')).toBe('true');
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/student/bookmarks/place-library',
+      {
+        method: 'PUT',
+      },
     );
 
     fireEvent.click(screen.getByRole('button', {
-      name: 'SAVED ON THIS DEVICE',
+      name: 'SAVED',
     }));
 
-    expect(screen.getByRole('button', {
+    expect((await screen.findByRole('button', {
       name: 'SAVE PLACE',
-    }).getAttribute('aria-pressed')).toBe('false');
-    expect(window.localStorage.getItem('catlas:bookmarks')).toBe('[]');
+    })).getAttribute('aria-pressed')).toBe('false');
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      '/api/student/bookmarks/place-library',
+      {
+        method: 'DELETE',
+      },
+    );
   });
 
-  it('restores a bookmark saved on this device', async () => {
-    window.localStorage.setItem(
-      'catlas:bookmarks',
-      JSON.stringify([
-        'place-library',
-      ]),
-    );
+  it('loads a saved bookmark from the API', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({
+      saved: true,
+    }));
     render(<BookmarkButton placeId="place-library" />);
 
     expect(await screen.findByRole('button', {
-      name: 'SAVED ON THIS DEVICE',
+      name: 'SAVED',
     })).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/student/bookmarks/place-library',
+      {
+        cache: 'no-store',
+      },
+    );
+  });
+
+  it('shows an error when the bookmark could not be saved', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({
+      error: {
+        message: 'Saved places are unavailable right now.',
+      },
+    }, {
+      status: 503,
+    }));
+    render(
+      <BookmarkButton
+        initialSaved={false}
+        placeId="place-library"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', {
+      name: 'SAVE PLACE',
+    }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Saved places are unavailable right now.',
+      );
+    });
+    expect(screen.getByRole('button', {
+      name: 'SAVE PLACE',
+    }).getAttribute('aria-pressed')).toBe('false');
   });
 });

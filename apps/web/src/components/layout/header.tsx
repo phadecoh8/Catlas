@@ -60,7 +60,15 @@ export async function AppHeader() {
           className="app-profile-link"
           href="/settings/account"
         >
-          <UserRound aria-hidden="true" />
+          {session?.user.avatarUrl ? (
+            <img
+              alt=""
+              className="app-profile-avatar"
+              src={session.user.avatarUrl}
+            />
+          ) : (
+            <UserRound aria-hidden="true" />
+          )}
         </Link>
       </nav>
     </header>

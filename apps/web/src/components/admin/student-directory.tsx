@@ -246,7 +246,7 @@ export function StudentDirectory({
   }
 
   const isDepartmentView = role === 'department';
-  const showFaculty = role === 'vc';
+  const showFaculty = role === 'school';
   const showDepartment = role !== 'governor';
   const levelGroups = isDepartmentView ? groupByLevel(students) : [];
 

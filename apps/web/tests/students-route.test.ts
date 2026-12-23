@@ -34,7 +34,7 @@ function sessionFor(overrides: Record<string, unknown> = {
     user: {
       id: 'viewer-1',
       email: 'viewer@example.com',
-      role: 'vc',
+      role: 'school',
       schoolId: '11111111-1111-4111-8111-111111111111',
       facultyId: null,
       departmentId: null,
@@ -43,7 +43,7 @@ function sessionFor(overrides: Record<string, unknown> = {
       provider: 'supabase',
       ...overrides,
     },
-    redirectTo: '/admin/vc',
+    redirectTo: '/admin/school',
   };
 }
 
@@ -213,7 +213,7 @@ describe('admin students route', () => {
     expect(params.get('department_id')).toBe('eq.44444444-4444-4444-8444-444444444444');
   });
 
-  it('limits the VC to their school', async () => {
+  it('limits the School role to their school', async () => {
     const response = await GET(listRequest());
     const params = queryOf();
 

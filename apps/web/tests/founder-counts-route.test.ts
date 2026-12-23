@@ -100,12 +100,12 @@ describe('founder counts route', () => {
   it('requires a founder session', async () => {
     mocks.getSession.mockResolvedValue({
       user: {
-        id: 'vc-1',
-        role: 'vc',
+        id: 'school-1',
+        role: 'school',
         mustChangePassword: false,
         provider: 'supabase',
       },
-      redirectTo: '/admin/vc',
+      redirectTo: '/admin/school',
     });
     const response = await GET();
 

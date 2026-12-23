@@ -217,7 +217,7 @@ describe('student places list route', () => {
 
   it('rejects roles other than student', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
-      role: 'vc',
+      role: 'school',
     }));
     const response = await getStudentPlaces();
     const body = (await response.json()) as {

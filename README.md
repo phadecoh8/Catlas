@@ -13,7 +13,8 @@ get guided there on a live 2D map.
 - **Search any campus location.** Typos still find results (similar matches),
   otherwise "not found" is shown.
 - **Location card.** Building photo, building name, bookmark icon, the offices
-  and classes inside, and a description of what the building is for.
+  and classes inside, and a description of what the building is for. Saved
+  places are stored in the signed-in student's account.
 - **Live route guidance.** A 2D map with your current location, a red
   destination pin, the red route trail and the distance in kilometres. On
   arrival: "Congratulations, you have reached your final destination."
@@ -95,8 +96,14 @@ their student home page. School review of signups can be added back later.
   selection, JAMB Reg. No and matric number are sign-up and enrollment details,
   not login names
 - **App pages:** a shared Catlas logo header with a time-of-day greeting and the
-  signed-in user's surname, notifications and an Account profile button; a
-  shared footer with Home, Search, Classroom, Settings and Catline
+  signed-in user's surname, notifications, theme control and an Account profile
+  button; a shared footer with Home, Search, Classroom, Settings and Catline.
+  Home shows real events, announcements, saved places and the session school
+  name beside the location pin.
+- **Admin content:** School, Dean, Department/HOD/Committee and Class Governor
+  dashboards post persisted announcements, events, class updates and assignments
+  within their own scope. Announced items respect the school session lock and
+  Cloudinary-backed account photos are editable from Account.
 - **Homepage:** Near me, Central Library, Labs by faculty and Saved shortcuts;
   Events and Announcements sections. Near me searches nearby campus buildings
   from the user's device location.
@@ -110,10 +117,10 @@ their student home page. School review of signups can be added back later.
   delete account), Feedback (to the founder dashboard), privacy policy, terms of
   service, low data mode, Log out. Catlas does not use usernames.
 - **Admin dashboards:** Supabase Auth sign-in for every role at `/meh/login`;
-  the founder creates dashboard accounts with a one-time temporary password
-  that must be changed at first login, and reviews waitlist entries, school
-  counts and accounts from the founder dashboard. Scoped student lists are
-  available to class governors, HODs and committees, Deans and the VC.
+  the founder creates dashboard accounts with a one-time temporary password that
+  must be changed at first login, and reviews waitlist entries, school counts
+  and accounts from the founder dashboard. Scoped student lists are available to
+  class governors, HODs and committees, Deans and the School.
 
 ## Pilot scope
 
@@ -220,13 +227,15 @@ pnpm dev
 ```
 
 Create a Supabase project for auth, profiles and the waitlist, then run
-`apps/web/supabase/schema.sql` in its SQL editor. Create demo accounts in
-Supabase Auth for the founder and every admin role, then add a matching
-`profiles` row for each one with its role, surname and first name. Set
-`FOUNDER_EMAIL` to the founder account's email. Add the Supabase project URL,
-publishable key and secret key to `apps/web/.env`. Keep the secret key private.
-The legacy anon and service-role keys are supported as fallbacks. All passwords
-are managed by Supabase Auth and must not be committed to the repository.
+`apps/web/supabase/schema.sql` in its SQL editor. Existing projects run
+`apps/web/supabase/school-content-migration.sql` to rename the School role and
+add the content/bookmark tables. Create demo accounts in Supabase Auth for the
+founder and every admin role, then add a matching `profiles` row for each one
+with its role, surname and first name. Set `FOUNDER_EMAIL` to the founder
+account's email. Add the Supabase project URL, publishable key and secret key to
+`apps/web/.env`. Keep the secret key private. The legacy anon and service-role
+keys are supported as fallbacks. All passwords are managed by Supabase Auth and
+must not be committed to the repository.
 
 The waitlist form includes name, school, faculty, department, level, email, and
 required privacy consent. Keep it off a public deployment until the privacy

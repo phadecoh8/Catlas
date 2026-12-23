@@ -1,0 +1,489 @@
+import {
+  z,
+} from 'zod';
+import type {
+  SupabaseConfig,
+} from '@/lib/supabase/config';
+import type {
+  AuthUser,
+} from '@/lib/auth/types';
+import {
+  adminRestHeaders,
+} from '@/lib/admin/places';
+
+export type StudentAnnouncement = {
+  id: string;
+  title: string;
+  body: string;
+  author: string;
+  createdAt: string;
+};
+
+export type StudentEvent = {
+  id: string;
+  title: string;
+  description: string;
+  venue: string;
+  author: string;
+  startsAt: string;
+  endsAt: string | null;
+};
+
+export type StudentClassUpdate = {
+  id: string;
+  courseCode: string;
+  courseTitle: string;
+  venue: string;
+  locationId: string | null;
+  startsAt: string;
+  endsAt: string | null;
+  status: 'scheduled' | 'cancelled' | 'moved';
+  previousStartsAt: string | null;
+  previousEndsAt: string | null;
+  previousVenue: string | null;
+  notes: string;
+};
+
+export type StudentAssignment = {
+  id: string;
+  courseCode: string;
+  title: string;
+  deadlineAt: string;
+  submissionLocationId: string | null;
+  notes: string;
+};
+
+export type StudentContentResult<T> =
+  | {
+    ok: true;
+    items: T[];
+  }
+  | {
+    ok: false;
+    error: 'missing_scope' | 'unavailable' | 'query_failed';
+  };
+
+type AnnouncementRow = {
+  id: string;
+  scope: string;
+  title: string;
+  body: string;
+  author_role: string;
+  faculty_id: string | null;
+  department_id: string | null;
+  created_at: string;
+};
+
+type EventRow = {
+  id: string;
+  scope: string;
+  title: string;
+  description: string | null;
+  venue: string | null;
+  author_role: string;
+  starts_at: string;
+  ends_at: string | null;
+  faculty_id: string | null;
+  department_id: string | null;
+};
+
+type ClassUpdateRow = {
+  id: string;
+  course_code: string;
+  course_title: string;
+  venue: string;
+  location_id: string | null;
+  starts_at: string;
+  ends_at: string | null;
+  status: string;
+  previous_starts_at: string | null;
+  previous_ends_at: string | null;
+  previous_venue: string | null;
+  notes: string | null;
+};
+
+type AssignmentRow = {
+  id: string;
+  course_code: string;
+  title: string;
+  deadline_at: string;
+  submission_location_id: string | null;
+  notes: string | null;
+};
+
+function authorLabel(role: string): string {
+  if (role === 'school') {
+    return 'School administration';
+  }
+
+  if (role === 'dean') {
+    return 'Dean';
+  }
+
+  if (role === 'hod') {
+    return 'Head of Department';
+  }
+
+  if (role === 'committee') {
+    return 'Department committee';
+  }
+
+  return 'School administration';
+}
+
+function matchesAudience(
+  row: {
+    scope: string;
+    faculty_id: string | null;
+    department_id: string | null;
+  },
+  user: AuthUser,
+): boolean {
+  if (row.scope === 'school') {
+    return true;
+  }
+
+  if (row.scope === 'faculty') {
+    return Boolean(user.facultyId && row.faculty_id === user.facultyId);
+  }
+
+  if (row.scope === 'department') {
+    return Boolean(
+      user.departmentId && row.department_id === user.departmentId,
+    );
+  }
+
+  return false;
+}
+
+function audienceFilter(user: AuthUser): string {
+  const clauses = [
+    'scope.eq.school',
+  ];
+
+  if (user.facultyId) {
+    clauses.push(
+      `and(scope.eq.faculty,faculty_id.eq.${user.facultyId})`,
+    );
+  }
+
+  if (user.departmentId) {
+    clauses.push(
+      `and(scope.eq.department,department_id.eq.${user.departmentId})`,
+    );
+  }
+
+  return `(${clauses.join(',')})`;
+}
+
+async function fetchRows<T>(
+  config: SupabaseConfig,
+  table: string,
+  params: URLSearchParams,
+): Promise<
+  | {
+    ok: true;
+    rows: T[];
+  }
+  | {
+    ok: false;
+    error: 'unavailable' | 'query_failed';
+  }
+> {
+  let response: Response;
+
+  try {
+    response = await fetch(
+      `${config.url}/rest/v1/${table}?${params.toString()}`,
+      {
+        headers: adminRestHeaders(config),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+  } catch {
+    return {
+      ok: false,
+      error: 'unavailable',
+    };
+  }
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      error: 'query_failed',
+    };
+  }
+
+  const rows = (await response.json()) as T[];
+
+  return {
+    ok: true,
+    rows,
+  };
+}
+
+export async function loadStudentAnnouncements(
+  config: SupabaseConfig,
+  user: AuthUser,
+): Promise<StudentContentResult<StudentAnnouncement>> {
+  if (!user.schoolId) {
+    return {
+      ok: false,
+      error: 'missing_scope',
+    };
+  }
+
+  const params = new URLSearchParams({
+    select:
+      'id,scope,title,body,author_role,faculty_id,department_id,created_at',
+    school_id: `eq.${user.schoolId}`,
+    or: audienceFilter(user),
+    order: 'created_at.desc,id.desc',
+    limit: '100',
+  });
+  const result = await fetchRows<AnnouncementRow>(
+    config,
+    'announcements',
+    params,
+  );
+
+  if (!result.ok) {
+    return result;
+  }
+
+  return {
+    ok: true,
+    items: result.rows
+      .filter((row) => {
+        return matchesAudience(row, user);
+      })
+      .map((row) => {
+        return {
+          id: row.id,
+          title: row.title,
+          body: row.body,
+          author: authorLabel(row.author_role),
+          createdAt: row.created_at,
+        };
+      }),
+  };
+}
+
+export async function loadStudentEvents(
+  config: SupabaseConfig,
+  user: AuthUser,
+): Promise<StudentContentResult<StudentEvent>> {
+  if (!user.schoolId) {
+    return {
+      ok: false,
+      error: 'missing_scope',
+    };
+  }
+
+  const params = new URLSearchParams({
+    select:
+      'id,scope,title,description,venue,author_role,starts_at,ends_at,' +
+      'faculty_id,department_id',
+    school_id: `eq.${user.schoolId}`,
+    or: audienceFilter(user),
+    order: 'starts_at.asc,id.asc',
+    limit: '100',
+  });
+  const result = await fetchRows<EventRow>(config, 'events', params);
+
+  if (!result.ok) {
+    return result;
+  }
+
+  return {
+    ok: true,
+    items: result.rows
+      .filter((row) => {
+        return matchesAudience(row, user);
+      })
+      .map((row) => {
+        return {
+          id: row.id,
+          title: row.title,
+          description: row.description?.trim() ?? '',
+          venue: row.venue?.trim() ?? '',
+          author: authorLabel(row.author_role),
+          startsAt: row.starts_at,
+          endsAt: row.ends_at,
+        };
+      }),
+  };
+}
+
+export function hasClassScope(user: AuthUser): boolean {
+  return Boolean(user.schoolId && user.departmentId && user.level);
+}
+
+function mapClassUpdate(row: ClassUpdateRow): StudentClassUpdate {
+  return {
+    id: row.id,
+    courseCode: row.course_code,
+    courseTitle: row.course_title,
+    venue: row.venue,
+    locationId: row.location_id,
+    startsAt: row.starts_at,
+    endsAt: row.ends_at,
+    status: row.status === 'cancelled' || row.status === 'moved'
+      ? row.status
+      : 'scheduled',
+    previousStartsAt: row.previous_starts_at,
+    previousEndsAt: row.previous_ends_at,
+    previousVenue: row.previous_venue,
+    notes: row.notes?.trim() ?? '',
+  };
+}
+
+export async function loadStudentClassUpdates(
+  config: SupabaseConfig,
+  user: AuthUser,
+): Promise<StudentContentResult<StudentClassUpdate>> {
+  if (!hasClassScope(user) || !user.schoolId || !user.departmentId) {
+    return {
+      ok: false,
+      error: 'missing_scope',
+    };
+  }
+
+  const params = new URLSearchParams({
+    select:
+      'id,course_code,course_title,venue,location_id,starts_at,ends_at,' +
+      'status,previous_starts_at,previous_ends_at,previous_venue,notes',
+    school_id: `eq.${user.schoolId}`,
+    department_id: `eq.${user.departmentId}`,
+    level: `eq.${user.level}`,
+    order: 'starts_at.asc,id.asc',
+    limit: '100',
+  });
+  const result = await fetchRows<ClassUpdateRow>(
+    config,
+    'class_updates',
+    params,
+  );
+
+  if (!result.ok) {
+    return result;
+  }
+
+  return {
+    ok: true,
+    items: result.rows.map(mapClassUpdate),
+  };
+}
+
+export async function loadStudentClassUpdate(
+  config: SupabaseConfig,
+  user: AuthUser,
+  classUpdateId: string,
+): Promise<
+  | {
+    ok: true;
+    item: StudentClassUpdate;
+  }
+  | {
+    ok: false;
+    error: 'missing_scope' | 'unavailable' | 'query_failed' | 'not_found';
+  }
+> {
+  const parsedId = z.string()
+    .uuid()
+    .safeParse(classUpdateId);
+
+  if (!parsedId.success) {
+    return {
+      ok: false,
+      error: 'not_found',
+    };
+  }
+
+  if (!hasClassScope(user) || !user.schoolId || !user.departmentId) {
+    return {
+      ok: false,
+      error: 'missing_scope',
+    };
+  }
+
+  const params = new URLSearchParams({
+    select:
+      'id,course_code,course_title,venue,location_id,starts_at,ends_at,' +
+      'status,previous_starts_at,previous_ends_at,previous_venue,notes',
+    id: `eq.${parsedId.data}`,
+    school_id: `eq.${user.schoolId}`,
+    department_id: `eq.${user.departmentId}`,
+    level: `eq.${user.level}`,
+    limit: '1',
+  });
+  const result = await fetchRows<ClassUpdateRow>(
+    config,
+    'class_updates',
+    params,
+  );
+
+  if (!result.ok) {
+    return result;
+  }
+
+  const row = result.rows[0];
+
+  if (!row) {
+    return {
+      ok: false,
+      error: 'not_found',
+    };
+  }
+
+  return {
+    ok: true,
+    item: mapClassUpdate(row),
+  };
+}
+
+export async function loadStudentAssignments(
+  config: SupabaseConfig,
+  user: AuthUser,
+): Promise<StudentContentResult<StudentAssignment>> {
+  if (!hasClassScope(user) || !user.schoolId || !user.departmentId) {
+    return {
+      ok: false,
+      error: 'missing_scope',
+    };
+  }
+
+  const params = new URLSearchParams({
+    select:
+      'id,course_code,title,deadline_at,submission_location_id,notes',
+    school_id: `eq.${user.schoolId}`,
+    department_id: `eq.${user.departmentId}`,
+    level: `eq.${user.level}`,
+    order: 'deadline_at.asc,id.asc',
+    limit: '100',
+  });
+  const result = await fetchRows<AssignmentRow>(
+    config,
+    'assignments',
+    params,
+  );
+
+  if (!result.ok) {
+    return result;
+  }
+
+  return {
+    ok: true,
+    items: result.rows.map((row) => {
+      return {
+        id: row.id,
+        courseCode: row.course_code,
+        title: row.title,
+        deadlineAt: row.deadline_at,
+        submissionLocationId: row.submission_location_id,
+        notes: row.notes?.trim() ?? '',
+      };
+    }),
+  };
+}

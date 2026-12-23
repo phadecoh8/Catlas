@@ -2,8 +2,8 @@ import {
   apiError,
 } from '@/lib/api/errors';
 import {
-  requireVcApiAccess,
-} from '@/lib/admin/vc-route';
+  requireSchoolApiAccess,
+} from '@/lib/admin/school-route';
 import {
   INDOOR_PLACE_SELECT,
   adminRestHeaders,
@@ -37,7 +37,7 @@ export async function GET() {
     );
   }
 
-  const access = await requireVcApiAccess();
+  const access = await requireSchoolApiAccess();
 
   if (!access.ok) {
     return access.response;
@@ -102,7 +102,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const access = await requireVcApiAccess();
+  const access = await requireSchoolApiAccess();
 
   if (!access.ok) {
     return access.response;

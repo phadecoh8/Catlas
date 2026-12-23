@@ -13,6 +13,7 @@ type ProfileRow = {
   first_name: string | null;
   surname: string | null;
   phone: string | null;
+  avatar_url: string | null;
   role: string | null;
   school_id: string | null;
   faculty_id: string | null;
@@ -29,6 +30,7 @@ export type AuthProfile = {
   firstName: string;
   surname: string;
   phone: string;
+  avatarUrl: string;
   role: string;
   school: string;
   schoolId: string | null;
@@ -63,8 +65,8 @@ export async function readProfile(
   } = await supabase
     .from('profiles')
     .select(
-      'role,surname,first_name,phone,level,must_change_password,' +
-      'school_id,faculty_id,department_id,' +
+      'role,surname,first_name,phone,avatar_url,level,' +
+      'must_change_password,school_id,faculty_id,department_id,' +
       'schools(name),faculties(name),departments(name)',
     )
     .eq('id', userId)
@@ -98,6 +100,7 @@ export async function readProfile(
     firstName,
     surname,
     phone: row.phone?.trim() ?? '',
+    avatarUrl: row.avatar_url?.trim() ?? '',
     role,
     school: relationName(row.schools),
     schoolId: cleanId(row.school_id),

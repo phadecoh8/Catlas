@@ -34,10 +34,10 @@ describe('audit helper', () => {
     const written = await writeAuditEntry({
       category: 'admin_action',
       schoolId: 'school-1',
-      actorRole: 'vc',
+      actorRole: 'school',
       actorId: 'abcdef12-3456-7890-abcd-ef1234567890',
       action: 'students.list_viewed',
-      summary: 'Viewed student list (role=vc)',
+      summary: 'Viewed student list (role=school)',
     });
 
     expect(written).toBe(true);
@@ -63,10 +63,10 @@ describe('audit helper', () => {
       severity: 'info',
       result: 'ok',
       request_id: null,
-      actor_role: 'vc',
+      actor_role: 'school',
       actor_ref: 'abcd',
       action: 'students.list_viewed',
-      summary: 'Viewed student list (role=vc)',
+      summary: 'Viewed student list (role=school)',
     });
   });
 

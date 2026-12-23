@@ -11,7 +11,7 @@ import {
 } from '@/components/admin/founder-page-layout';
 
 type AccountRole =
-  | 'vc'
+  | 'school'
   | 'dean'
   | 'hod'
   | 'committee'
@@ -54,7 +54,7 @@ type CreatedCredential = {
 
 const ROLE_LABELS: Record<string, string> = {
   founder: 'Founder',
-  vc: 'Vice-Chancellor',
+  school: 'School',
   dean: 'Dean',
   hod: 'HOD',
   committee: 'Department committee',
@@ -73,7 +73,7 @@ const LEVELS = [
 ];
 
 function roleNeedsFaculty(role: AccountRole): boolean {
-  return role !== 'vc';
+  return role !== 'school';
 }
 
 function roleNeedsDepartment(role: AccountRole): boolean {
@@ -105,7 +105,7 @@ export function AccountCreateForm({
   const [surname, setSurname] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<AccountRole>('vc');
+  const [role, setRole] = useState<AccountRole>('school');
   const [schoolId, setSchoolId] = useState('');
   const [facultyId, setFacultyId] = useState('');
   const [departmentId, setDepartmentId] = useState('');
@@ -206,7 +206,7 @@ export function AccountCreateForm({
     setSurname('');
     setPhone('');
     setEmail('');
-    setRole('vc');
+    setRole('school');
     setSchoolId('');
     setFacultyId('');
     setDepartmentId('');
@@ -528,7 +528,7 @@ export function AccountCreateForm({
                   }}
                   value={role}
                 >
-                  <option value="vc">Vice-Chancellor</option>
+                  <option value="school">School</option>
                   <option value="dean">Dean</option>
                   <option value="hod">HOD</option>
                   <option value="committee">Department committee</option>

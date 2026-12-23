@@ -408,7 +408,7 @@ catlas/
 │       │   │   │   │   ├── students/
 │       │   │   │   │   │   └── page.tsx
 │       │   │   │   │   └── page.tsx
-│       │   │   │   ├── vc/
+│       │   │   │   ├── school/
 │       │   │   │   │   ├── announcements/
 │       │   │   │   │   │   └── page.tsx
 │       │   │   │   │   ├── buildings/
@@ -713,7 +713,7 @@ Notes:
   components in `apps/web/src/components/admin/`. Server handlers are under
   `apps/web/src/app/api/` (including `auth`, `admin/students`,
   `admin/buildings`, `admin/locations`, `admin/indoor-places`, `admin/uploads`
-  and `founder`). The VC building, location and indoor place editors use
+  and `founder`). The School building, location and indoor place editors use
   `building-editor.tsx`, `location-editor.tsx`, `indoor-place-editor.tsx`,
   `coordinate-map-picker.tsx` and `place-photo-field.tsx`; the map picker fills
   coordinates from an OpenStreetMap click. Server helpers live in
@@ -726,7 +726,8 @@ Notes:
   `search-filters.tsx`), Near me (`near-me-page.tsx`), Home location label
   (`home-location-line.tsx`) and location pieces (`location-card.tsx`,
   `indoor-list.tsx`, `bookmark-button.tsx`, `place-icon.tsx`) read real school
-  data. Bookmarks and recent searches stay in the browser's `localStorage`.
+  data. Bookmarks are stored in Supabase; recent searches stay in the browser's
+  `localStorage`.
 - `apps/web/supabase/schema.sql` creates the separate Supabase tables for
   waitlist entries, school choices, auth profiles, the `audit_log` and the
   interim buildings, locations and indoor places. Supabase Auth owns user

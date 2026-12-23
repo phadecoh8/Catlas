@@ -14,7 +14,7 @@ Terms used across the project, so people and AI tools read them the same way.
 | Staylite      | The owner's word for a returning student who already has a matric number                           |
 | Level         | A student's year of study: 100, 200, 300, 400, 500. It rises by one at each new session            |
 | Final level   | The last level in a department (400 or 500). Students at it when the session ends are graduating   |
-| Session       | An academic year. The VC sets when it ends and when the next one starts                            |
+| Session       | An academic year. The School sets when it ends and when the next one starts                        |
 | Faculty       | A group of departments (for example Faculty of Engineering, Faculty of CIESA)                      |
 | Department    | A unit inside a faculty (for example Mechatronics)                                                 |
 | Carry-over    | A student who has not completed the final level and has not graduated                              |
@@ -23,7 +23,7 @@ Terms used across the project, so people and AI tools read them the same way.
 
 | Term                 | Meaning                                                                                                                                                                |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| VC                   | Vice-Chancellor. School-wide dashboard: students, session dates, locations, bulk upload, graduation approval                                                           |
+| School               | School administration dashboard: students, session dates, locations, bulk upload, graduation approval and school-wide announcements/events (route `/admin/school`)     |
 | Dean                 | Head of a faculty. Sees every department in the faculty                                                                                                                |
 | HOD                  | Head of Department. Sees all levels in the department                                                                                                                  |
 | Department committee | Works with the HOD on the department dashboard. Cannot post classes                                                                                                    |
@@ -41,7 +41,7 @@ Terms used across the project, so people and AI tools read them the same way.
 | Building            | A structure that contains offices, rooms and classes                                                                                   |
 | Indoor place        | An office or room inside a building, mapped by hand                                                                                    |
 | Location card       | The card shown for a result: photo, building name, bookmark, what is inside, description                                               |
-| Bookmark            | A saved location. "Most bookmarked" ranks by bookmark count                                                                            |
+| Bookmark            | A saved location stored in the user's account. "Most bookmarked" ranks by bookmark count                                               |
 | Class change        | A class marked cancelled or moved by a governor                                                                                        |
 | Low data mode       | A setting that reduces images, animation and map loading                                                                               |
 | Verification badge  | Green means not fully verified (no matric number yet); blue means fully verified                                                       |
@@ -58,15 +58,15 @@ Terms used across the project, so people and AI tools read them the same way.
 
 ## Engineering and security terms
 
-| Term          | Meaning                                                                                                                  |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Scope         | The slice of data a role may see (school, faculty, department, level)                                                    |
-| IDOR          | A bug where changing an ID in a request shows someone else's data. Scoping tests prevent it                              |
-| JWT           | A signed token proving who the user is. Catlas access tokens last about 15 minutes                                       |
-| Refresh token | A longer-lived token used to get a new access token. Stored hashed and rotated                                           |
-| CSP           | Content Security Policy, a browser rule limiting what a page may load                                                    |
-| SAST          | Scanning our code for insecure patterns (CodeQL or Semgrep)                                                              |
-| DAST          | Attacking the running app the way a hacker would (OWASP ZAP)                                                             |
-| CI            | Automatic checks that run on every pull request                                                                          |
-| NDPA          | Nigeria Data Protection Act 2023                                                                                         |
-| Retention     | How long data is kept before deletion. Default 30 days                                                                   |
+| Term          | Meaning                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------- |
+| Scope         | The slice of data a role may see (school, faculty, department, level)                       |
+| IDOR          | A bug where changing an ID in a request shows someone else's data. Scoping tests prevent it |
+| JWT           | A signed token proving who the user is. Catlas access tokens last about 15 minutes          |
+| Refresh token | A longer-lived token used to get a new access token. Stored hashed and rotated              |
+| CSP           | Content Security Policy, a browser rule limiting what a page may load                       |
+| SAST          | Scanning our code for insecure patterns (CodeQL or Semgrep)                                 |
+| DAST          | Attacking the running app the way a hacker would (OWASP ZAP)                                |
+| CI            | Automatic checks that run on every pull request                                             |
+| NDPA          | Nigeria Data Protection Act 2023                                                            |
+| Retention     | How long data is kept before deletion. Default 30 days                                      |

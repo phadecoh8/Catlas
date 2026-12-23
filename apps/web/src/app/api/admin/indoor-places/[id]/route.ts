@@ -2,8 +2,8 @@ import {
   apiError,
 } from '@/lib/api/errors';
 import {
-  requireVcApiAccess,
-} from '@/lib/admin/vc-route';
+  requireSchoolApiAccess,
+} from '@/lib/admin/school-route';
 import {
   adminRestHeaders,
   indoorPlaceInputSchema,
@@ -100,7 +100,7 @@ export async function PATCH(
     );
   }
 
-  const access = await requireVcApiAccess();
+  const access = await requireSchoolApiAccess();
 
   if (!access.ok) {
     return access.response;
@@ -317,7 +317,7 @@ export async function DELETE(
     );
   }
 
-  const access = await requireVcApiAccess();
+  const access = await requireSchoolApiAccess();
 
   if (!access.ok) {
     return access.response;

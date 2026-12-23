@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 
 export type AdminRoleKey =
-  | 'vc'
+  | 'school'
   | 'dean'
   | 'department'
   | 'governor';
@@ -50,68 +50,73 @@ type RoleConfig = {
 };
 
 const ROLE_CONFIG: Record<AdminRoleKey, RoleConfig> = {
-  vc: {
-    eyebrow: 'Vice-Chancellor administration',
-    homeHref: '/admin/vc',
+  school: {
+    eyebrow: 'School administration',
+    homeHref: '/admin/school',
     navigation: [
       {
         label: 'Dashboard',
-        href: '/admin/vc',
+        href: '/admin/school',
         Icon: LayoutDashboard,
       },
       {
         label: 'Students',
-        href: '/admin/vc/students',
+        href: '/admin/school/students',
         Icon: Users,
       },
       {
         label: 'Announcements',
-        href: '/admin/vc/announcements',
+        href: '/admin/school/announcements',
         Icon: Megaphone,
       },
       {
+        label: 'Events',
+        href: '/admin/school/events',
+        Icon: CalendarDays,
+      },
+      {
         label: 'Feedback',
-        href: '/admin/vc/feedback',
+        href: '/admin/school/feedback',
         Icon: MessageSquare,
       },
       {
         label: 'Session dates',
-        href: '/admin/vc/session',
+        href: '/admin/school/session',
         Icon: CalendarDays,
       },
       {
         label: 'Locations',
-        href: '/admin/vc/locations',
+        href: '/admin/school/locations',
         Icon: Building2,
       },
       {
         label: 'Buildings',
-        href: '/admin/vc/buildings',
+        href: '/admin/school/buildings',
         Icon: Building2,
       },
       {
         label: 'Indoor places',
-        href: '/admin/vc/indoor-places',
+        href: '/admin/school/indoor-places',
         Icon: DoorOpen,
       },
       {
         label: 'Bulk upload',
-        href: '/admin/vc/bulk-upload',
+        href: '/admin/school/bulk-upload',
         Icon: Upload,
       },
       {
         label: 'Verification lists',
-        href: '/admin/vc/verification',
+        href: '/admin/school/verification',
         Icon: ClipboardList,
       },
       {
         label: 'Location reports',
-        href: '/admin/vc/reports',
+        href: '/admin/school/reports',
         Icon: Flag,
       },
       {
         label: 'Graduation review',
-        href: '/admin/vc/graduation',
+        href: '/admin/school/graduation',
         Icon: GraduationCap,
       },
     ],
@@ -134,6 +139,11 @@ const ROLE_CONFIG: Record<AdminRoleKey, RoleConfig> = {
         label: 'Announcements',
         href: '/admin/dean/announcements',
         Icon: Megaphone,
+      },
+      {
+        label: 'Events',
+        href: '/admin/dean/events',
+        Icon: CalendarDays,
       },
       {
         label: 'Feedback',
@@ -160,6 +170,11 @@ const ROLE_CONFIG: Record<AdminRoleKey, RoleConfig> = {
         label: 'Announcements',
         href: '/admin/department/announcements',
         Icon: Megaphone,
+      },
+      {
+        label: 'Events',
+        href: '/admin/department/events',
+        Icon: CalendarDays,
       },
       {
         label: 'Feedback',

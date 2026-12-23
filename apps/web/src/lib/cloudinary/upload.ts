@@ -1,5 +1,5 @@
 import type {
-  PlaceUploadKind,
+  UploadKind,
 } from '@/lib/cloudinary/server';
 
 export type UploadedPhoto = {
@@ -31,9 +31,9 @@ const ALLOWED_PHOTO_TYPES = [
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
-export async function uploadPlacePhoto(
+export async function uploadPhoto(
   file: File,
-  kind: PlaceUploadKind,
+  kind: UploadKind,
 ): Promise<UploadedPhoto> {
   if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
     throw new Error('Choose a JPEG, PNG or WebP image.');

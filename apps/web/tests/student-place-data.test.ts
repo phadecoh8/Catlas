@@ -16,11 +16,6 @@ import {
   readRecentSearches,
   writeRecentSearches,
 } from '@/lib/student/recent-searches';
-import {
-  readBookmarkedPlaceIds,
-  toggleBookmarkedPlaceId,
-  writeBookmarkedPlaceIds,
-} from '@/lib/student/bookmarks';
 
 const buildingA: StudentBuilding = {
   id: 'building-a',
@@ -238,20 +233,5 @@ describe('student place helpers', () => {
 
     writeRecentSearches(recent);
     expect(readRecentSearches()).toEqual(recent);
-  });
-
-  it('saves bookmarks on this device only', () => {
-    expect(readBookmarkedPlaceIds()).toEqual([]);
-
-    const saved = toggleBookmarkedPlaceId([], 'location-a');
-
-    expect(saved).toEqual([
-      'location-a',
-    ]);
-    writeBookmarkedPlaceIds(saved);
-    expect(readBookmarkedPlaceIds()).toEqual([
-      'location-a',
-    ]);
-    expect(toggleBookmarkedPlaceId(saved, 'location-a')).toEqual([]);
   });
 });

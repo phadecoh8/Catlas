@@ -2,35 +2,40 @@ import Link from 'next/link';
 import {
   ArrowLeft,
 } from 'lucide-react';
+import {
+  formatLagosDay,
+  formatLagosDateTime,
+  formatLagosTime,
+} from '@/lib/format-date';
+import {
+  getSession,
+} from '@/lib/auth/session';
+import {
+  getSupabaseAdminConfig,
+} from '@/lib/supabase/config';
+import {
+  loadStudentEvents,
+  type StudentEvent,
+} from '@/lib/student/content';
 
-const events = [
-  {
-    day: '06',
-    name: 'Engineering career fair',
-    place: 'Engineering foyer',
-    time: '10:00 am – 2:00 pm',
-  },
-  {
-    day: '09',
-    name: 'Robotics showcase',
-    place: 'Mechatronics Lab',
-    time: '12:00 pm – 3:00 pm',
-  },
-  {
-    day: '12',
-    name: 'Freshers’ campus tour',
-    place: 'Senate House entrance',
-    time: '9:00 am – 11:00 am',
-  },
-  {
-    day: '18',
-    name: 'Research & innovation',
-    place: 'Engineering LT',
-    time: '1:00 pm – 4:00 pm',
-  },
-];
+export const dynamic = 'force-dynamic';
 
-export default function EventsPage() {
+export default async function EventsPage() {
+  const session = await getSession();
+  const config = getSupabaseAdminConfig();
+  let events: StudentEvent[] = [];
+  let loadFailed = false;
+
+  if (config && session?.user.role === 'student') {
+    const result = await loadStudentEvents(config, session.user);
+
+    if (result.ok) {
+      events = result.items;
+    } else {
+      loadFailed = true;
+    }
+  }
+
   return (
     <main className="app-screen information-screen events-page">
       <div className="detail-page-title">
@@ -43,26 +48,52 @@ export default function EventsPage() {
       <section aria-labelledby="events-heading" className="events-section">
         <div className="events-section-heading">
           <h2 id="events-heading">Around campus</h2>
-          <span>NOVEMBER</span>
+          <span>ALL EVENTS</span>
         </div>
-        <div className="event-list">
-          {events.map((event) => (
-            <article className="event-row" key={event.day}>
-              <time
-                className="event-date"
-                dateTime={`2026-11-${event.day}`}
-              >
-                <strong>{event.day}</strong>
-                <span>NOV</span>
-              </time>
-              <div className="event-copy">
-                <h3>{event.name}</h3>
-                <p>{event.place}</p>
-                <p>{event.time}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        {loadFailed ? (
+          <p className="location-state">
+            Events are unavailable right now. Try again shortly.
+          </p>
+        ) : events.length === 0 ? (
+          <p className="location-state">
+            No events have been posted for your school yet.
+          </p>
+        ) : (
+          <div className="event-list">
+            {events.map((event) => {
+              const day = formatLagosDay(event.startsAt);
+
+              return (
+                <article className="event-row" key={event.id}>
+                  <time
+                    className="event-date"
+                    dateTime={day.dateTime}
+                  >
+                    <strong>{day.day}</strong>
+                    <span>{day.month}</span>
+                  </time>
+                  <div className="event-copy">
+                    <h3>{event.title}</h3>
+                    {event.venue ? <p>{event.venue}</p> : null}
+                    <p>
+                      {formatLagosTime(event.startsAt)}
+                      {event.endsAt
+                        ? ` - ${formatLagosTime(event.endsAt)}`
+                        : ''}
+                    </p>
+                    {event.description ? (
+                      <p>{event.description}</p>
+                    ) : null}
+                    <p className="text-xs text-[var(--color-muted)]">
+                      Posted by {event.author} for{' '}
+                      {formatLagosDateTime(event.startsAt)}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
     </main>
   );

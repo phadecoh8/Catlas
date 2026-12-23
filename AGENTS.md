@@ -18,7 +18,7 @@ doc and a request conflict, ask the owner.
 | API rules and endpoints                                                                                    | `docs/API.md`                    |
 | How the system fits together, environments, hosting                                                        | `docs/ARCHITECTURE.md`           |
 | CI, security checks and hardening                                                                          | `docs/DEVSECOPS.md`              |
-| Terms (JAMB, matric, VC, HOD, and others)                                                                  | `docs/GLOSSARY.md`               |
+| Terms (JAMB, matric, School, HOD, and others)                                                              | `docs/GLOSSARY.md`               |
 | Contributing and reporting a vulnerability                                                                 | `CONTRIBUTING.md`, `SECURITY.md` |
 
 ## 1. Project summary
@@ -57,7 +57,7 @@ and Faculty of CIESA, with departments listed in `README.md`.
    one department and one level. Students see only what matches their own
    department and level.
 7. **Only class governors post classes and assignments.** Announcements and
-   events come from committee, HOD, Dean and VC for their own scope.
+   events come from committee, HOD, Dean and School for their own scope.
 8. **Visitors** see only the locations their school marked as
    visitor-accessible.
 9. **2D maps only.** No 3D buildings, tilt or heavy map layers. Many users are
@@ -102,25 +102,25 @@ and Faculty of CIESA, with departments listed in `README.md`.
 
 ## 3. Approved stack
 
-| Layer                                                          | Choice                                                                                                                   |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Language                                                       | TypeScript (strict)                                                                                                      |
-| Frontend                                                       | Next.js, Tailwind CSS, shadcn/ui                                                                                         |
-| Icons                                                          | lucide-react (the shadcn/ui default)                                                                                     |
-| Animation                                                      | Motion (formerly Framer Motion)                                                                                          |
-| Backend                                                        | Node.js + Express (Python only if necessary, ask first)                                                                  |
-| Database                                                       | PostgreSQL with Drizzle ORM (use the `pg_trgm` extension for fuzzy search)                                               |
-| Waitlist database                                              | A separate Supabase PostgreSQL project, also used for Supabase Auth profiles                                             |
-| Validation                                                     | Zod                                                                                                                      |
+| Layer                                                          | Choice                                                                                                                                        |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language                                                       | TypeScript (strict)                                                                                                                           |
+| Frontend                                                       | Next.js, Tailwind CSS, shadcn/ui                                                                                                              |
+| Icons                                                          | lucide-react (the shadcn/ui default)                                                                                                          |
+| Animation                                                      | Motion (formerly Framer Motion)                                                                                                               |
+| Backend                                                        | Node.js + Express (Python only if necessary, ask first)                                                                                       |
+| Database                                                       | PostgreSQL with Drizzle ORM (use the `pg_trgm` extension for fuzzy search)                                                                    |
+| Waitlist database                                              | A separate Supabase PostgreSQL project, also used for Supabase Auth profiles                                                                  |
+| Validation                                                     | Zod                                                                                                                                           |
 | Auth                                                           | Supabase Auth for all roles with email and password; Next.js route handlers own admin business rules and scope checks until Express is set up |
-| Email                                                          | EmailJS (free plan for now; auth emails via Supabase Send Email Hook)                                                    |
-| Image storage                                                  | Cloudinary                                                                                                               |
-| AI assistant (graduation advice, customer service, onboarding) | Gemini API, free tier to start                                                                                           |
-| Maps and routing                                               | OpenStreetMap tiles (Leaflet) with OSRM or OpenRouteService walking routes, 2D only                                      |
-| Package manager                                                | pnpm                                                                                                                     |
-| Quality                                                        | ESLint with Stylistic rules (formats code), Prettier (non-code files), Vitest                                            |
-| CI and security                                                | GitHub Actions (`docs/DEVSECOPS.md`)                                                                                     |
-| Hosting                                                        | Phase 1: Vercel (frontend and backend) with a managed Postgres; move up later (for example Railway or a VPS) when funded |
+| Email                                                          | EmailJS (free plan for now; auth emails via Supabase Send Email Hook)                                                                         |
+| Image storage                                                  | Cloudinary                                                                                                                                    |
+| AI assistant (graduation advice, customer service, onboarding) | Gemini API, free tier to start                                                                                                                |
+| Maps and routing                                               | OpenStreetMap tiles (Leaflet) with OSRM or OpenRouteService walking routes, 2D only                                                           |
+| Package manager                                                | pnpm                                                                                                                                          |
+| Quality                                                        | ESLint with Stylistic rules (formats code), Prettier (non-code files), Vitest                                                                 |
+| CI and security                                                | GitHub Actions (`docs/DEVSECOPS.md`)                                                                                                          |
+| Hosting                                                        | Phase 1: Vercel (frontend and backend) with a managed Postgres; move up later (for example Railway or a VPS) when funded                      |
 
 **Maps note:** OpenStreetMap tiles are free but the public tile server is
 rate-limited and not a CDN for a large app. Load the map only on the navigate
@@ -157,14 +157,14 @@ Only the OSM tile URL, the Cloudinary cloud name, and the Supabase project URL
 and publishable key may use the `NEXT_PUBLIC_` prefix. The routing key
 (`OPENROUTE_SERVICE_API_KEY`), Cloudinary API key and API secret, EmailJS
 private key, Supabase hook signing secret and Supabase secret key stay
-server-side in Next.js route handlers.
-`@supabase/ssr` stores Supabase sessions in httpOnly cookies and refreshes them
-in the proxy; no Auth.js secret is needed. Keep the Supabase secret key
-server-side for waitlist reads. The legacy anon and service-role variables are
-supported as fallbacks. Restrict any tile-provider key to Catlas domains. Image
-uploads go through the backend using signed uploads, never with the Cloudinary
-secret in the browser. Create the founder account in Supabase Auth before
-launch; its password is not stored in `.env`.
+server-side in Next.js route handlers. `@supabase/ssr` stores Supabase sessions
+in httpOnly cookies and refreshes them in the proxy; no Auth.js secret is
+needed. Keep the Supabase secret key server-side for waitlist reads. The legacy
+anon and service-role variables are supported as fallbacks. Restrict any
+tile-provider key to Catlas domains. Image uploads go through the backend using
+signed uploads, never with the Cloudinary secret in the browser. Create the
+founder account in Supabase Auth before launch; its password is not stored in
+`.env`.
 
 ## 5. Code conventions
 

@@ -3,11 +3,17 @@ import {
   redirect,
 } from 'next/navigation';
 import {
-  ArrowLeft, Upload, UserRound,
+  ArrowLeft,
 } from 'lucide-react';
 import {
   DeleteAccountDialog,
 } from '@/components/account/delete-account-dialog';
+import {
+  AccountForm,
+} from '@/components/settings/account-form';
+import {
+  AvatarUpload,
+} from '@/components/settings/avatar-upload';
 import {
   getSession,
 } from '@/lib/auth/session';
@@ -36,6 +42,9 @@ export default async function AccountPage() {
   const {
     user,
   } = session;
+  const displayName = [user.firstName, user.surname]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <main className="app-screen information-screen account-screen">
@@ -45,36 +54,16 @@ export default async function AccountPage() {
         </Link>
         <h1>Account</h1>
       </div>
-      <div className="account-avatar-wrap">
-        <div className="account-avatar-large">
-          <UserRound aria-hidden="true" />
-        </div>
-        <button
-          aria-label="Change profile photo"
-          className="account-avatar-upload"
-          type="button"
-        >
-          <Upload aria-hidden="true" />
-        </button>
-      </div>
-      <section className="account-fields">
-        <div className="account-field">
-          <h2>Surname</h2>
-          <p>{user.surname}</p>
-        </div>
-        <div className="account-field">
-          <h2>First name</h2>
-          <p>{user.firstName}</p>
-        </div>
-        <div className="account-field">
-          <h2>School</h2>
-          <p>{user.school}</p>
-        </div>
-        <div className="account-field">
-          <h2>Department</h2>
-          <p>{user.department}</p>
-        </div>
-      </section>
+      <AvatarUpload
+        avatarUrl={user.avatarUrl}
+        name={displayName}
+      />
+      <AccountForm
+        department={user.department}
+        firstName={user.firstName}
+        school={user.school}
+        surname={user.surname}
+      />
       <DeleteAccountDialog />
     </main>
   );

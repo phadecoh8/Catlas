@@ -24,7 +24,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 const accountRoleSchema = z.enum([
-  'vc',
+  'school',
   'dean',
   'hod',
   'committee',
@@ -134,11 +134,11 @@ function resolveAccountScope(data: {
   const departmentId = data.departmentId ?? null;
   const level = data.level ?? null;
 
-  if (role === 'vc') {
+  if (role === 'school') {
     if (facultyId || departmentId || level !== null) {
       return {
         ok: false,
-        message: 'A Vice-Chancellor account only needs a school.',
+        message: 'A School account only needs a school.',
       };
     }
 

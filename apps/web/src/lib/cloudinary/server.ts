@@ -13,6 +13,8 @@ export type PlaceUploadKind =
   | 'locations'
   | 'indoor-places';
 
+export type UploadKind = PlaceUploadKind | 'avatars';
+
 export type UploadSignature = {
   cloudName: string;
   apiKey: string;
@@ -63,12 +65,15 @@ export function signCloudinaryParams(
 export function createUploadSignature(
   config: CloudinaryConfig,
   input: {
-    schoolId: string;
-    kind: PlaceUploadKind;
+    kind: UploadKind;
+    schoolId?: string;
+    userId?: string;
   },
 ): UploadSignature {
   const timestamp = Math.floor(Date.now() / 1000);
-  const folder = `catlas/${input.schoolId}/${input.kind}`;
+  const folder = input.kind === 'avatars'
+    ? `catlas/avatars/${input.userId}`
+    : `catlas/${input.schoolId}/${input.kind}`;
   const signature = signCloudinaryParams(
     {
       folder,
@@ -86,22 +91,10 @@ export function createUploadSignature(
   };
 }
 
-export async function destroyCloudinaryAsset(
+async function destroyPublicId(
   publicId: string,
-  schoolId: string,
+  config: CloudinaryConfig,
 ): Promise<void> {
-  const config = getCloudinaryConfig();
-
-  if (!config) {
-    return;
-  }
-
-  const schoolPrefix = `catlas/${schoolId}/`;
-
-  if (!publicId.startsWith(schoolPrefix)) {
-    return;
-  }
-
   const timestamp = Math.floor(Date.now() / 1000);
   const signature = signCloudinaryParams(
     {
@@ -133,4 +126,42 @@ export async function destroyCloudinaryAsset(
   } catch {
     // Best-effort cleanup. The database change is already saved.
   }
+}
+
+export async function destroyCloudinaryAsset(
+  publicId: string,
+  schoolId: string,
+): Promise<void> {
+  const config = getCloudinaryConfig();
+
+  if (!config) {
+    return;
+  }
+
+  const schoolPrefix = `catlas/${schoolId}/`;
+
+  if (!publicId.startsWith(schoolPrefix)) {
+    return;
+  }
+
+  await destroyPublicId(publicId, config);
+}
+
+export async function destroyAvatarAsset(
+  publicId: string,
+  userId: string,
+): Promise<void> {
+  const config = getCloudinaryConfig();
+
+  if (!config) {
+    return;
+  }
+
+  const avatarPrefix = `catlas/avatars/${userId}/`;
+
+  if (!publicId.startsWith(avatarPrefix)) {
+    return;
+  }
+
+  await destroyPublicId(publicId, config);
 }

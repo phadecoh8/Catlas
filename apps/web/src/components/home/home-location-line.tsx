@@ -7,16 +7,6 @@ import {
 import {
   MapPin,
 } from 'lucide-react';
-import {
-  sortNearbyBuildings,
-} from '@/lib/geo';
-
-export type HomeBuildingOption = {
-  id: string;
-  name: string;
-  lat: number | null;
-  lng: number | null;
-};
 
 type LocationLabelState =
   | {
@@ -50,13 +40,14 @@ function labelForState(state: LocationLabelState): string {
 }
 
 export function HomeLocationLine({
-  buildings,
+  schoolName,
 }: {
-  buildings: HomeBuildingOption[];
+  schoolName: string;
 }) {
   const [state, setState] = useState<LocationLabelState>({
     status: 'loading',
   });
+  const trimmedSchoolName = schoolName.trim();
 
   useEffect(() => {
     if (
@@ -72,25 +63,14 @@ export function HomeLocationLine({
     let active = true;
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      () => {
         if (!active) {
           return;
         }
 
-        const nearby = sortNearbyBuildings(
-          {
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          },
-          buildings,
-        );
-        const nearest = nearby[0];
-
         setState({
           status: 'ready',
-          label: nearest
-            ? `Near ${nearest.name}`
-            : 'Your current location',
+          label: trimmedSchoolName || 'Your current location',
         });
       },
       (error) => {
@@ -119,7 +99,7 @@ export function HomeLocationLine({
     return () => {
       active = false;
     };
-  }, [buildings]);
+  }, [trimmedSchoolName]);
 
   return (
     <div className="campus-line">

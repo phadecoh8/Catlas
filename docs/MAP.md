@@ -92,7 +92,7 @@ Next.js server rendering cannot run Leaflet, so the map is a client component
 loaded with `next/dynamic` and `ssr: false`. Load it on tap so a slow connection
 does not download map code on the home page.
 
-The VC building and location editors also use Leaflet:
+The School building and location editors also use Leaflet:
 `coordinate-map-picker.tsx` loads the map only after the user taps
 `Pick on map`, fills latitude and longitude from an OSM click or the device
 location, and keeps the attribution visible. Shared tile URL and attribution

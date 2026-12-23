@@ -65,9 +65,23 @@ export default async function ClassGovernorDashboardPage() {
           Class updates and assignments
         </h2>
         <p className="mt-2 text-sm text-[var(--color-muted)]">
-          Posting class updates and assignment deadlines will be connected in
-          later phases.
+          Post class updates and assignment deadlines for students in your
+          department and level.
         </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link
+            className="inline-flex min-h-11 items-center rounded-md border border-[var(--color-border)] px-4 text-sm font-semibold hover:border-[var(--color-primary)]"
+            href="/admin/governor/classes"
+          >
+            Class updates
+          </Link>
+          <Link
+            className="inline-flex min-h-11 items-center rounded-md border border-[var(--color-border)] px-4 text-sm font-semibold hover:border-[var(--color-primary)]"
+            href="/admin/governor/assignments"
+          >
+            Assignments
+          </Link>
+        </div>
       </section>
     </RoleAdminPageLayout>
   );

@@ -111,7 +111,7 @@ create table if not exists public.profiles (
       'committee',
       'hod',
       'dean',
-      'vc',
+      'school',
       'founder'
     )),
   surname text not null,
@@ -123,6 +123,7 @@ create table if not exists public.profiles (
   jamb_reg_no text,
   matric_no text,
   avatar_url text,
+  avatar_public_id text,
   consented_at timestamptz,
   must_change_password boolean not null default false,
   created_at timestamptz not null default now(),
@@ -140,7 +141,7 @@ create table if not exists public.profiles (
       and level is null
     )
     or (
-      role = 'vc'
+      role = 'school'
       and school_id is not null
       and faculty_id is null
       and department_id is null
@@ -301,6 +302,183 @@ create index if not exists indoor_places_school_idx
 create index if not exists indoor_places_building_idx
   on public.indoor_places (building_id);
 
+create table if not exists public.academic_sessions (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null unique references public.schools (id)
+    on delete cascade,
+  name text not null default 'Current session',
+  ends_on date not null,
+  next_starts_on date not null,
+  status text not null default 'active'
+    check (status in ('active', 'closed')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.announcements (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools (id)
+    on delete cascade,
+  faculty_id uuid,
+  department_id uuid,
+  scope text not null check (scope in ('school', 'faculty', 'department')),
+  title text not null,
+  body text not null,
+  author_role text not null,
+  posted_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint announcements_scope_check check (
+    (scope = 'school' and faculty_id is null and department_id is null)
+    or (
+      scope = 'faculty'
+      and faculty_id is not null
+      and department_id is null
+    )
+    or (
+      scope = 'department'
+      and faculty_id is not null
+      and department_id is not null
+    )
+  ),
+  foreign key (faculty_id, school_id)
+    references public.faculties (id, school_id),
+  foreign key (department_id, school_id, faculty_id)
+    references public.departments (id, school_id, faculty_id)
+);
+
+create table if not exists public.events (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools (id)
+    on delete cascade,
+  faculty_id uuid,
+  department_id uuid,
+  scope text not null check (scope in ('school', 'faculty', 'department')),
+  title text not null,
+  description text,
+  venue text,
+  starts_at timestamptz not null,
+  ends_at timestamptz,
+  author_role text not null,
+  posted_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint events_scope_check check (
+    (scope = 'school' and faculty_id is null and department_id is null)
+    or (
+      scope = 'faculty'
+      and faculty_id is not null
+      and department_id is null
+    )
+    or (
+      scope = 'department'
+      and faculty_id is not null
+      and department_id is not null
+    )
+  ),
+  foreign key (faculty_id, school_id)
+    references public.faculties (id, school_id),
+  foreign key (department_id, school_id, faculty_id)
+    references public.departments (id, school_id, faculty_id)
+);
+
+create table if not exists public.class_updates (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools (id)
+    on delete cascade,
+  faculty_id uuid not null,
+  department_id uuid not null,
+  level smallint not null
+    check (level between 100 and 800 and level % 100 = 0),
+  course_code text not null,
+  course_title text not null,
+  venue text not null,
+  location_id uuid references public.locations (id) on delete set null,
+  starts_at timestamptz not null,
+  ends_at timestamptz,
+  status text not null default 'scheduled'
+    check (status in ('scheduled', 'cancelled', 'moved')),
+  previous_starts_at timestamptz,
+  previous_ends_at timestamptz,
+  previous_venue text,
+  previous_location_id uuid references public.locations (id)
+    on delete set null,
+  notes text,
+  posted_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  foreign key (department_id, school_id, faculty_id)
+    references public.departments (id, school_id, faculty_id)
+);
+
+create table if not exists public.assignments (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools (id)
+    on delete cascade,
+  faculty_id uuid not null,
+  department_id uuid not null,
+  level smallint not null
+    check (level between 100 and 800 and level % 100 = 0),
+  course_code text not null,
+  title text not null,
+  deadline_at timestamptz not null,
+  submission_location_id uuid references public.locations (id)
+    on delete set null,
+  notes text,
+  posted_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  foreign key (department_id, school_id, faculty_id)
+    references public.departments (id, school_id, faculty_id)
+);
+
+-- location_id holds a building or location id so one bookmark table can save
+-- either kind of campus place. Existence is checked by the API in the
+-- signed-in student's school before insert.
+create table if not exists public.bookmarks (
+  user_id uuid not null references public.profiles (id)
+    on delete cascade,
+  location_id uuid not null,
+  school_id uuid not null references public.schools (id)
+    on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, location_id)
+);
+
+create index if not exists academic_sessions_school_idx
+  on public.academic_sessions (school_id);
+
+create index if not exists announcements_school_created_idx
+  on public.announcements (school_id, created_at desc);
+
+create index if not exists announcements_school_scope_idx
+  on public.announcements (school_id, faculty_id, department_id);
+
+create index if not exists events_school_starts_idx
+  on public.events (school_id, starts_at);
+
+create index if not exists events_school_scope_idx
+  on public.events (school_id, faculty_id, department_id);
+
+create index if not exists class_updates_scope_starts_idx
+  on public.class_updates (
+    school_id,
+    department_id,
+    level,
+    starts_at
+  );
+
+create index if not exists assignments_scope_deadline_idx
+  on public.assignments (
+    school_id,
+    department_id,
+    level,
+    deadline_at
+  );
+
+create index if not exists bookmarks_school_user_idx
+  on public.bookmarks (school_id, user_id);
+
 create or replace function public.create_student_profile()
 returns trigger
 language plpgsql
@@ -406,6 +584,32 @@ create trigger indoor_places_updated_at
   before update on public.indoor_places
   for each row execute function public.touch_updated_at();
 
+drop trigger if exists academic_sessions_updated_at
+  on public.academic_sessions;
+create trigger academic_sessions_updated_at
+  before update on public.academic_sessions
+  for each row execute function public.touch_updated_at();
+
+drop trigger if exists announcements_updated_at on public.announcements;
+create trigger announcements_updated_at
+  before update on public.announcements
+  for each row execute function public.touch_updated_at();
+
+drop trigger if exists events_updated_at on public.events;
+create trigger events_updated_at
+  before update on public.events
+  for each row execute function public.touch_updated_at();
+
+drop trigger if exists class_updates_updated_at on public.class_updates;
+create trigger class_updates_updated_at
+  before update on public.class_updates
+  for each row execute function public.touch_updated_at();
+
+drop trigger if exists assignments_updated_at on public.assignments;
+create trigger assignments_updated_at
+  before update on public.assignments
+  for each row execute function public.touch_updated_at();
+
 alter table public.schools enable row level security;
 alter table public.faculties enable row level security;
 alter table public.departments enable row level security;
@@ -414,6 +618,12 @@ alter table public.audit_log enable row level security;
 alter table public.buildings enable row level security;
 alter table public.locations enable row level security;
 alter table public.indoor_places enable row level security;
+alter table public.academic_sessions enable row level security;
+alter table public.announcements enable row level security;
+alter table public.events enable row level security;
+alter table public.class_updates enable row level security;
+alter table public.assignments enable row level security;
+alter table public.bookmarks enable row level security;
 
 drop policy if exists "Active schools are visible" on public.schools;
 create policy "Active schools are visible"
@@ -449,6 +659,12 @@ revoke all on public.audit_log from public, anon, authenticated;
 revoke all on public.buildings from public, anon, authenticated;
 revoke all on public.locations from public, anon, authenticated;
 revoke all on public.indoor_places from public, anon, authenticated;
+revoke all on public.academic_sessions from public, anon, authenticated;
+revoke all on public.announcements from public, anon, authenticated;
+revoke all on public.events from public, anon, authenticated;
+revoke all on public.class_updates from public, anon, authenticated;
+revoke all on public.assignments from public, anon, authenticated;
+revoke all on public.bookmarks from public, anon, authenticated;
 
 grant select on public.schools to anon, authenticated;
 grant select on public.faculties to anon, authenticated;
@@ -465,3 +681,9 @@ grant select, insert on public.audit_log to service_role;
 grant all on public.buildings to service_role;
 grant all on public.locations to service_role;
 grant all on public.indoor_places to service_role;
+grant all on public.academic_sessions to service_role;
+grant all on public.announcements to service_role;
+grant all on public.events to service_role;
+grant all on public.class_updates to service_role;
+grant all on public.assignments to service_role;
+grant all on public.bookmarks to service_role;

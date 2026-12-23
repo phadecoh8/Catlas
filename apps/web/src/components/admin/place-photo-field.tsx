@@ -14,7 +14,7 @@ import type {
   PlaceUploadKind,
 } from '@/lib/cloudinary/server';
 import {
-  uploadPlacePhoto,
+  uploadPhoto,
 } from '@/lib/cloudinary/upload';
 
 type PlacePhotoFieldProps = {
@@ -51,7 +51,7 @@ export function PlacePhotoField({
     setIsUploading(true);
 
     try {
-      const uploaded = await uploadPlacePhoto(file, kind);
+      const uploaded = await uploadPhoto(file, kind);
 
       onChange({
         url: uploaded.url,

@@ -1,0 +1,480 @@
+// @vitest-environment node
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+const mocks = vi.hoisted(() => {
+  return {
+    getSession: vi.fn(),
+    writeAuditEntry: vi.fn(),
+  };
+});
+
+vi.mock('@/lib/auth/session', () => {
+  return {
+    getSession: mocks.getSession,
+  };
+});
+
+vi.mock('@/lib/audit/server', () => {
+  return {
+    writeAuditEntry: mocks.writeAuditEntry,
+  };
+});
+
+import {
+  GET as getAnnouncements,
+  POST as createAnnouncement,
+} from '@/app/api/admin/announcements/route';
+import {
+  POST as createEvent,
+} from '@/app/api/admin/events/route';
+import {
+  POST as createAssignment,
+} from '@/app/api/admin/assignments/route';
+import {
+  POST as createClassUpdate,
+} from '@/app/api/admin/class-updates/route';
+import {
+  PATCH as updateClassUpdate,
+} from '@/app/api/admin/class-updates/[id]/route';
+
+type FetchCall = [
+  string,
+  RequestInit | undefined,
+];
+
+const fetchMock = vi.fn();
+
+const schoolId = '11111111-1111-4111-8111-111111111111';
+const otherSchoolId = '99999999-9999-4999-8999-999999999999';
+const facultyId = '22222222-2222-4222-8222-222222222222';
+const otherFacultyId = '33333333-3333-4333-8333-333333333333';
+const departmentId = '44444444-4444-4444-8444-444444444444';
+const userId = '55555555-5555-4555-8555-555555555555';
+const locationId = '66666666-6666-4666-8666-666666666666';
+const recordId = '77777777-7777-4777-8777-777777777777';
+
+function sessionFor(overrides: Record<string, unknown> = {
+}) {
+  return {
+    user: {
+      id: userId,
+      email: 'staff@example.com',
+      name: 'Staff User',
+      firstName: 'Staff',
+      surname: 'User',
+      phone: '',
+      avatarUrl: '',
+      school: 'Test School',
+      schoolId,
+      faculty: 'Test Faculty',
+      facultyId,
+      department: 'Test Department',
+      departmentId,
+      level: null,
+      role: 'hod',
+      provider: 'supabase',
+      mustChangePassword: false,
+      ...overrides,
+    },
+    redirectTo: '/admin/department',
+  };
+}
+
+function jsonRequest(body: unknown) {
+  return new Request('https://mycatlas.vercel.app/api/admin/content', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+function callUrl(index: number): URL {
+  const call = fetchMock.mock.calls[index] as FetchCall;
+
+  return new URL(call[0]);
+}
+
+function callInit(index: number): RequestInit | undefined {
+  const call = fetchMock.mock.calls[index] as FetchCall;
+
+  return call[1];
+}
+
+function callBody(index: number): Record<string, unknown> {
+  return JSON.parse(String(callInit(index)?.body)) as Record<string, unknown>;
+}
+
+function mockAcademicSession(endsOn = '2099-12-31') {
+  return Response.json([
+    {
+      ends_on: endsOn,
+    },
+  ]);
+}
+
+beforeEach(() => {
+  mocks.getSession.mockReset();
+  mocks.getSession.mockResolvedValue(sessionFor());
+  mocks.writeAuditEntry.mockReset();
+  mocks.writeAuditEntry.mockResolvedValue(true);
+  fetchMock.mockReset();
+  vi.stubGlobal('fetch', fetchMock);
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://catlas.supabase.co';
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_test';
+  process.env.SUPABASE_SECRET_KEY = 'sb_secret_test';
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+});
+
+describe('admin content access', () => {
+  it('requires a signed-in user', async () => {
+    mocks.getSession.mockResolvedValue(null);
+    const response = await getAnnouncements();
+
+    expect(response.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects roles that cannot post announcements', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      level: 300,
+    }));
+    const response = await getAnnouncements();
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+
+    expect(response.status).toBe(403);
+    expect(body.error.code).toBe('FORBIDDEN_ROLE');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('admin announcements', () => {
+  it('uses the poster session scope and ignores client scope fields', async () => {
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
+          scope: 'department',
+          title: 'Department notice',
+          body: 'Read this.',
+          author_role: 'hod',
+          faculty_id: facultyId,
+          department_id: departmentId,
+          created_at: '2026-12-23T09:00:00Z',
+          updated_at: '2026-12-23T09:00:00Z',
+          faculties: null,
+          departments: null,
+        },
+      ], {
+        status: 201,
+      }));
+    const response = await createAnnouncement(jsonRequest({
+      title: 'Department notice',
+      body: 'Read this.',
+      schoolId: otherSchoolId,
+      facultyId: otherFacultyId,
+      departmentId: otherFacultyId,
+      scope: 'school',
+      authorRole: 'school',
+    }));
+    const body = (await response.json()) as {
+      announcement: {
+        id: string;
+        scope: string;
+      };
+    };
+
+    expect(response.status).toBe(201);
+    expect(body.announcement.id).toBe(recordId);
+    expect(body.announcement.scope).toBe('department');
+    expect(callUrl(0).pathname).toBe('/rest/v1/academic_sessions');
+    expect(callUrl(1).pathname).toBe('/rest/v1/announcements');
+    expect(callBody(1)).toMatchObject({
+      school_id: schoolId,
+      faculty_id: facultyId,
+      department_id: departmentId,
+      scope: 'department',
+      author_role: 'hod',
+      title: 'Department notice',
+      body: 'Read this.',
+      posted_by: userId,
+    });
+    expect(callBody(1)).not.toHaveProperty('schoolId');
+    expect(callBody(1)).not.toHaveProperty('authorRole');
+    expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
+      category: 'admin_action',
+      schoolId,
+      actorRole: 'hod',
+      actorId: userId,
+      action: 'announcement.created',
+      summary: `Posted announcement ${recordId}`,
+    });
+  });
+
+  it('blocks announcements once the academic session has ended', async () => {
+    fetchMock.mockResolvedValueOnce(mockAcademicSession('2000-01-01'));
+    const response = await createAnnouncement(jsonRequest({
+      title: 'Late notice',
+      body: 'Too late.',
+    }));
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+
+    expect(response.status).toBe(423);
+    expect(body.error.code).toBe('SESSION_LOCKED');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(mocks.writeAuditEntry).not.toHaveBeenCalled();
+  });
+
+  it('scopes Dean announcement lists to their own faculty', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'dean',
+      departmentId: null,
+      redirectTo: '/admin/dean',
+    }));
+    fetchMock.mockResolvedValueOnce(Response.json([]));
+    const response = await getAnnouncements();
+    const query = callUrl(0).searchParams;
+
+    expect(response.status).toBe(200);
+    expect(query.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(query.get('scope')).toBe('eq.faculty');
+    expect(query.get('faculty_id')).toBe(`eq.${facultyId}`);
+    expect(query.get('department_id')).toBeNull();
+  });
+});
+
+describe('admin events', () => {
+  it('rejects events that end before they start', async () => {
+    const response = await createEvent(jsonRequest({
+      title: 'Bad event',
+      startsAt: '2026-12-23T10:00:00+01:00',
+      endsAt: '2026-12-23T09:00:00+01:00',
+    }));
+
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('posts Dean events as faculty announcements and events', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'dean',
+      departmentId: null,
+      redirectTo: '/admin/dean',
+    }));
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
+          scope: 'faculty',
+          title: 'Faculty event',
+          description: 'Details',
+          venue: 'Main Hall',
+          starts_at: '2026-12-24T10:00:00+01:00',
+          ends_at: null,
+          author_role: 'dean',
+          created_at: '2026-12-23T09:00:00Z',
+          updated_at: '2026-12-23T09:00:00Z',
+        },
+      ], {
+        status: 201,
+      }));
+    const response = await createEvent(jsonRequest({
+      title: 'Faculty event',
+      description: 'Details',
+      venue: 'Main Hall',
+      startsAt: '2026-12-24T10:00:00+01:00',
+      schoolId: otherSchoolId,
+    }));
+
+    expect(response.status).toBe(201);
+    expect(callBody(1)).toMatchObject({
+      school_id: schoolId,
+      faculty_id: facultyId,
+      department_id: null,
+      scope: 'faculty',
+      author_role: 'dean',
+      venue: 'Main Hall',
+    });
+  });
+});
+
+describe('admin assignments and class updates', () => {
+  it('allows only class governors to post assignments', async () => {
+    const response = await createAssignment(jsonRequest({
+      courseCode: 'ENG 101',
+      title: 'Assignment one',
+      deadlineAt: '2026-12-24T10:00:00+01:00',
+    }));
+
+    expect(response.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('uses governor scope and rejects locations outside the school', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      level: 300,
+      redirectTo: '/admin/governor',
+    }));
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([]));
+    const response = await createAssignment(jsonRequest({
+      courseCode: 'ENG 301',
+      title: 'Assignment one',
+      deadlineAt: '2026-12-24T10:00:00+01:00',
+      submissionLocationId: locationId,
+      schoolId: otherSchoolId,
+      level: 100,
+    }));
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+
+    expect(response.status).toBe(400);
+    expect(body.error.code).toBe('INVALID_LOCATION');
+    expect(callUrl(1).searchParams.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('creates assignments with the governor department and level', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      level: 300,
+      redirectTo: '/admin/governor',
+    }));
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: locationId,
+        },
+      ]))
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
+          course_code: 'ENG 301',
+          title: 'Assignment one',
+          deadline_at: '2026-12-24T10:00:00+01:00',
+          submission_location_id: locationId,
+          notes: 'Submit early.',
+          created_at: '2026-12-23T09:00:00Z',
+          updated_at: '2026-12-23T09:00:00Z',
+        },
+      ], {
+        status: 201,
+      }));
+    const response = await createAssignment(jsonRequest({
+      courseCode: 'ENG 301',
+      title: 'Assignment one',
+      deadlineAt: '2026-12-24T10:00:00+01:00',
+      submissionLocationId: locationId,
+      notes: 'Submit early.',
+      schoolId: otherSchoolId,
+      departmentId: otherFacultyId,
+      level: 100,
+    }));
+
+    expect(response.status).toBe(201);
+    expect(callBody(2)).toMatchObject({
+      school_id: schoolId,
+      faculty_id: facultyId,
+      department_id: departmentId,
+      level: 300,
+      submission_location_id: locationId,
+      posted_by: userId,
+    });
+    expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
+      category: 'admin_action',
+      schoolId,
+      actorRole: 'class_governor',
+      actorId: userId,
+      action: 'assignment.created',
+      summary: `Posted assignment ${recordId}`,
+    });
+  });
+
+  it('requires previous details for a moved class update', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      level: 300,
+      redirectTo: '/admin/governor',
+    }));
+    const response = await createClassUpdate(jsonRequest({
+      courseCode: 'ENG 301',
+      courseTitle: 'Engineering Mathematics',
+      venue: 'Hall A',
+      startsAt: '2026-12-24T10:00:00+01:00',
+      status: 'moved',
+    }));
+
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('scopes class update edits to the governor department and level', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      level: 300,
+      redirectTo: '/admin/governor',
+    }));
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([]));
+    const response = await updateClassUpdate(
+      new Request(
+        `https://mycatlas.vercel.app/api/admin/class-updates/${recordId}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({
+            venue: 'Hall B',
+            startsAt: '2026-12-24T11:00:00+01:00',
+            status: 'scheduled',
+          }),
+        },
+      ),
+      {
+        params: Promise.resolve({
+          id: recordId,
+        }),
+      },
+    );
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+
+    expect(response.status).toBe(404);
+    expect(body.error.code).toBe('CLASS_UPDATE_NOT_FOUND');
+    expect(callInit(1)?.method).toBe('PATCH');
+    expect(callUrl(1).searchParams.get('id')).toBe(`eq.${recordId}`);
+    expect(callUrl(1).searchParams.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(callUrl(1).searchParams.get('department_id'))
+      .toBe(`eq.${departmentId}`);
+    expect(callUrl(1).searchParams.get('level')).toBe('eq.300');
+  });
+});

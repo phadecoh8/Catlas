@@ -48,8 +48,8 @@ beforeEach(() => {
   mocks.getSession.mockResolvedValue({
     user: {
       id: 'user-1',
-      email: 'vc@example.com',
-      role: 'vc',
+      email: 'school@example.com',
+      role: 'school',
       schoolId: 'school-1',
       mustChangePassword: true,
     },
@@ -120,7 +120,7 @@ describe('password change route', () => {
 
     expect(response.status).toBe(200);
     expect(body.message).toBe('Password updated.');
-    expect(body.redirectTo).toBe('/admin/vc');
+    expect(body.redirectTo).toBe('/admin/school');
     expect(fetchMock).toHaveBeenCalledTimes(3);
 
     const [verifyUrl, verifyOptions] = fetchMock.mock.calls[0] as [
@@ -134,7 +134,7 @@ describe('password change route', () => {
       'https://catlas.supabase.co/auth/v1/token?grant_type=password',
     );
     expect(JSON.parse(verifyOptions.body)).toEqual({
-      email: 'vc@example.com',
+      email: 'school@example.com',
       password: 'temporary-password',
     });
 
@@ -177,7 +177,7 @@ describe('password change route', () => {
       action: 'auth.password_changed',
       summary: 'Password changed',
       schoolId: 'school-1',
-      actorRole: 'vc',
+      actorRole: 'school',
       actorId: 'user-1',
     });
   });

@@ -286,7 +286,7 @@ export function BuildingEditor({
   return (
     <RoleAdminPageLayout
       previewMode={previewMode}
-      role="vc"
+      role="school"
       subtitle="Add and edit campus buildings, photos and coordinates."
       title="Buildings"
     >

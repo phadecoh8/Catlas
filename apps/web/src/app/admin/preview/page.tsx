@@ -24,8 +24,8 @@ export default function AdminPreviewPage() {
               </Link>
             </li>
             <li>
-              <Link className="admin-login-submit" href="/admin/vc">
-                Vice-Chancellor
+              <Link className="admin-login-submit" href="/admin/school">
+                School
               </Link>
             </li>
             <li>

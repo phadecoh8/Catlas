@@ -54,6 +54,7 @@ export async function getSession(): Promise<AuthSession> {
       firstName: profile.firstName,
       surname: profile.surname,
       phone: profile.phone,
+      avatarUrl: profile.avatarUrl,
       school: profile.school,
       schoolId: profile.schoolId,
       faculty: profile.faculty,

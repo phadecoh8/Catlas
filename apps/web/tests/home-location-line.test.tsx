@@ -12,29 +12,9 @@ import {
 } from 'vitest';
 import {
   HomeLocationLine,
-  type HomeBuildingOption,
 } from '@/components/home/home-location-line';
 
-const buildings: HomeBuildingOption[] = [
-  {
-    id: 'building-main',
-    name: 'Main Building',
-    lat: 7.806,
-    lng: 5.495,
-  },
-  {
-    id: 'building-science',
-    name: 'Science Block',
-    lat: 7.9,
-    lng: 5.6,
-  },
-  {
-    id: 'building-hostel',
-    name: 'Hostel',
-    lat: null,
-    lng: null,
-  },
-];
+const schoolName = 'Federal University, Oye-Ekiti (Ikole Campus)';
 
 function stubGeolocation() {
   const getCurrentPosition = vi.fn();
@@ -67,10 +47,8 @@ function geolocationCallbacks(
   };
 }
 
-function succeedAt(
+function succeedWithLocation(
   getCurrentPosition: ReturnType<typeof vi.fn>,
-  latitude = 7.8061,
-  longitude = 5.4951,
 ) {
   const {
     success,
@@ -79,8 +57,8 @@ function succeedAt(
   act(() => {
     success({
       coords: {
-        latitude,
-        longitude,
+        latitude: 7.8061,
+        longitude: 5.4951,
       },
     } as GeolocationPosition);
   });
@@ -88,25 +66,27 @@ function succeedAt(
 
 beforeEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('home location line', () => {
-  it('names the nearest school building from the device location', async () => {
+  it('asks for device location and shows the real school name', async () => {
     const getCurrentPosition = stubGeolocation();
 
-    render(<HomeLocationLine buildings={buildings} />);
+    render(<HomeLocationLine schoolName={schoolName} />);
 
     expect(screen.getByText('Checking your location...')).toBeTruthy();
-    succeedAt(getCurrentPosition);
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+    succeedWithLocation(getCurrentPosition);
 
-    expect(await screen.findByText('Near Main Building')).toBeTruthy();
+    expect(await screen.findByText(schoolName)).toBeTruthy();
   });
 
-  it('falls back to the current location when buildings have no coordinates', async () => {
+  it('shows a general label when no school name is available', async () => {
     const getCurrentPosition = stubGeolocation();
 
-    render(<HomeLocationLine buildings={[]} />);
-    succeedAt(getCurrentPosition);
+    render(<HomeLocationLine schoolName="  " />);
+    succeedWithLocation(getCurrentPosition);
 
     expect(await screen.findByText('Your current location')).toBeTruthy();
   });
@@ -115,7 +95,7 @@ describe('home location line', () => {
     const getCurrentPosition = stubGeolocation();
     const {
       unmount,
-    } = render(<HomeLocationLine buildings={buildings} />);
+    } = render(<HomeLocationLine schoolName={schoolName} />);
 
     const {
       error,
@@ -135,9 +115,8 @@ describe('home location line', () => {
     unmount();
 
     const unavailable = stubGeolocation();
-
     const unavailableRender = render(
-      <HomeLocationLine buildings={buildings} />,
+      <HomeLocationLine schoolName={schoolName} />,
     );
     const callbacks = geolocationCallbacks(unavailable);
 
@@ -159,7 +138,7 @@ describe('home location line', () => {
       value: undefined,
     });
 
-    render(<HomeLocationLine buildings={buildings} />);
+    render(<HomeLocationLine schoolName={schoolName} />);
 
     expect(screen.getByText('Location unavailable')).toBeTruthy();
   });

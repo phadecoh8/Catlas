@@ -16,6 +16,9 @@ import {
   LocationCard,
 } from '@/components/location/location-card';
 import {
+  OfflinePlaceSaver,
+} from '@/components/location/offline-place-saver';
+import {
   ReportProblemDialog,
 } from '@/components/location/report-problem-dialog';
 import {
@@ -143,6 +146,7 @@ export default async function LocationDetailsPage({
       {buildingNote ? (
         <p className="building-note">{buildingNote}</p>
       ) : null}
+      <OfflinePlaceSaver detail={detail} />
     </main>
   );
 }

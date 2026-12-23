@@ -435,6 +435,8 @@ catlas/
 │       │   │   │   └── layout.tsx
 │       │   │   ├── api/
 │       │   │   │   ├── auth/
+│       │   │   │   │   ├── email-hook/
+│       │   │   │   │   │   └── route.ts
 │       │   │   │   │   ├── session/
 │       │   │   │   │   │   └── route.ts
 │       │   │   │   │   ├── signup/
@@ -453,6 +455,8 @@ catlas/
 │       │   │   │   │       ├── [id]/
 │       │   │   │   │       │   └── route.ts
 │       │   │   │   │       └── route.ts
+│       │   │   │   ├── route/
+│       │   │   │   │   └── route.ts
 │       │   │   │   ├── student/
 │       │   │   │   │   └── places/
 │       │   │   │   │       ├── [id]/
@@ -543,6 +547,7 @@ catlas/
 │       │   │   │   ├── bookmark-button.tsx
 │       │   │   │   ├── indoor-list.tsx
 │       │   │   │   ├── location-card.tsx
+│       │   │   │   ├── offline-place-saver.tsx
 │       │   │   │   ├── place-icon.tsx
 │       │   │   │   └── report-problem-dialog.tsx
 │       │   │   ├── map/
@@ -550,6 +555,7 @@ catlas/
 │       │   │   │   ├── destination-pin.tsx
 │       │   │   │   ├── distance-badge.tsx
 │       │   │   │   ├── map-view.tsx
+│       │   │   │   ├── navigate-screen.tsx
 │       │   │   │   ├── off-trail-banner.tsx
 │       │   │   │   └── route-trail.tsx
 │       │   │   ├── near-me/
@@ -595,6 +601,7 @@ catlas/
 │       │   │   └── landing-copy.ts
 │       │   ├── hooks/
 │       │   │   ├── use-debounce.ts
+│       │   │   ├── use-geolocation.ts
 │       │   │   ├── use-low-data.ts
 │       │   │   ├── use-off-trail.ts
 │       │   │   ├── use-offline-location.ts
@@ -640,17 +647,23 @@ catlas/
 │       │   └── proxy.ts
 │       ├── tests/
 │       │   ├── auth-helpers.test.ts
+│       │   ├── email-hook-route.test.ts
 │       │   ├── geo.test.ts
 │       │   ├── home-location-line.test.tsx
 │       │   ├── landing-page.test.tsx
 │       │   ├── location-components.test.tsx
 │       │   ├── login-form.test.tsx
+│       │   ├── map-components.test.tsx
 │       │   ├── near-me-page.test.tsx
 │       │   ├── newsletter-form.test.tsx
 │       │   ├── offline-cache.test.ts
+│       │   ├── route-proxy.test.ts
 │       │   ├── search-page.test.tsx
 │       │   ├── student-place-data.test.ts
 │       │   ├── student-places-routes.test.ts
+│       │   ├── use-off-trail.test.ts
+│       │   ├── verification.test.ts
+│       │   ├── verify-email-form.test.tsx
 │       │   ├── waitlist-form.test.tsx
 │       │   └── waitlist-route.test.ts
 │       ├── .env.example

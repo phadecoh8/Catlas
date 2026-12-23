@@ -32,7 +32,14 @@ type CoordinateMapPickerProps = {
   lat: number | null;
   lng: number | null;
   onPick: (coordinate: Coordinate) => void;
+  showLabel?: string;
+  hideLabel?: string;
+  description?: string;
+  center?: Coordinate | null;
 };
+
+const DEFAULT_DESCRIPTION =
+  'Click the map to place the pin and fill in latitude and longitude.';
 
 function validCoordinate(
   lat: number | null,
@@ -65,10 +72,22 @@ function resolveLeaflet(loaded: LeafletModule): LeafletModule {
   return maybeWrapped.default ?? loaded;
 }
 
+function validCenter(center: Coordinate | null | undefined): Coordinate | null {
+  if (!center) {
+    return null;
+  }
+
+  return validCoordinate(center.lat, center.lng);
+}
+
 export function CoordinateMapPicker({
   lat,
   lng,
   onPick,
+  showLabel = 'Pick on map',
+  hideLabel = 'Hide map',
+  description = DEFAULT_DESCRIPTION,
+  center = null,
 }: CoordinateMapPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -140,6 +159,7 @@ export function CoordinateMapPicker({
         }
 
         const initial = validCoordinate(lat, lng);
+        const focus = initial ?? validCenter(center);
 
         leafletRef.current = leaflet;
         map = leaflet
@@ -147,16 +167,16 @@ export function CoordinateMapPicker({
             zoomControl: true,
           })
           .setView(
-            initial
+            focus
               ? [
-                initial.lat,
-                initial.lng,
+                focus.lat,
+                focus.lng,
               ]
               : [
                 DEFAULT_COORDINATE_MAP_VIEW.lat,
                 DEFAULT_COORDINATE_MAP_VIEW.lng,
               ],
-            initial
+            focus
               ? 17
               : DEFAULT_COORDINATE_MAP_VIEW.zoom,
           );
@@ -283,7 +303,7 @@ export function CoordinateMapPicker({
           type="button"
         >
           <MapPin aria-hidden="true" className="h-4 w-4" />
-          {isOpen ? 'Hide map' : 'Pick on map'}
+          {isOpen ? hideLabel : showLabel}
         </button>
         {isOpen ? (
           <button
@@ -300,8 +320,7 @@ export function CoordinateMapPicker({
       {isOpen ? (
         <div className="grid gap-2">
           <p className="text-xs text-[var(--color-muted)]">
-            Click the map to place the pin and fill in latitude and
-            longitude.
+            {description}
           </p>
           {isLoading ? (
             <p

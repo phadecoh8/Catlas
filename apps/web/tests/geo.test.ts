@@ -4,6 +4,8 @@ import {
 import {
   bearingInDegrees,
   distanceInMetres,
+  distanceToPolylineMetres,
+  polylineLengthMetres,
   sortNearbyBuildings,
 } from '@/lib/geo';
 
@@ -105,5 +107,52 @@ describe('geo helpers', () => {
 
     expect(bearing).toBeGreaterThanOrEqual(0);
     expect(bearing).toBeLessThan(360);
+  });
+
+  it('measures the distance from a point to a route polyline', () => {
+    const route = [
+      {
+        lat: 7.806,
+        lng: 5.494,
+      },
+      {
+        lat: 7.806,
+        lng: 5.495,
+      },
+    ];
+    const onTrail = distanceToPolylineMetres({
+      lat: 7.806,
+      lng: 5.4945,
+    }, route);
+    const offTrail = distanceToPolylineMetres({
+      lat: 7.8065,
+      lng: 5.4945,
+    }, route);
+
+    expect(onTrail).toBeLessThan(1);
+    expect(offTrail).toBeGreaterThan(30);
+    expect(offTrail).toBeLessThan(80);
+  });
+
+  it('adds up the length of a route polyline in metres', () => {
+    const route = [
+      {
+        lat: 7.806,
+        lng: 5.494,
+      },
+      {
+        lat: 7.806,
+        lng: 5.495,
+      },
+      {
+        lat: 7.807,
+        lng: 5.495,
+      },
+    ];
+
+    expect(polylineLengthMetres([])).toBe(0);
+    expect(polylineLengthMetres([route[0]])).toBe(0);
+    expect(polylineLengthMetres(route)).toBeGreaterThan(180);
+    expect(polylineLengthMetres(route)).toBeLessThan(240);
   });
 });

@@ -151,6 +151,17 @@ device location; Home and the location detail page load places on the server.
 Bookmarks and recent searches are kept only on the device (`localStorage`) for
 now, not on the server.
 
+Navigation routes go through `POST /api/route` (signed-in students only,
+rate-limited). It accepts `{ origin, destination }` coordinates, calls
+OpenRouteService walking directions with the server-side
+`OPENROUTE_SERVICE_API_KEY`, and returns `{ coordinates }` as `[lat, lng]`
+pairs. Responses set `Cache-Control: no-store`; routes are never cached. Missing
+config returns 503 `ROUTING_NOT_CONFIGURED`, validation errors return 400, and
+upstream failures return 502. The navigate page falls back to straight-line
+distance and compass direction when routing fails. Low data mode waits for a tap
+before loading the map, tiles or requesting a route; the preference and saved
+offline place data stay on the device only.
+
 ## Bulk import flow
 
 1. School downloads the CSV template for locations, buildings or indoor places.

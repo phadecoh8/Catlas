@@ -15,6 +15,9 @@ import {
   ThemeToggle,
 } from '@/components/layout/theme-toggle';
 import {
+  LowDataToggle,
+} from '@/components/settings/low-data-toggle';
+import {
   SignOutButton,
 } from '@/components/auth/sign-out-button';
 
@@ -77,6 +80,7 @@ export default function SettingsPage() {
         <h2 id="preferences-heading">Preferences</h2>
         <div className="preference-list">
           <ThemeToggle variant="settings" />
+          <LowDataToggle />
           <PreferenceRow
             checked
             color="blue"

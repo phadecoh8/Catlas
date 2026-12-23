@@ -40,6 +40,20 @@ Changelog, and versions follow Semantic Versioning.
 - Tests for the student place helpers and components, guest and student place
   routes, search page, Near me, location card and indoor list, bookmark button
   and Home location label
+- The navigate page at `/navigate/[id]` lazy-loads a 2D Leaflet map on demand
+  (after a tap in low data mode), shows the destination pin, user location,
+  red route trail and distance, handles denied or unavailable GPS with a nearby
+  start picker, follows the off-trail, reroute, arrival and weak-GPS rules, and
+  falls back to straight-line distance and compass direction when routing is
+  unavailable
+- `POST /api/route` proxies OpenRouteService walking routes with the server key,
+  student auth and rate limiting, never caching route responses; saved offline
+  place data and low data preference stay on the device
+- Signup verification accepts the configured 6 to 10 digit Supabase OTP length
+  instead of assuming 6 digits, fixing failed signups followed by email rate
+  limiting
+- Tests for the map components, route proxy, off-trail and arrival state
+  machine, offline place cache, polyline helpers and verification code lengths
 - VC indoor places editor at `/admin/vc/indoor-places` with school-scoped
   Next.js CRUD routes at `/api/admin/indoor-places`, audit logging, signed
   Cloudinary uploads under the new `indoor-places` kind, and building deletes

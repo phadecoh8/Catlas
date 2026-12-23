@@ -18,6 +18,7 @@ const signRequestSchema = z.object({
   kind: z.enum([
     'buildings',
     'locations',
+    'indoor-places',
   ]),
 });
 

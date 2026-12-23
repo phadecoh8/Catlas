@@ -43,6 +43,14 @@ import {
   PATCH as updateLocation,
 } from '@/app/api/admin/locations/[id]/route';
 import {
+  GET as getIndoorPlaces,
+  POST as createIndoorPlace,
+} from '@/app/api/admin/indoor-places/route';
+import {
+  DELETE as deleteIndoorPlace,
+  PATCH as updateIndoorPlace,
+} from '@/app/api/admin/indoor-places/[id]/route';
+import {
   POST as signUpload,
 } from '@/app/api/admin/uploads/sign/route';
 import {
@@ -60,6 +68,7 @@ const schoolId = '11111111-1111-4111-8111-111111111111';
 const otherSchoolId = '99999999-9999-4999-8999-999999999999';
 const buildingId = '44444444-4444-4444-8444-444444444444';
 const locationId = '55555555-5555-4555-8555-555555555555';
+const indoorPlaceId = '66666666-6666-4666-8666-666666666666';
 const vcId = 'vc-11111-1111-4111-8111-111111111111';
 
 const buildingRow = {
@@ -110,6 +119,29 @@ const validLocationBody = {
   lat: null,
   lng: null,
   visitorAccessible: true,
+};
+
+const indoorPlaceRow = {
+  id: indoorPlaceId,
+  building_id: buildingId,
+  floor: 'Ground floor',
+  name: 'Room B12',
+  type: 'Classroom',
+  description: null,
+  photo_url: null,
+  photo_public_id: null,
+  created_at: '2026-01-01T00:00:00Z',
+  updated_at: '2026-01-01T00:00:00Z',
+};
+
+const validIndoorPlaceBody = {
+  buildingId,
+  floor: 'Ground floor',
+  name: 'Room B12',
+  type: 'Classroom',
+  description: '',
+  photoUrl: null,
+  photoPublicId: null,
 };
 
 function sessionFor(overrides: Record<string, unknown> = {
@@ -423,6 +455,14 @@ describe('admin buildings route', () => {
         ]));
       }
 
+      if (url.pathname === '/rest/v1/indoor_places' && method === 'GET') {
+        return Promise.resolve(Response.json([
+          {
+            photo_public_id: null,
+          },
+        ]));
+      }
+
       return Promise.resolve(Response.json([buildingRow]));
     });
     const response = await deleteBuilding(
@@ -437,10 +477,10 @@ describe('admin buildings route', () => {
     const body = (await response.json()) as {
       deletedId: string;
     };
-    const deleteUrl = callUrl(2);
+    const deleteUrl = callUrl(3);
 
     expect(response.status).toBe(200);
-    expect(callInit(2)?.method).toBe('DELETE');
+    expect(callInit(3)?.method).toBe('DELETE');
     expect(deleteUrl.searchParams.get('id')).toBe(`eq.${buildingId}`);
     expect(deleteUrl.searchParams.get('school_id')).toBe(`eq.${schoolId}`);
     expect(body.deletedId).toBe(buildingId);
@@ -692,6 +732,265 @@ describe('admin locations route', () => {
   });
 });
 
+describe('admin indoor places route', () => {
+  it('lists indoor places with their building names in the VC school', async () => {
+    fetchMock.mockResolvedValue(Response.json([
+      {
+        ...indoorPlaceRow,
+        buildings: {
+          name: 'Test Building',
+        },
+      },
+    ]));
+    const response = await getIndoorPlaces();
+    const url = callUrl(0);
+    const body = (await response.json()) as {
+      indoorPlaces: Array<{
+        buildingName: string;
+        floor: string;
+        name: string;
+      }>;
+    };
+
+    expect(response.status).toBe(200);
+    expect(url.pathname).toBe('/rest/v1/indoor_places');
+    expect(url.searchParams.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(body.indoorPlaces[0].buildingName).toBe('Test Building');
+    expect(body.indoorPlaces[0].floor).toBe('Ground floor');
+    expect(body.indoorPlaces[0].name).toBe('Room B12');
+  });
+
+  it('rejects a building from another school', async () => {
+    fetchMock.mockResolvedValue(Response.json([]));
+    const response = await createIndoorPlace(jsonRequest(
+      'https://mycatlas.vercel.app/api/admin/indoor-places',
+      'POST',
+      validIndoorPlaceBody,
+    ));
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+    const buildingUrl = callUrl(0);
+
+    expect(response.status).toBe(400);
+    expect(body.error.code).toBe('INVALID_BUILDING');
+    expect(buildingUrl.pathname).toBe('/rest/v1/buildings');
+    expect(buildingUrl.searchParams.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a photo URL without its upload reference', async () => {
+    const response = await createIndoorPlace(jsonRequest(
+      'https://mycatlas.vercel.app/api/admin/indoor-places',
+      'POST',
+      {
+        ...validIndoorPlaceBody,
+        photoUrl: 'https://res.cloudinary.com/demo/image/upload/a.jpg',
+      },
+    ));
+
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('creates an indoor place inside a building of the VC school', async () => {
+    fetchMock.mockImplementation((input: string, init?: RequestInit) => {
+      const url = new URL(input);
+      const method = init?.method ?? 'GET';
+
+      if (url.pathname === '/rest/v1/buildings' && method === 'GET') {
+        return Promise.resolve(Response.json([
+          {
+            id: buildingId,
+            name: 'Test Building',
+          },
+        ]));
+      }
+
+      return Promise.resolve(Response.json([indoorPlaceRow], {
+        status: 201,
+      }));
+    });
+    const response = await createIndoorPlace(jsonRequest(
+      'https://mycatlas.vercel.app/api/admin/indoor-places',
+      'POST',
+      {
+        ...validIndoorPlaceBody,
+        school_id: otherSchoolId,
+      },
+    ));
+    const body = (await response.json()) as {
+      indoorPlace: {
+        buildingName: string;
+        floor: string;
+        name: string;
+      };
+    };
+    const stored = callBody(1);
+
+    expect(response.status).toBe(201);
+    expect(stored.school_id).toBe(schoolId);
+    expect(stored.building_id).toBe(buildingId);
+    expect(stored.floor).toBe('Ground floor');
+    expect(stored.name).toBe('Room B12');
+    expect(body.indoorPlace.buildingName).toBe('Test Building');
+    expect(body.indoorPlace.name).toBe('Room B12');
+    expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
+      category: 'admin_action',
+      schoolId,
+      actorRole: 'vc',
+      actorId: vcId,
+      action: 'indoor_place.created',
+      summary: 'Created indoor place Room B12',
+    });
+  });
+
+  it('updates an indoor place in the VC school only', async () => {
+    fetchMock.mockImplementation((input: string, init?: RequestInit) => {
+      const url = new URL(input);
+      const method = init?.method ?? 'GET';
+
+      if (url.pathname === '/rest/v1/indoor_places' && method === 'GET') {
+        return Promise.resolve(Response.json([
+          {
+            id: indoorPlaceId,
+            name: 'Room B12',
+            photo_public_id: null,
+          },
+        ]));
+      }
+
+      if (url.pathname === '/rest/v1/buildings' && method === 'GET') {
+        return Promise.resolve(Response.json([
+          {
+            id: buildingId,
+            name: 'Test Building',
+          },
+        ]));
+      }
+
+      return Promise.resolve(Response.json([
+        {
+          ...indoorPlaceRow,
+          name: 'Room B14',
+        },
+      ]));
+    });
+    const response = await updateIndoorPlace(
+      jsonRequest(
+        `https://mycatlas.vercel.app/api/admin/indoor-places/${indoorPlaceId}`,
+        'PATCH',
+        {
+          ...validIndoorPlaceBody,
+          name: 'Room B14',
+        },
+      ),
+      routeContext(indoorPlaceId),
+    );
+    const body = (await response.json()) as {
+      indoorPlace: {
+        buildingName: string;
+        name: string;
+      };
+    };
+    const patchUrl = callUrl(2);
+
+    expect(response.status).toBe(200);
+    expect(callInit(2)?.method).toBe('PATCH');
+    expect(patchUrl.searchParams.get('id')).toBe(`eq.${indoorPlaceId}`);
+    expect(patchUrl.searchParams.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(body.indoorPlace.name).toBe('Room B14');
+    expect(body.indoorPlace.buildingName).toBe('Test Building');
+    expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
+      category: 'admin_action',
+      schoolId,
+      actorRole: 'vc',
+      actorId: vcId,
+      action: 'indoor_place.updated',
+      summary: 'Updated indoor place Room B14',
+    });
+  });
+
+  it('returns 404 when updating an indoor place outside the VC school', async () => {
+    fetchMock.mockResolvedValue(Response.json([]));
+    const response = await updateIndoorPlace(
+      jsonRequest(
+        `https://mycatlas.vercel.app/api/admin/indoor-places/${indoorPlaceId}`,
+        'PATCH',
+        validIndoorPlaceBody,
+      ),
+      routeContext(indoorPlaceId),
+    );
+
+    expect(response.status).toBe(404);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(mocks.writeAuditEntry).not.toHaveBeenCalled();
+  });
+
+  it('deletes an indoor place in the VC school only', async () => {
+    fetchMock.mockImplementation((input: string, init?: RequestInit) => {
+      const url = new URL(input);
+      const method = init?.method ?? 'GET';
+
+      if (url.pathname === '/rest/v1/indoor_places' && method === 'GET') {
+        return Promise.resolve(Response.json([
+          {
+            id: indoorPlaceId,
+            name: 'Room B12',
+            photo_public_id: null,
+          },
+        ]));
+      }
+
+      return Promise.resolve(Response.json([indoorPlaceRow]));
+    });
+    const response = await deleteIndoorPlace(
+      new Request(
+        `https://mycatlas.vercel.app/api/admin/indoor-places/${indoorPlaceId}`,
+        {
+          method: 'DELETE',
+        },
+      ),
+      routeContext(indoorPlaceId),
+    );
+    const body = (await response.json()) as {
+      deletedId: string;
+    };
+    const deleteUrl = callUrl(1);
+
+    expect(response.status).toBe(200);
+    expect(callInit(1)?.method).toBe('DELETE');
+    expect(deleteUrl.searchParams.get('id')).toBe(`eq.${indoorPlaceId}`);
+    expect(deleteUrl.searchParams.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(body.deletedId).toBe(indoorPlaceId);
+    expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
+      category: 'admin_action',
+      schoolId,
+      actorRole: 'vc',
+      actorId: vcId,
+      action: 'indoor_place.deleted',
+      summary: 'Deleted indoor place Room B12',
+    });
+  });
+
+  it('rejects a malformed indoor place id', async () => {
+    const response = await deleteIndoorPlace(
+      new Request(
+        'https://mycatlas.vercel.app/api/admin/indoor-places/nope',
+        {
+          method: 'DELETE',
+        },
+      ),
+      routeContext('nope'),
+    );
+
+    expect(response.status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 describe('admin upload signing route', () => {
   function enableCloudinary() {
     process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME = 'catlas-demo';
@@ -761,6 +1060,23 @@ describe('admin upload signing route', () => {
       },
       'secret-test',
     ));
+  });
+
+  it('signs an indoor place upload inside the VC school folder', async () => {
+    enableCloudinary();
+    const response = await signUpload(jsonRequest(
+      'https://mycatlas.vercel.app/api/admin/uploads/sign',
+      'POST',
+      {
+        kind: 'indoor-places',
+      },
+    ));
+    const body = (await response.json()) as {
+      folder: string;
+    };
+
+    expect(response.status).toBe(200);
+    expect(body.folder).toBe(`catlas/${schoolId}/indoor-places`);
   });
 
   it('rejects an unknown upload kind', async () => {

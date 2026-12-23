@@ -419,6 +419,8 @@ catlas/
 │       │   │   │   │   │   └── page.tsx
 │       │   │   │   │   ├── graduation/
 │       │   │   │   │   │   └── page.tsx
+│       │   │   │   │   ├── indoor-places/
+│       │   │   │   │   │   └── page.tsx
 │       │   │   │   │   ├── locations/
 │       │   │   │   │   │   └── page.tsx
 │       │   │   │   │   ├── reports/
@@ -476,12 +478,14 @@ catlas/
 │       │   │   │   ├── building-editor.tsx
 │       │   │   │   ├── bulk-upload-form.tsx
 │       │   │   │   ├── class-form.tsx
+│       │   │   │   ├── coordinate-map-picker.tsx
 │       │   │   │   ├── csv-preview-table.tsx
 │       │   │   │   ├── dashboard-shell.tsx
 │       │   │   │   ├── department-editor.tsx
 │       │   │   │   ├── faculty-editor.tsx
 │       │   │   │   ├── feedback-list.tsx
 │       │   │   │   ├── graduation-review.tsx
+│       │   │   │   ├── indoor-place-editor.tsx
 │       │   │   │   ├── level-correction-form.tsx
 │       │   │   │   ├── level-section.tsx
 │       │   │   │   ├── location-editor.tsx
@@ -695,10 +699,13 @@ Notes:
   dashboard pages live under `apps/web/src/app/admin/` and shared admin
   components in `apps/web/src/components/admin/`. Server handlers are under
   `apps/web/src/app/api/` (including `auth`, `admin/students`,
-  `admin/buildings`, `admin/locations`, `admin/uploads` and `founder`). The VC
-  building and location editors use `building-editor.tsx`, `location-editor.tsx`
-  and `place-photo-field.tsx`; server helpers live in `apps/web/src/lib/admin/`
-  and Cloudinary signing in `apps/web/src/lib/cloudinary/`.
+  `admin/buildings`, `admin/locations`, `admin/indoor-places`, `admin/uploads`
+  and `founder`). The VC building, location and indoor place editors use
+  `building-editor.tsx`, `location-editor.tsx`, `indoor-place-editor.tsx`,
+  `coordinate-map-picker.tsx` and `place-photo-field.tsx`; the map picker fills
+  coordinates from an OpenStreetMap click. Server helpers live in
+  `apps/web/src/lib/admin/` and Cloudinary signing in
+  `apps/web/src/lib/cloudinary/`.
 - Student place reads use `/api/student/places` and the public, rate-limited
   `/api/guest/places`. Their Supabase loaders and client-safe helpers live in
   `apps/web/src/lib/student/`, with shared errors and rate limiting in

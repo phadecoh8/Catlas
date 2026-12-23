@@ -100,8 +100,8 @@ Each row matches a folder in `apps/api/src/modules/`.
 | jobs              | `POST /jobs/:name` (scheduler only, requires `CRON_SECRET`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 Buildings, locations and indoor places are stored in Supabase tables for now.
-Next.js route handlers own VC building and location CRUD and photo signing until
-the Express API is set up:
+Next.js route handlers own VC building, location and indoor place CRUD and photo
+signing until the Express API is set up:
 
 - `GET /api/admin/buildings`, `POST /api/admin/buildings`,
   `PATCH /api/admin/buildings/:id`, `DELETE /api/admin/buildings/:id` (VC only;
@@ -110,14 +110,18 @@ the Express API is set up:
 - `GET /api/admin/locations`, `POST /api/admin/locations`,
   `PATCH /api/admin/locations/:id`, `DELETE /api/admin/locations/:id` (same VC
   rules; a location must reference a building in the same school).
+- `GET /api/admin/indoor-places`, `POST /api/admin/indoor-places`,
+  `PATCH /api/admin/indoor-places/:id`, `DELETE /api/admin/indoor-places/:id`
+  (same VC rules; an indoor place must reference a building in the same school
+  and requires a floor and name; type, description and photo are optional).
 - `POST /api/admin/uploads/sign` (VC only; returns a short-lived signed
-  Cloudinary image upload for `buildings` or `locations` inside the VC school
-  folder; returns 503 `UPLOADS_NOT_CONFIGURED` until Cloudinary server keys are
-  set).
+  Cloudinary image upload for `buildings`, `locations` or `indoor-places` inside
+  the VC school folder; returns 503 `UPLOADS_NOT_CONFIGURED` until Cloudinary
+  server keys are set).
 
 Deleting a building also deletes its locations and indoor places through
 database cascades. Old Cloudinary images are removed on a best-effort basis when
-a photo is replaced or removed.
+a photo is replaced or removed, and when a building is deleted.
 
 Student and guest place reads are Next.js route handlers backed by the same
 Supabase tables until the Express API is set up. Every response sets

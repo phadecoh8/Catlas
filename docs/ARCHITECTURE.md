@@ -67,8 +67,13 @@ navigate page only, with the OSM attribution kept visible.
   retention cleanup. All are safe to run twice.
 - **Images:** stored on Cloudinary. The database keeps the `public_id` and URL.
   Until the Express API is set up, `POST /api/admin/uploads/sign` signs VC
-  building and location photo uploads from a Next.js route handler; the
-  Cloudinary API secret stays server-side.
+  building, location and indoor place photo uploads from a Next.js route
+  handler; the Cloudinary API secret stays server-side.
+- **Admin place editors:** the VC dashboard at `/admin/vc/buildings`,
+  `/admin/vc/locations` and `/admin/vc/indoor-places` manages campus buildings,
+  locations and indoor places. The building and location editors share a
+  map-click coordinate picker that loads OpenStreetMap tiles only after a tap
+  and can also use the device location.
 - **Catlas AI assistant:** answers from the knowledge files in
   `apps/api/src/modules/assistant/knowledge/`. It never sees personal data and
   cannot perform actions.

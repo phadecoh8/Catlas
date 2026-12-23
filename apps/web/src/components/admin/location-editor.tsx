@@ -20,6 +20,9 @@ import {
   PlacePhotoField,
 } from '@/components/admin/place-photo-field';
 import {
+  CoordinateMapPicker,
+} from '@/components/admin/coordinate-map-picker';
+import {
   RoleAdminPageLayout,
 } from '@/components/admin/role-admin-shell';
 
@@ -86,6 +89,12 @@ function parseCoordinate(value: string): number | null {
   const parsed = Number(trimmed);
 
   return Number.isFinite(parsed) ? parsed : Number.NaN;
+}
+
+function coordinateValue(value: string): number | null {
+  const parsed = parseCoordinate(value);
+
+  return parsed !== null && Number.isFinite(parsed) ? parsed : null;
 }
 
 function formatCoordinates(location: Location): string {
@@ -646,6 +655,15 @@ export function LocationEditor({
                       />
                     </label>
                   </div>
+
+                  <CoordinateMapPicker
+                    lat={coordinateValue(lat)}
+                    lng={coordinateValue(lng)}
+                    onPick={(coordinate) => {
+                      setLat(String(coordinate.lat));
+                      setLng(String(coordinate.lng));
+                    }}
+                  />
 
                   <label
                     className="flex items-start gap-3 text-sm font-medium"

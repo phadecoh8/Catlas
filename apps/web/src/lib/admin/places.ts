@@ -14,6 +14,10 @@ export const LOCATION_SELECT =
   'photo_public_id,lat,lng,visitor_accessible,created_at,' +
   'updated_at,buildings(name)';
 
+export const INDOOR_PLACE_SELECT =
+  'id,building_id,floor,name,type,description,photo_url,' +
+  'photo_public_id,created_at,updated_at,buildings(name)';
+
 export type RelationRow = {
   name: string | null;
 };
@@ -47,6 +51,20 @@ export type LocationRow = {
   buildings: RelationRow | RelationRow[] | null;
 };
 
+export type IndoorPlaceRow = {
+  id: string;
+  building_id: string;
+  floor: string;
+  name: string;
+  type: string | null;
+  description: string | null;
+  photo_url: string | null;
+  photo_public_id: string | null;
+  created_at: string;
+  updated_at: string;
+  buildings: RelationRow | RelationRow[] | null;
+};
+
 export type BuildingItem = {
   id: string;
   name: string;
@@ -72,6 +90,20 @@ export type LocationItem = {
   lat: number | null;
   lng: number | null;
   visitorAccessible: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type IndoorPlaceItem = {
+  id: string;
+  buildingId: string;
+  buildingName: string;
+  floor: string;
+  name: string;
+  type: string;
+  description: string;
+  photoUrl: string | null;
+  photoPublicId: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -130,6 +162,24 @@ type PlacePairingFields = {
   photoPublicId: string | null;
 };
 
+type PhotoPairingFields = {
+  photoUrl: string | null;
+  photoPublicId: string | null;
+};
+
+function checkPhotoPairing(
+  value: PhotoPairingFields,
+  context: z.RefinementCtx,
+) {
+  if ((value.photoUrl === null) !== (value.photoPublicId === null)) {
+    context.addIssue({
+      code: 'custom',
+      message: 'The photo upload reference is incomplete.',
+      path: ['photoUrl'],
+    });
+  }
+}
+
 function checkPairedFields(
   value: PlacePairingFields,
   context: z.RefinementCtx,
@@ -142,13 +192,7 @@ function checkPairedFields(
     });
   }
 
-  if ((value.photoUrl === null) !== (value.photoPublicId === null)) {
-    context.addIssue({
-      code: 'custom',
-      message: 'The photo upload reference is incomplete.',
-      path: ['photoUrl'],
-    });
-  }
+  checkPhotoPairing(value, context);
 }
 
 export const buildingInputSchema = z.object({
@@ -183,11 +227,30 @@ export const locationInputSchema = z.object({
 })
   .superRefine(checkPairedFields);
 
+export const indoorPlaceInputSchema = z.object({
+  buildingId: z.string()
+    .uuid(),
+  floor: z.string()
+    .trim()
+    .min(1)
+    .max(80),
+  name: z.string()
+    .trim()
+    .min(1)
+    .max(120),
+  type: optionalText(80),
+  description: optionalText(2000),
+  photoUrl: photoUrlSchema,
+  photoPublicId: photoPublicIdSchema,
+})
+  .superRefine(checkPhotoPairing);
+
 export const placeIdSchema = z.string()
   .uuid();
 
 export type BuildingInput = z.infer<typeof buildingInputSchema>;
 export type LocationInput = z.infer<typeof locationInputSchema>;
+export type IndoorPlaceInput = z.infer<typeof indoorPlaceInputSchema>;
 
 export function adminRestHeaders(
   config: SupabaseConfig,
@@ -236,6 +299,22 @@ export function mapLocation(row: LocationRow): LocationItem {
     lat: row.lat,
     lng: row.lng,
     visitorAccessible: row.visitor_accessible === true,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function mapIndoorPlace(row: IndoorPlaceRow): IndoorPlaceItem {
+  return {
+    id: row.id,
+    buildingId: row.building_id,
+    buildingName: relationName(row.buildings),
+    floor: row.floor.trim(),
+    name: row.name,
+    type: row.type?.trim() ?? '',
+    description: row.description?.trim() ?? '',
+    photoUrl: row.photo_url,
+    photoPublicId: row.photo_public_id,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -298,5 +377,33 @@ export function locationUpdateBody(input: LocationInput) {
     lat: input.lat,
     lng: input.lng,
     visitor_accessible: input.visitorAccessible,
+  };
+}
+
+export function indoorPlaceInsertBody(
+  schoolId: string,
+  input: IndoorPlaceInput,
+) {
+  return {
+    school_id: schoolId,
+    building_id: input.buildingId,
+    floor: input.floor,
+    name: input.name,
+    type: input.type,
+    description: input.description,
+    photo_url: input.photoUrl,
+    photo_public_id: input.photoPublicId,
+  };
+}
+
+export function indoorPlaceUpdateBody(input: IndoorPlaceInput) {
+  return {
+    building_id: input.buildingId,
+    floor: input.floor,
+    name: input.name,
+    type: input.type,
+    description: input.description,
+    photo_url: input.photoUrl,
+    photo_public_id: input.photoPublicId,
   };
 }

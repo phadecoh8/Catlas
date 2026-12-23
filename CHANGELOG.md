@@ -40,6 +40,14 @@ Changelog, and versions follow Semantic Versioning.
 - Tests for the student place helpers and components, guest and student place
   routes, search page, Near me, location card and indoor list, bookmark button
   and Home location label
+- VC indoor places editor at `/admin/vc/indoor-places` with school-scoped
+  Next.js CRUD routes at `/api/admin/indoor-places`, audit logging, signed
+  Cloudinary uploads under the new `indoor-places` kind, and building deletes
+  that also clean up indoor place photos
+- Map-click coordinate picker in the VC building and location editors: it loads
+  OpenStreetMap tiles only after a tap, fills latitude and longitude from a map
+  click or the device location, and shares tile helpers in `lib/osm-map.ts`
+- Tests for the indoor places routes and editor, map picker and OSM helpers
 - Tests for the code that exists: token signing and verification, password
   hashing, the error and pagination contracts, the role and auth middleware, the
   student login form, the waitlist form and the waitlist route

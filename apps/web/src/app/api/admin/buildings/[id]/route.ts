@@ -20,6 +20,7 @@ import {
 } from '@/lib/cloudinary/server';
 import {
   getSupabaseAdminConfig,
+  type SupabaseConfig,
 } from '@/lib/supabase/config';
 
 export const dynamic = 'force-dynamic';
@@ -36,9 +37,45 @@ type ExistingBuilding = {
   photo_public_id: string | null;
 };
 
-type LocationPhotoRow = {
+type PhotoRow = {
   photo_public_id: string | null;
 };
+
+async function fetchChildPhotoIds(
+  config: SupabaseConfig,
+  schoolId: string,
+  table: 'locations' | 'indoor_places',
+  buildingId: string,
+): Promise<string[]> {
+  const params = new URLSearchParams({
+    select: 'photo_public_id',
+    school_id: `eq.${schoolId}`,
+    building_id: `eq.${buildingId}`,
+  });
+
+  try {
+    const response = await fetch(
+      `${config.url}/rest/v1/${table}?${params.toString()}`,
+      {
+        headers: adminRestHeaders(config),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+
+    if (!response.ok) {
+      return [];
+    }
+
+    const rows = (await response.json()) as PhotoRow[];
+
+    return rows
+      .map((row) => row.photo_public_id)
+      .filter((photoId): photoId is string => Boolean(photoId));
+  } catch {
+    return [];
+  }
+}
 
 async function fetchExistingBuilding(
   config: {
@@ -315,35 +352,23 @@ export async function DELETE(
     photoIds.push(existing.photo_public_id);
   }
 
-  const locationParams = new URLSearchParams({
-    select: 'photo_public_id',
-    school_id: `eq.${access.schoolId}`,
-    building_id: `eq.${existing.id}`,
-  });
+  const locationPhotoIds = await fetchChildPhotoIds(
+    config,
+    access.schoolId,
+    'locations',
+    existing.id,
+  );
 
-  try {
-    const locationResponse = await fetch(
-      `${config.url}/rest/v1/locations?${locationParams.toString()}`,
-      {
-        headers: adminRestHeaders(config),
-        cache: 'no-store',
-        signal: AbortSignal.timeout(10_000),
-      },
-    );
+  photoIds.push(...locationPhotoIds);
 
-    if (locationResponse.ok) {
-      const locationRows =
-        (await locationResponse.json()) as LocationPhotoRow[];
+  const indoorPlacePhotoIds = await fetchChildPhotoIds(
+    config,
+    access.schoolId,
+    'indoor_places',
+    existing.id,
+  );
 
-      for (const locationRow of locationRows) {
-        if (locationRow.photo_public_id) {
-          photoIds.push(locationRow.photo_public_id);
-        }
-      }
-    }
-  } catch {
-    // Photo cleanup is best effort; the building delete still proceeds.
-  }
+  photoIds.push(...indoorPlacePhotoIds);
 
   const params = new URLSearchParams({
     id: `eq.${existing.id}`,

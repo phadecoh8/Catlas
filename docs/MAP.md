@@ -86,11 +86,18 @@ These are implemented and tested. Run them with:
 pnpm --filter @catlas/web test
 ```
 
-## Step 4: Load the map only on the navigate page
+## Step 4: Load the map only when needed
 
 Next.js server rendering cannot run Leaflet, so the map is a client component
 loaded with `next/dynamic` and `ssr: false`. Load it on tap so a slow connection
 does not download map code on the home page.
+
+The VC building and location editors also use Leaflet:
+`coordinate-map-picker.tsx` loads the map only after the user taps
+`Pick on map`, fills latitude and longitude from an OSM click or the device
+location, and keeps the attribution visible. Shared tile URL and attribution
+helpers live in `apps/web/src/lib/osm-map.ts`, and the map is only loaded on the
+navigate page for students.
 
 ```tsx
 // apps/web/src/components/map/map-view.tsx

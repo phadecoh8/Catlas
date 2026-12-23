@@ -18,6 +18,7 @@ import {
   Building2,
   CalendarDays,
   ClipboardList,
+  DoorOpen,
   Flag,
   GraduationCap,
   LayoutDashboard,
@@ -87,6 +88,11 @@ const ROLE_CONFIG: Record<AdminRoleKey, RoleConfig> = {
         label: 'Buildings',
         href: '/admin/vc/buildings',
         Icon: Building2,
+      },
+      {
+        label: 'Indoor places',
+        href: '/admin/vc/indoor-places',
+        Icon: DoorOpen,
       },
       {
         label: 'Bulk upload',

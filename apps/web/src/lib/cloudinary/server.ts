@@ -8,7 +8,10 @@ export type CloudinaryConfig = {
   apiSecret: string;
 };
 
-export type PlaceUploadKind = 'buildings' | 'locations';
+export type PlaceUploadKind =
+  | 'buildings'
+  | 'locations'
+  | 'indoor-places';
 
 export type UploadSignature = {
   cloudName: string;

@@ -20,7 +20,7 @@ import {
 import {
   getResendErrorMessage,
   getVerifyErrorMessage,
-  isSixDigitCode,
+  isVerificationCode,
   isValidEmail,
   normalizeCode,
 } from '@/lib/auth/verification';
@@ -44,7 +44,7 @@ export function VerifyEmailForm({
   const router = useRouter();
   const autoStarted = useRef(false);
   const safeInitialEmail = initialEmail.trim();
-  const safeInitialCode = isSixDigitCode(initialCode)
+  const safeInitialCode = isVerificationCode(initialCode)
     ? normalizeCode(initialCode)
     : '';
   const shouldAutoVerify = Boolean(safeInitialEmail)
@@ -88,9 +88,9 @@ export function VerifyEmailForm({
       return;
     }
 
-    if (!isSixDigitCode(normalizedCode)) {
+    if (!isVerificationCode(normalizedCode)) {
       setStage('form');
-      setError('Enter the 6-digit code from your email.');
+      setError('Enter the verification code from your email.');
       return;
     }
 
@@ -230,12 +230,13 @@ export function VerifyEmailForm({
             <p className="admin-login-description">
               {email ? (
                 <>
-                  We sent a 6-digit code to <strong>{email}</strong>. Enter it
-                  below, or open the link in the email to verify automatically.
+                  We sent a verification code to <strong>{email}</strong>.
+                  Enter it below, or open the link in the email to verify
+                  automatically.
                 </>
               ) : (
-                'Enter the email address you signed up with and the 6-digit '
-                + 'code we sent you.'
+                'Enter the email address you signed up with and the '
+                + 'verification code we sent you.'
               )}
             </p>
             <form className="admin-login-form" onSubmit={handleSubmit}>
@@ -257,17 +258,17 @@ export function VerifyEmailForm({
                   className="auth-code-input"
                   id="verify-code"
                   inputMode="numeric"
-                  maxLength={6}
+                  maxLength={10}
                   onChange={(event) => {
                     setCode(normalizeCode(event.target.value));
                   }}
-                  pattern="[0-9]{6}"
-                  placeholder="000000"
+                  pattern="[0-9]{6,10}"
+                  placeholder="Code from email"
                   required
                   value={code}
                 />
                 <span className="auth-field-help">
-                  6 digits from your verification email.
+                  6 to 10 digits from your verification email.
                 </span>
               </label>
               {error ? (

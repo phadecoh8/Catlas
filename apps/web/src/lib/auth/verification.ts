@@ -4,12 +4,24 @@ type AuthErrorLike = {
   status?: number;
 } | null;
 
+const MIN_CODE_LENGTH = 6;
+const MAX_CODE_LENGTH = 10;
+
 export function normalizeCode(value: string): string {
-  return value.replace(/\D/g, '').slice(0, 6);
+  return value.replace(/\D/g, '').slice(0, MAX_CODE_LENGTH);
 }
 
-export function isSixDigitCode(value: string): boolean {
-  return /^[0-9]{6}$/.test(value.trim());
+export function isVerificationCode(value: string): boolean {
+  const trimmed = value.trim();
+
+  if (
+    trimmed.length < MIN_CODE_LENGTH
+    || trimmed.length > MAX_CODE_LENGTH
+  ) {
+    return false;
+  }
+
+  return /^[0-9]+$/.test(trimmed);
 }
 
 export function isValidEmail(value: string): boolean {

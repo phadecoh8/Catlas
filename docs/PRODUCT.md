@@ -59,8 +59,8 @@ it.
 sessions for students and dashboard accounts. The `profiles` table holds each
 account's role and campus scope, plus `must_change_password` for the forced
 first-login password change. EmailJS delivers auth emails through a server-side
-Send Email Hook: the signup hook route sends the 6-digit code and one-click
-verification link to the signup address. Notices and password reset emails are
+Send Email Hook: the signup hook route sends a 6 to 10 digit verification code
+and one-click link to the signup address. Notices and password reset emails are
 not built yet.
 
 **Notifications** go both in-app and by email. Keep email volume sensible (batch
@@ -85,7 +85,7 @@ level scope; Express will take over when it is set up.
    cannot assign an admin role.
 3. Supabase calls its Send Email Hook (`/api/auth/email-hook`), which sends the
    verification email through EmailJS to the signup address. The email carries a
-   6-digit code and a one-click link. Opening the link fills the code on
+   verification code and a one-click link. Opening the link fills the code on
    `/verify-email` and verifies automatically; the student can also type the
    code. On success the student goes straight to `/home`.
 4. After verification or sign-in, the student lands on the student home page.

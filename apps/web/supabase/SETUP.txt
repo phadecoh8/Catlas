@@ -160,6 +160,8 @@ In the dashboard, open Authentication > Sign In / Providers > Email:
 
 - Allow new users to sign up.
 - Enable email confirmation so users verify their email before signing in.
+- Keep the email OTP length between 6 and 10 digits. The app accepts 6 to 10
+  digit verification codes so the hook and verify page match this setting.
 
 Then open Authentication > URL Configuration:
 
@@ -186,7 +188,8 @@ sender or SMTP:
    locally and in the Vercel project, then redeploy.
 
 The hook route verifies Supabase's signature, builds the /verify-email link
-with the signup email and 6-digit code, and sends it through EmailJS to the
+with the signup email and verification code, and sends it through EmailJS to
+the
 student's signup address. Opening the link fills the code, verifies it
 automatically and goes to /home; typing the code on /verify-email does the
 same. The Supabase Confirm signup email template is not used while the hook is

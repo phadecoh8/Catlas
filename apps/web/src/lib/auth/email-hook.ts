@@ -17,7 +17,7 @@ const hookPayloadSchema = z.object({
   }),
   email_data: z.object({
     token: z.string()
-      .regex(/^[0-9]{6}$/),
+      .regex(/^[0-9]{6,10}$/),
     email_action_type: z.string()
       .trim()
       .min(1)

@@ -120,7 +120,8 @@ label. Bookmarks and recent searches stay on the device.
 Summarised from `docs/PRODUCT.md` (Login and session flow): Supabase Auth
 verifies email addresses, manages passwords and rotates refresh tokens for
 students and dashboard accounts. It sends signup emails through the Send Email
-Hook route, which delivers a 6-digit code and one-click link with EmailJS. The
+Hook route, which delivers a 6 to 10 digit verification code and one-click
+link with EmailJS. The
 link opens `/verify-email` with the code filled in and verifies automatically,
 then sends the student to `/home`; typing the code on the page does the same.
 Enrollment review by the school is deferred for now, so a verified student goes

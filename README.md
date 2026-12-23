@@ -61,7 +61,7 @@ get guided there on a live 2D map.
 | Founder           | Personal login                        | Sees all schools and user counts per school; creates dashboard accounts; adds faculties and departments during the demo; corrects a student's level when asked |
 
 Every user picks their **school** at login and lands in that school's own space.
-New users verify their email with a 6-digit code and a one-click link sent
+New users verify their email with a 6 to 10 digit code and a one-click link sent
 through EmailJS (Supabase Send Email Hook). Auth emails use EmailJS for now;
 notices are not built yet. Dashboard accounts (School Admin, Dean, HOD,
 committee, governor) are created by the founder and handed over with a one-time

@@ -135,7 +135,7 @@ describe('verify email form', () => {
     });
     fireEvent.change(screen.getByLabelText(/Verification code/), {
       target: {
-        value: '12a34-56',
+        value: '12a34-56-78',
       },
     });
     fireEvent.click(screen.getByRole('button', {
@@ -145,7 +145,7 @@ describe('verify email form', () => {
     await waitFor(() => {
       expect(mocks.verifyOtp).toHaveBeenCalledWith({
         email: 'student@example.com',
-        token: '123456',
+        token: '12345678',
         type: 'signup',
       });
     });
@@ -154,7 +154,7 @@ describe('verify email form', () => {
     });
   });
 
-  it('asks for a six-digit code before verifying', async () => {
+  it('asks for a verification code before verifying', async () => {
     render(<VerifyEmailForm initialCode="" initialEmail="" />);
 
     fireEvent.change(screen.getByLabelText('Email address'), {
@@ -175,7 +175,7 @@ describe('verify email form', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('alert').textContent).toContain(
-        '6-digit code',
+        'verification code',
       );
     });
     expect(mocks.verifyOtp).not.toHaveBeenCalled();

@@ -130,6 +130,35 @@ describe('auth email hook route', () => {
     });
   });
 
+  it(
+    'sends an eight-digit signup code and one-click link through EmailJS',
+    async () => {
+      const payload = buildEvent({
+        email: 'ada+test@example.com',
+        token: '65432178',
+      });
+      const response = await POST(postHook(payload));
+
+      expect(response.status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      const [, options] = fetchMock.mock.calls[0] as [
+        string,
+        RequestInit,
+      ];
+      const body = JSON.parse(String(options.body)) as {
+        template_params: {
+          verify_link: string;
+        };
+      };
+
+      expect(body.template_params.verify_link).toBe(
+        'https://mycatlas.vercel.app/verify-email'
+        + '?email=ada%2Btest%40example.com&code=65432178',
+      );
+    },
+  );
+
   it('rejects a request with an invalid signature', async () => {
     const payload = buildEvent();
     const response = await POST(postHook(payload, {

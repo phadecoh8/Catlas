@@ -4,17 +4,18 @@ import {
 import {
   getResendErrorMessage,
   getVerifyErrorMessage,
-  isSixDigitCode,
+  isVerificationCode,
   isValidEmail,
   normalizeCode,
 } from '@/lib/auth/verification';
 
 describe('verification helpers', () => {
-  it('keeps only six digits from a pasted code', () => {
-    expect(normalizeCode(' 12a-34 56 78')).toBe('123456');
-    expect(isSixDigitCode('123456')).toBe(true);
-    expect(isSixDigitCode('12345')).toBe(false);
-    expect(isSixDigitCode('12a456')).toBe(false);
+  it('keeps only digits from a pasted code up to ten digits', () => {
+    expect(normalizeCode(' 12a-34 56 78 90 12')).toBe('1234567890');
+    expect(isVerificationCode('123456')).toBe(true);
+    expect(isVerificationCode('12345678')).toBe(true);
+    expect(isVerificationCode('12345')).toBe(false);
+    expect(isVerificationCode('12a456')).toBe(false);
   });
 
   it('checks email addresses', () => {

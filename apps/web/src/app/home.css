@@ -672,7 +672,8 @@
 
 .later-class-row .place-icon,
 .search-place-row .place-icon,
-.inside-place-row .place-icon {
+.inside-place-row .place-icon,
+.nearby-row .place-icon {
   width: 40px;
   height: 40px;
   display: grid;
@@ -1902,11 +1903,18 @@
   width: 100%;
 }
 
+.building-photo,
 .building-photo-placeholder {
   height: 144px;
   margin: 8px 0 16px;
   border-radius: 8px;
   background: #9699a4;
+}
+
+.building-photo {
+  width: 100%;
+  display: block;
+  object-fit: cover;
 }
 
 .building-summary h2 {
@@ -1918,6 +1926,16 @@
   margin: 0 0 20px;
   color: var(--color-muted);
   font-size: 14px;
+}
+
+.building-summary > .building-meta {
+  margin-bottom: 10px;
+}
+
+.building-summary > .building-description {
+  margin-bottom: 20px;
+  color: var(--color-text);
+  line-height: 1.5;
 }
 
 .building-status-row {
@@ -4017,4 +4035,183 @@
   .auth-name-fields {
     grid-template-columns: 1fr;
   }
+}
+
+.bookmark-action.is-saved {
+  border-color: #80baff;
+}
+
+.inside-empty {
+  margin: 12px 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.location-state {
+  display: grid;
+  gap: 12px;
+  padding: 24px 0;
+}
+
+.location-state h2 {
+  font-size: 22px;
+}
+
+.location-state p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.location-state .outline-action {
+  width: 100%;
+  text-decoration: none;
+}
+
+.search-status-message {
+  margin: 16px 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.search-error-state {
+  display: grid;
+  gap: 10px;
+  padding: 18px 0;
+}
+
+.search-error-state h2 {
+  font-size: 18px;
+}
+
+.search-error-state p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.search-error-state .outline-action {
+  width: 100%;
+}
+
+.home-categories .category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.category-card {
+  min-height: 72px;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.category-card:hover {
+  border-color: #60a5fa;
+  transform: translateY(-1px);
+}
+
+.category-card strong {
+  font-size: 14px;
+}
+
+.category-card span {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.near-me-intro {
+  margin: 0 0 20px;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.near-me-message {
+  margin: 18px 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.near-me-state {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.near-me-state-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #1b2d40;
+  color: #80baff;
+}
+
+.near-me-state-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.near-me-state h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.near-me-state p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.near-me-state .outline-action {
+  width: 100%;
+  text-decoration: none;
+}
+
+.nearby-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nearby-row {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nearby-list li:last-child .nearby-row {
+  border-bottom: 0;
+}
+
+.nearby-distance {
+  flex: 0 0 auto;
+  color: #80baff;
+  font-size: 12px;
+  font-weight: 700;
 }

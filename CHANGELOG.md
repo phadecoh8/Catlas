@@ -7,8 +7,8 @@ Changelog, and versions follow Semantic Versioning.
 
 ### Added
 
-- Supabase Auth for every login, with small session, profile and cookie
-  modules replacing the single Auth.js file; Auth.js and `next-auth` removed
+- Supabase Auth for every login, with small session, profile and cookie modules
+  replacing the single Auth.js file; Auth.js and `next-auth` removed
 - Switched maps and routing from Google Maps to OpenStreetMap: Leaflet raster
   tiles, OSRM or OpenRouteService walking routes, and dependency-free Haversine
   distance helpers in `apps/web/src/lib/geo.ts`; added `docs/MAP.md` with the
@@ -30,6 +30,16 @@ Changelog, and versions follow Semantic Versioning.
 - VC building and location editors at `/admin/vc/buildings` and
   `/admin/vc/locations`, backed by school-scoped Next.js routes with audit
   logging, cascade deletes and signed Cloudinary photo uploads
+- Student place read side wired to the interim Supabase tables: school-scoped
+  student routes at `/api/student/places` and `/api/student/places/:id`,
+  rate-limited visitor-only guest routes at `/api/guest/places` and
+  `/api/guest/places/:id`, search with real categories, tabs and local recent
+  searches, location details with real photo and inside places, local-device
+  bookmarking, Near me sorted by device distance, and a Home pin label that
+  names the nearest building or reports denied and unavailable location states
+- Tests for the student place helpers and components, guest and student place
+  routes, search page, Near me, location card and indoor list, bookmark button
+  and Home location label
 - Tests for the code that exists: token signing and verification, password
   hashing, the error and pagination contracts, the role and auth middleware, the
   student login form, the waitlist form and the waitlist route

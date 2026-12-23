@@ -4,24 +4,32 @@ import {
   useState,
 } from 'react';
 import {
-  Check, SlidersHorizontal, X,
+  Check,
+  SlidersHorizontal,
+  X,
 } from 'lucide-react';
+import type {
+  PlaceCategorySummary,
+} from '@/lib/student/place-data';
 
-export function SearchFilters() {
+export function SearchFilters({
+  categories,
+  resultCount,
+  selectedCategory,
+  onSelectCategory,
+}: {
+  categories: PlaceCategorySummary[];
+  resultCount: number;
+  selectedCategory: string;
+  onSelectCategory: (category: string) => void;
+}) {
   const [open, setOpen] = useState(false);
-  const [placeType, setPlaceType] = useState('All places');
-  const [distance, setDistance] = useState('Any');
-  const [openNow, setOpenNow] = useState(false);
-  const [stepFree, setStepFree] = useState(true);
 
-  const placeTypes = [
-    'All places',
-    'Buildings',
-    'Classrooms',
-    'Libraries',
-    'Labs',
-  ];
-  const distances = ['Any', '5 min', '10 min'];
+  if (categories.length === 0) {
+    return null;
+  }
+
+  const resultLabel = resultCount === 1 ? 'PLACE' : 'PLACES';
 
   return (
     <>
@@ -33,7 +41,7 @@ export function SearchFilters() {
       >
         <SlidersHorizontal aria-hidden="true" />
       </button>
-      {open && (
+      {open ? (
         <div
           className="filter-overlay"
           onClick={() => setOpen(false)}
@@ -59,60 +67,37 @@ export function SearchFilters() {
             </header>
 
             <fieldset className="filter-group">
-              <legend>Place type</legend>
+              <legend>Category</legend>
               <div className="filter-options">
-                {placeTypes.map((option) => (
-                  <button
-                    aria-pressed={placeType === option}
-                    className={`filter-chip${placeType === option ? ' selected' : ''}`}
-                    key={option}
-                    onClick={() => setPlaceType(option)}
-                    type="button"
-                  >
-                    {placeType === option && <Check aria-hidden="true" />}
-                    {option}
-                  </button>
-                ))}
+                <button
+                  aria-pressed={selectedCategory === ''}
+                  className={`filter-chip${selectedCategory === '' ? ' selected' : ''}`}
+                  onClick={() => onSelectCategory('')}
+                  type="button"
+                >
+                  {selectedCategory === '' ? (
+                    <Check aria-hidden="true" />
+                  ) : null}
+                  All places
+                </button>
+                {categories.map((category) => {
+                  const selected = selectedCategory === category.name;
+
+                  return (
+                    <button
+                      aria-pressed={selected}
+                      className={`filter-chip${selected ? ' selected' : ''}`}
+                      key={category.name}
+                      onClick={() => onSelectCategory(category.name)}
+                      type="button"
+                    >
+                      {selected ? <Check aria-hidden="true" /> : null}
+                      {category.name} ({category.count})
+                    </button>
+                  );
+                })}
               </div>
             </fieldset>
-
-            <fieldset className="filter-group">
-              <legend>Walking distance</legend>
-              <div className="filter-options">
-                {distances.map((option) => (
-                  <button
-                    aria-pressed={distance === option}
-                    className={`filter-chip${distance === option ? ' selected' : ''}`}
-                    key={option}
-                    onClick={() => setDistance(option)}
-                    type="button"
-                  >
-                    {distance === option && <Check aria-hidden="true" />}
-                    {option}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="filter-toggles">
-              <label className="filter-toggle">
-                <span>Open now</span>
-                <input
-                  checked={openNow}
-                  onChange={(event) => setOpenNow(event.target.checked)}
-                  type="checkbox"
-                />
-              </label>
-              <label className="filter-toggle">
-                <span>Step-free access</span>
-                <input
-                  checked={stepFree}
-                  onChange={(event) => setStepFree(event.target.checked)}
-                  type="checkbox"
-                />
-              </label>
-              <p>Only show places with an accessible entrance.</p>
-            </div>
 
             <div className="filter-actions">
               <button
@@ -120,16 +105,11 @@ export function SearchFilters() {
                 onClick={() => setOpen(false)}
                 type="button"
               >
-                SHOW 4 PLACES
+                SHOW {resultCount} {resultLabel}
               </button>
               <button
                 className="filter-reset"
-                onClick={() => {
-                  setPlaceType('All places');
-                  setDistance('Any');
-                  setOpenNow(false);
-                  setStepFree(true);
-                }}
+                onClick={() => onSelectCategory('')}
                 type="button"
               >
                 RESET FILTERS
@@ -137,7 +117,7 @@ export function SearchFilters() {
             </div>
           </section>
         </div>
-      )}
+      ) : null}
     </>
   );
 }

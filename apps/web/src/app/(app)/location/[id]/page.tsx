@@ -1,140 +1,148 @@
 import Link from 'next/link';
 import {
+  notFound,
+} from 'next/navigation';
+import {
   ArrowLeft,
-  Bookmark,
-  ChevronRight,
-  Clock3,
-  FlaskConical,
-  Presentation,
   Route,
-  Accessibility,
 } from 'lucide-react';
+import {
+  BookmarkButton,
+} from '@/components/location/bookmark-button';
+import {
+  IndoorList,
+} from '@/components/location/indoor-list';
+import {
+  LocationCard,
+} from '@/components/location/location-card';
 import {
   ReportProblemDialog,
 } from '@/components/location/report-problem-dialog';
-
-const indoorPlaces = [
-  {
-    title: 'Room B12 · Block B',
-    details: 'Ground floor · MTE 301 classroom',
-    Icon: Presentation,
-    color: 'blue',
-    href: '/location/mte-301',
-  },
-  {
-    title: 'MTE Lab',
-    details: 'Engineering Annex · Ground floor',
-    Icon: FlaskConical,
-    color: 'orange',
-    href: '/location/mte-lab',
-  },
-];
-
-const placeContent: Record<
-  string,
-  {
-    name: string;
-    address: string;
-    note: string
-  }
-> = {
-  'faculty-engineering': {
-    name: 'Faculty of Engineering',
-    address: 'Engineering Road · Campus',
-    note: 'Main entrance faces Engineering Road.',
-  },
-  'mte-lab': {
-    name: 'MTE Lab',
-    address: 'Engineering Annex · Ground floor',
-    note: 'Laboratory details will be provided by the school.',
-  },
-  'engineering-lt': {
-    name: 'Engineering LT',
-    address: 'Ground floor · Lecture theatre',
-    note: 'Lecture theatre details will be provided by the school.',
-  },
-  'mte-301': {
-    name: 'MTE 301',
-    address: 'Engineering Block B · Room B12',
-    note: 'Classroom details will be provided by the school.',
-  },
-  'central-library': {
-    name: 'Central Library',
-    address: 'Campus location to be provided by the school.',
-    note: 'Library details will be provided by the school.',
-  },
-  'senate-house': {
-    name: 'Senate House',
-    address: 'Campus location to be provided by the school.',
-    note: 'Building details will be provided by the school.',
-  },
-};
+import {
+  getSession,
+} from '@/lib/auth/session';
+import {
+  getSupabaseAdminConfig,
+} from '@/lib/supabase/config';
+import type {
+  StudentPlaceDetail,
+} from '@/lib/student/place-data';
+import {
+  loadStudentPlaceDetail,
+} from '@/lib/student/places';
 
 export default async function LocationDetailsPage({
   params,
 }: {
   params: Promise<{
-    id: string
+    id: string;
   }>;
 }) {
   const {
     id,
   } = await params;
-  const place = placeContent[id] ?? {
-    name: 'Campus place',
-    address: 'School-provided location details',
-    note: 'Place details will be provided by the school.',
-  };
+  const session = await getSession();
+  const config = getSupabaseAdminConfig();
+  const schoolId = session?.user.role === 'student'
+    ? session.user.schoolId
+    : null;
+  let detail: StudentPlaceDetail | null = null;
+  let isNotConfigured = false;
+
+  if (!config || !schoolId) {
+    isNotConfigured = true;
+  } else {
+    const result = await loadStudentPlaceDetail(
+      config,
+      schoolId,
+      id,
+    );
+
+    if (result.ok) {
+      detail = result.detail;
+    } else if (result.error === 'not_found') {
+      notFound();
+    }
+  }
+
+  if (!detail) {
+    return (
+      <main className="app-screen location-screen">
+        <div className="detail-page-title">
+          <Link aria-label="Back to search" href="/search">
+            <ArrowLeft aria-hidden="true" />
+          </Link>
+          <h1>Building details</h1>
+        </div>
+        <section className="location-state">
+          <h2>
+            {isNotConfigured
+              ? 'Campus places are not available yet'
+              : 'This place could not be loaded'}
+          </h2>
+          <p>
+            {isNotConfigured
+              ? 'Campus place details will appear after your school sets them up.'
+              : 'Campus places are unavailable right now. Try again shortly.'}
+          </p>
+          <Link className="outline-action" href="/search">
+            SEARCH CAMPUS PLACES
+          </Link>
+        </section>
+      </main>
+    );
+  }
+
+  const {
+    place,
+    building,
+    locations,
+    indoorPlaces,
+  } = detail;
+  const buildingNote = place.kind === 'location'
+    && building.description
+    && building.description !== place.description
+    ? building.description
+    : '';
 
   return (
     <main className="app-screen location-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to search" href="/search"><ArrowLeft /></Link>
+        <Link aria-label="Back to search" href="/search">
+          <ArrowLeft aria-hidden="true" />
+        </Link>
         <h1>Building details</h1>
       </div>
 
-      <div aria-label="Building photo placeholder" className="building-photo-placeholder" />
-      <section className="building-summary">
-        <h2>{place.name}</h2>
-        <p>{place.address}</p>
-        <div className="building-status-row">
-          <span className="open-badge">OPEN NOW</span>
-          <span className="detail-pill"><Clock3 />Closes at 18:00</span>
-        </div>
-        <div className="building-status-row">
-          <span className="detail-pill"><Route />280 m · 4 min walk</span>
-          <span className="detail-pill"><Accessibility />Step-free entry</span>
-        </div>
-      </section>
+      <LocationCard place={place} />
 
-      <section aria-labelledby="inside-heading" className="inside-building-section">
+      <section
+        aria-labelledby="inside-heading"
+        className="inside-building-section"
+      >
         <h2 id="inside-heading">Inside this building</h2>
-        <div className="inside-place-list">
-          {indoorPlaces.map(({
-            title, details, Icon, color, href,
-          }) => (
-            <Link className="inside-place-row" href={href} key={title}>
-              <span className={`place-icon ${color}`}><Icon aria-hidden="true" /></span>
-              <span className="place-copy">
-                <strong>{title}</strong>
-                <span>{details}</span>
-              </span>
-              <ChevronRight aria-hidden="true" />
-            </Link>
-          ))}
-        </div>
+        <IndoorList
+          indoorPlaces={indoorPlaces}
+          locations={locations}
+        />
       </section>
 
       <div className="detail-actions">
-        <Link className="primary-action" href={`/navigate/${id}`}>
-          <Route aria-hidden="true" />GET DIRECTIONS
-        </Link>
-        <button className="outline-action" type="button">
-          <Bookmark aria-hidden="true" />SAVE PLACE
-        </button>
-        <ReportProblemDialog locationId={id} />
+        {place.lat !== null && place.lng !== null ? (
+          <Link
+            className="primary-action"
+            href={`/navigate/${place.id}`}
+          >
+            <Route aria-hidden="true" />
+            GET DIRECTIONS
+          </Link>
+        ) : null}
+        <BookmarkButton placeId={place.id} />
+        <ReportProblemDialog locationId={place.id} />
       </div>
-      <p className="building-note">{place.note}</p>
+      {buildingNote ? (
+        <p className="building-note">{buildingNote}</p>
+      ) : null}
     </main>
   );
 }

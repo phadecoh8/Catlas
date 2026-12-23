@@ -11,286 +11,224 @@ import {
   CalmCat,
 } from '@/components/cats/calm-cat';
 import {
-  BookOpen,
-  Bookmark,
-  Building2,
-  Check,
-  ChevronRight,
-  FlaskConical,
-  Presentation,
-  Search as SearchIcon,
-  type LucideIcon,
-} from 'lucide-react';
+  placeIconFor,
+} from '@/components/location/place-icon';
 import {
   SearchFilters,
 } from '@/components/search/search-filters';
+import {
+  Check,
+  ChevronRight,
+  Clock3,
+  Search as SearchIcon,
+} from 'lucide-react';
+import {
+  fetchStudentPlaces,
+} from '@/lib/student/client';
+import {
+  filterStudentPlaces,
+  groupCategories,
+  placeDetails,
+  type StudentPlace,
+  type StudentPlaceTab,
+} from '@/lib/student/place-data';
+import {
+  addRecentSearch,
+  readRecentSearches,
+  writeRecentSearches,
+} from '@/lib/student/recent-searches';
 
-type SearchPlace = {
-  name: string;
-  details: string;
-  href: string;
-  color: string;
-  Icon: LucideIcon;
-};
-
-const places: SearchPlace[] = [
-  {
-    name: 'Faculty of Engineering',
-    details: 'Faculty building · Engineering Road',
-    href: '/location/faculty-engineering',
-    color: 'blue',
-    Icon: Building2,
-  },
-  {
-    name: 'MTE Lab',
-    details: 'Laboratory · Engineering Annex',
-    href: '/location/mte-lab',
-    color: 'orange',
-    Icon: FlaskConical,
-  },
-  {
-    name: 'Engineering LT',
-    details: 'Lecture theatre · Ground floor',
-    href: '/location/engineering-lt',
-    color: 'purple',
-    Icon: Presentation,
-  },
-  {
-    name: 'MTE 301',
-    details: 'Course · Engineering Block B, B12',
-    href: '/location/mte-301',
-    color: 'blue',
-    Icon: BookOpen,
-  },
-  {
-    name: 'Central Library',
-    details: 'Library services',
-    href: '/location/central-library',
-    color: 'purple',
-    Icon: BookOpen,
-  },
-  {
-    name: 'Senate House',
-    details: 'Administration',
-    href: '/location/senate-house',
-    color: 'blue',
-    Icon: Building2,
-  },
-  {
-    name: 'Mechanical Workshop',
-    details: 'Faculty of Engineering',
-    href: '/location/mte-lab',
-    color: 'orange',
-    Icon: FlaskConical,
-  },
+const TABS: StudentPlaceTab[] = [
+  'All',
+  'Buildings',
+  'Rooms',
 ];
 
-const recentSearches = [
-  {
-    name: 'Mechatronics Lab',
-    details: 'Faculty of Engineering',
-    href: '/location/mte-lab',
-  },
-  {
-    name: 'Engineering LT',
-    details: 'Faculty of Engineering',
-    href: '/location/engineering-lt',
-  },
-  {
-    name: 'Mechanical Workshop',
-    details: 'Faculty of Engineering',
-    href: '/search?query=Mechanical%20Workshop',
-  },
-];
-
-const mostBookmarked = [
-  {
-    name: 'Central Library',
-    details: 'Library services',
-    href: '/location/central-library',
-  },
-  {
-    name: 'Senate House',
-    details: 'Administration',
-    href: '/location/senate-house',
-  },
-  {
-    name: 'Faculty of Engineering',
-    details: 'Faculty of Engineering',
-    href: '/location/faculty-engineering',
-  },
-];
-
-const fuzzyResults = [
-  {
-    name: 'Mechatronics Lab',
-    details: 'Faculty of Engineering',
-    href: '/location/mte-lab',
-  },
-  {
-    name: 'Mechanical Engineering',
-    details: 'Faculty of Engineering',
-    href: '/location/faculty-engineering',
-  },
-  {
-    name: 'Mechatronics Workshop',
-    details: 'Faculty of Engineering',
-    href: '/location/mte-lab',
-  },
-];
-
-function getResults(query: string) {
-  const normalizedQuery = query.trim().toLowerCase();
-
-  if (normalizedQuery === 'engineering') {
-    return places.slice(0, 4);
-  }
-
-  return places.filter((place) => {
-    return (
-      place.name.toLowerCase().includes(normalizedQuery) ||
-      place.details.toLowerCase().includes(normalizedQuery)
-    );
-  });
-}
+const CAMPUS_PLACE_PREVIEW_COUNT = 6;
 
 function SearchPlaceRow({
   place,
+  onOpen,
 }: {
-  place: SearchPlace
+  place: StudentPlace;
+  onOpen: () => void;
 }) {
-  const Icon = place.Icon;
+  const {
+    Icon, tone,
+  } = placeIconFor(
+    `${place.category} ${place.name}`,
+    place.kind,
+  );
 
   return (
-    <Link className="search-place-row" href={place.href}>
-      <span className={`place-icon ${place.color}`}>
+    <Link
+      className="search-place-row"
+      href={`/location/${place.id}`}
+      onClick={onOpen}
+    >
+      <span className={`place-icon ${tone}`}>
         <Icon aria-hidden="true" />
       </span>
       <span className="place-copy">
         <span className="place-name">{place.name}</span>
-        <span className="place-details">{place.details}</span>
+        <span className="place-details">{placeDetails(place)}</span>
       </span>
       <ChevronRight aria-hidden="true" className="place-chevron" />
     </Link>
   );
 }
 
-function SearchStart({
-  onClearRecent,
-  onSelectSearch,
-  recent,
+function SearchErrorState({
+  message,
+  onRetry,
 }: {
+  message: string;
+  onRetry: () => void;
+}) {
+  return (
+    <section className="search-error-state" role="alert">
+      <h2>Could not load places</h2>
+      <p>{message}</p>
+      <button
+        className="outline-action"
+        onClick={onRetry}
+        type="button"
+      >
+        TRY AGAIN
+      </button>
+    </section>
+  );
+}
+
+function SearchStart({
+  errorMessage,
+  onClearRecent,
+  onOpenPlace,
+  onRetry,
+  onSelectSearch,
+  places,
+  recent,
+  status,
+}: {
+  errorMessage: string;
   onClearRecent: () => void;
+  onOpenPlace: () => void;
+  onRetry: () => void;
   onSelectSearch: (query: string) => void;
-  recent: typeof recentSearches;
+  places: StudentPlace[];
+  recent: string[];
+  status: 'loading' | 'ready' | 'error';
 }) {
   return (
     <div className="search-start-content">
       <section aria-labelledby="recent-searches-heading">
         <div className="search-start-heading">
           <h2 id="recent-searches-heading">Recent searches</h2>
-          <button onClick={onClearRecent} type="button">Clear</button>
+          {recent.length > 0 ? (
+            <button onClick={onClearRecent} type="button">Clear</button>
+          ) : null}
         </div>
-        <div className="search-start-list">
-          {recent.map((place) => (
-            <button
-              className="search-start-row"
-              key={place.name}
-              onClick={() => onSelectSearch(place.name)}
-              type="button"
-            >
-              <span aria-hidden="true" className="search-list-thumbnail" />
-              <span className="search-start-copy">
-                <strong>{place.name}</strong>
-                <span>{place.details}</span>
-              </span>
-              <Bookmark aria-hidden="true" className="search-start-bookmark" />
-            </button>
-          ))}
-        </div>
+        {recent.length > 0 ? (
+          <div className="search-start-list">
+            {recent.map((term) => (
+              <button
+                className="search-start-row"
+                key={term}
+                onClick={() => onSelectSearch(term)}
+                type="button"
+              >
+                <span
+                  aria-hidden="true"
+                  className="search-list-thumbnail"
+                />
+                <span className="search-start-copy">
+                  <strong>{term}</strong>
+                  <span>Recent search</span>
+                </span>
+                <Clock3
+                  aria-hidden="true"
+                  className="search-start-bookmark"
+                />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="search-status-message">
+            Your recent searches will appear here.
+          </p>
+        )}
       </section>
 
       <section
-        aria-labelledby="most-bookmarked-heading"
+        aria-labelledby="campus-places-heading"
         className="most-bookmarked-section"
       >
-        <h2 id="most-bookmarked-heading">Most bookmarked</h2>
-        <div className="search-start-list">
-          {mostBookmarked.map((place) => (
-            <Link
-              className="search-start-row"
-              href={place.href}
-              key={place.name}
-            >
-              <span aria-hidden="true" className="search-list-thumbnail" />
-              <span className="search-start-copy">
-                <strong>{place.name}</strong>
-                <span>{place.details}</span>
-              </span>
-              <Bookmark
-                aria-hidden="true"
-                className="search-start-bookmark is-saved"
-                fill="currentColor"
-              />
-            </Link>
-          ))}
-        </div>
+        <h2 id="campus-places-heading">Campus places</h2>
+        {status === 'loading' ? (
+          <p className="search-status-message">
+            Loading campus places...
+          </p>
+        ) : null}
+        {status === 'error' ? (
+          <SearchErrorState
+            message={errorMessage}
+            onRetry={onRetry}
+          />
+        ) : null}
+        {status === 'ready' && places.length === 0 ? (
+          <p className="search-status-message">
+            Your school has not added campus places yet.
+          </p>
+        ) : null}
+        {status === 'ready' && places.length > 0 ? (
+          <div className="search-start-list">
+            {places
+              .slice(0, CAMPUS_PLACE_PREVIEW_COUNT)
+              .map((place) => (
+                <Link
+                  className="search-start-row"
+                  href={`/location/${place.id}`}
+                  key={place.id}
+                  onClick={onOpenPlace}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="search-list-thumbnail"
+                  />
+                  <span className="search-start-copy">
+                    <strong>{place.name}</strong>
+                    <span>{placeDetails(place)}</span>
+                  </span>
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="search-start-bookmark"
+                  />
+                </Link>
+              ))}
+          </div>
+        ) : null}
       </section>
     </div>
   );
 }
 
-function FuzzySearchResults({
-  query,
+function SearchEmptyState({
+  hasPlaces,
 }: {
-  query: string
+  hasPlaces: boolean;
 }) {
-  const suggestion = 'Mechatronics Lab';
-  const isSuggested = suggestion.toLowerCase().includes(query.toLowerCase());
-
-  return (
-    <>
-      {isSuggested ? (
-        <p className="search-typo-suggestion">
-          Did you mean: <strong>{suggestion}</strong>
-        </p>
-      ) : null}
-      <section aria-labelledby="fuzzy-results-heading">
-        <div className="search-results-heading">
-          <h2 id="fuzzy-results-heading">Results</h2>
-          <span>{fuzzyResults.length} PLACES</span>
-        </div>
-        <div className="search-compact-list">
-          {fuzzyResults.map((place) => (
-            <Link
-              className="search-compact-row"
-              href={place.href}
-              key={place.name}
-            >
-              <span aria-hidden="true" className="search-list-thumbnail" />
-              <span className="search-start-copy">
-                <strong>{place.name}</strong>
-                <span>{place.details}</span>
-              </span>
-              <Bookmark aria-hidden="true" className="search-start-bookmark" />
-            </Link>
-          ))}
-        </div>
-      </section>
-    </>
-  );
-}
-
-function SearchNotFound() {
   return (
     <section className="search-empty-state">
-      <CalmCat
-        className="search-empty-avatar"
-        size={96}
-      />
-      <h2>No place found</h2>
-      <p>Check the spelling or try a building name</p>
-      <Link href="/settings/feedback">Report a missing place</Link>
+      <CalmCat className="search-empty-avatar" size={96} />
+      <h2>{hasPlaces ? 'No place found' : 'No campus places yet'}</h2>
+      <p>
+        {hasPlaces
+          ? 'Check the spelling or try a building name'
+          : 'Your school has not added campus places yet.'}
+      </p>
+      <Link href="/settings/feedback">
+        {hasPlaces ? 'Report a missing place' : 'Send feedback'}
+      </Link>
     </section>
   );
 }
@@ -298,30 +236,120 @@ function SearchNotFound() {
 export function SearchPage({
   initialQuery,
 }: {
-  initialQuery: string
+  initialQuery: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
-  const [recent, setRecent] = useState(recentSearches);
-  const [activeTab, setActiveTab] = useState('All');
+  const [activeTab, setActiveTab] = useState<StudentPlaceTab>('All');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [places, setPlaces] = useState<StudentPlace[]>([]);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading',
+  );
+  const [errorMessage, setErrorMessage] = useState('');
+  const [recent, setRecent] = useState<string[]>([]);
+  const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
     setQuery(initialQuery);
   }, [initialQuery]);
 
-  const results = useMemo(() => getResults(query), [query]);
-  const isStart = query.trim().length === 0;
-  const isFuzzy = query.trim().toLowerCase()
-    .startsWith('mecha');
-  const isDefaultResults = query.trim().toLowerCase() === 'engineering';
-  const isNotFound = !isStart && !isFuzzy && results.length === 0;
+  useEffect(() => {
+    setRecent(readRecentSearches());
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    setStatus('loading');
+    setErrorMessage('');
+
+    fetchStudentPlaces()
+      .then((result) => {
+        if (cancelled) {
+          return;
+        }
+
+        if (result.ok) {
+          setPlaces(result.places);
+          setStatus('ready');
+          return;
+        }
+
+        setErrorMessage(result.message);
+        setStatus('error');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadToken]);
+
+  const categories = useMemo(() => {
+    return groupCategories(
+      places.filter((place) => {
+        return place.kind === 'location';
+      }),
+    );
+  }, [places]);
+
+  const results = useMemo(() => {
+    return filterStudentPlaces(
+      places,
+      query,
+      activeTab,
+      selectedCategory,
+    );
+  }, [
+    activeTab,
+    places,
+    query,
+    selectedCategory,
+  ]);
+
+  const trimmedQuery = query.trim();
+  const isStart = trimmedQuery.length === 0;
+
+  function rememberSearch(term: string) {
+    setRecent((current) => {
+      const next = addRecentSearch(current, term);
+
+      writeRecentSearches(next);
+      return next;
+    });
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (trimmedQuery) {
+      rememberSearch(trimmedQuery);
+    }
   }
 
-  function clearSearch() {
-    setQuery('');
+  function handleSelectSearch(term: string) {
+    setQuery(term);
+    setActiveTab('All');
+    rememberSearch(term);
   }
+
+  function handleOpenPlace() {
+    if (trimmedQuery) {
+      rememberSearch(trimmedQuery);
+    }
+  }
+
+  function handleClearRecent() {
+    setRecent([]);
+    writeRecentSearches([]);
+  }
+
+  function handleRetry() {
+    setReloadToken((current) => current + 1);
+  }
+
+  const showFilters = !isStart
+    && status === 'ready'
+    && categories.length > 0;
 
   return (
     <main className="app-screen search-screen">
@@ -337,94 +365,93 @@ export function SearchPage({
             placeholder="Search buildings, rooms or courses"
             value={query}
           />
-          {query && !isFuzzy && !isNotFound ? (
+          {query ? (
             <button
               aria-label="Clear search"
-              onClick={clearSearch}
+              onClick={() => setQuery('')}
               type="button"
             >
               ×
             </button>
           ) : null}
         </label>
-        {!isStart && !isFuzzy && !isNotFound ? <SearchFilters /> : null}
+        {showFilters ? (
+          <SearchFilters
+            categories={categories}
+            onSelectCategory={setSelectedCategory}
+            resultCount={results.length}
+            selectedCategory={selectedCategory}
+          />
+        ) : null}
       </form>
 
       {isStart ? (
         <SearchStart
-          onClearRecent={() => setRecent([])}
-          onSelectSearch={setQuery}
+          errorMessage={errorMessage}
+          onClearRecent={handleClearRecent}
+          onOpenPlace={handleOpenPlace}
+          onRetry={handleRetry}
+          onSelectSearch={handleSelectSearch}
+          places={places}
           recent={recent}
+          status={status}
         />
       ) : null}
 
-      {isFuzzy ? <FuzzySearchResults query={query.trim()} /> : null}
+      {!isStart && status === 'loading' ? (
+        <p className="search-status-message">Loading campus places...</p>
+      ) : null}
 
-      {isNotFound ? <SearchNotFound /> : null}
+      {!isStart && status === 'error' ? (
+        <SearchErrorState
+          message={errorMessage}
+          onRetry={handleRetry}
+        />
+      ) : null}
 
-      {!isStart && !isFuzzy && !isNotFound ? (
+      {!isStart && status === 'ready' ? (
         <>
           <div aria-label="Search categories" className="search-tabs">
-            {[
-              {
-                label: 'All',
-              },
-              {
-                label: 'Buildings',
-              },
-              {
-                label: 'Rooms',
-              },
-            ].map(({
-              label,
-            }) => (
+            {TABS.map((tab) => (
               <button
-                aria-current={activeTab === label ? 'page' : undefined}
-                className={`search-tab${activeTab === label ? ' selected' : ''}`}
-                key={label}
-                onClick={() => setActiveTab(label)}
+                aria-current={activeTab === tab ? 'page' : undefined}
+                className={
+                  `search-tab${activeTab === tab ? ' selected' : ''}`
+                }
+                key={tab}
+                onClick={() => setActiveTab(tab)}
                 type="button"
               >
-                {activeTab === label ? <Check aria-hidden="true" /> : null}
-                {label}
+                {activeTab === tab ? <Check aria-hidden="true" /> : null}
+                {tab}
               </button>
             ))}
           </div>
 
-          <section
-            aria-labelledby="results-heading"
-            className="search-results-section"
-          >
-            <div className="search-results-heading">
-              <h2 id="results-heading">Results</h2>
-              <span>{results.length} PLACES</span>
-            </div>
-            <div className="search-place-list">
-              {results.map((place) => (
-                <SearchPlaceRow key={place.name} place={place} />
-              ))}
-            </div>
-          </section>
-
-          {isDefaultResults ? (
+          {results.length === 0 ? (
+            <SearchEmptyState hasPlaces={places.length > 0} />
+          ) : (
             <section
-              aria-labelledby="find-way-heading"
-              className="find-way-section"
+              aria-labelledby="results-heading"
+              className="search-results-section"
             >
-              <h2 id="find-way-heading">Find your way</h2>
-              <p>Search a course code, room or campus landmark.</p>
-              <div className="suggestion-list">
-                <button onClick={() => setQuery('Central Library')} type="button">
-                  <SearchIcon aria-hidden="true" />
-                  Central Library
-                </button>
-                <button onClick={() => setQuery('Senate House')} type="button">
-                  <SearchIcon aria-hidden="true" />
-                  Senate House
-                </button>
+              <div className="search-results-heading">
+                <h2 id="results-heading">Results</h2>
+                <span>
+                  {results.length} {results.length === 1 ? 'PLACE' : 'PLACES'}
+                </span>
+              </div>
+              <div className="search-place-list">
+                {results.map((place) => (
+                  <SearchPlaceRow
+                    key={place.id}
+                    onOpen={handleOpenPlace}
+                    place={place}
+                  />
+                ))}
               </div>
             </section>
-          ) : null}
+          )}
         </>
       ) : null}
     </main>

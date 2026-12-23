@@ -446,6 +446,16 @@ catlas/
 │       │   │   │   │   │   └── route.ts
 │       │   │   │   │   └── waitlist/
 │       │   │   │   │       └── route.ts
+│       │   │   │   ├── guest/
+│       │   │   │   │   └── places/
+│       │   │   │   │       ├── [id]/
+│       │   │   │   │       │   └── route.ts
+│       │   │   │   │       └── route.ts
+│       │   │   │   ├── student/
+│       │   │   │   │   └── places/
+│       │   │   │   │       ├── [id]/
+│       │   │   │   │       │   └── route.ts
+│       │   │   │   │       └── route.ts
 │       │   │   │   └── waitlist/
 │       │   │   │       └── route.ts
 │       │   │   ├── guest/
@@ -499,6 +509,8 @@ catlas/
 │       │   │   │   └── next-class-button.tsx
 │       │   │   ├── feedback/
 │       │   │   │   └── feedback-form.tsx
+│       │   │   ├── home/
+│       │   │   │   └── home-location-line.tsx
 │       │   │   ├── landing/
 │       │   │   │   ├── about.tsx
 │       │   │   │   ├── faq.tsx
@@ -527,6 +539,7 @@ catlas/
 │       │   │   │   ├── bookmark-button.tsx
 │       │   │   │   ├── indoor-list.tsx
 │       │   │   │   ├── location-card.tsx
+│       │   │   │   ├── place-icon.tsx
 │       │   │   │   └── report-problem-dialog.tsx
 │       │   │   ├── map/
 │       │   │   │   ├── arrival-message.tsx
@@ -535,6 +548,8 @@ catlas/
 │       │   │   │   ├── map-view.tsx
 │       │   │   │   ├── off-trail-banner.tsx
 │       │   │   │   └── route-trail.tsx
+│       │   │   ├── near-me/
+│       │   │   │   └── near-me-page.tsx
 │       │   │   ├── notifications/
 │       │   │   │   └── notification-list.tsx
 │       │   │   ├── search/
@@ -542,6 +557,8 @@ catlas/
 │       │   │   │   ├── filter-chips.tsx
 │       │   │   │   ├── recent-searches.tsx
 │       │   │   │   ├── search-box.tsx
+│       │   │   │   ├── search-filters.tsx
+│       │   │   │   ├── search-page.tsx
 │       │   │   │   └── search-results.tsx
 │       │   │   ├── settings/
 │       │   │   │   ├── account-form.tsx
@@ -580,6 +597,9 @@ catlas/
 │       │   │   ├── use-reduced-motion.ts
 │       │   │   └── use-theme.ts
 │       │   ├── lib/
+│       │   │   ├── api/
+│       │   │   │   ├── errors.ts
+│       │   │   │   └── rate-limit.ts
 │       │   │   ├── api-client.ts
 │       │   │   ├── auth/
 │       │   │   │   ├── client.ts
@@ -597,6 +617,15 @@ catlas/
 │       │   │   │   ├── config.ts
 │       │   │   │   ├── proxy.ts
 │       │   │   │   └── server.ts
+│       │   │   ├── student/
+│       │   │   │   ├── bookmarks.ts
+│       │   │   │   ├── client.ts
+│       │   │   │   ├── guest-route.ts
+│       │   │   │   ├── place-data.ts
+│       │   │   │   ├── places.ts
+│       │   │   │   ├── recent-searches.ts
+│       │   │   │   ├── route.ts
+│       │   │   │   └── storage.ts
 │       │   │   ├── utils.ts
 │       │   │   └── validation.ts
 │       │   ├── styles/
@@ -608,10 +637,16 @@ catlas/
 │       ├── tests/
 │       │   ├── auth-helpers.test.ts
 │       │   ├── geo.test.ts
+│       │   ├── home-location-line.test.tsx
 │       │   ├── landing-page.test.tsx
+│       │   ├── location-components.test.tsx
 │       │   ├── login-form.test.tsx
+│       │   ├── near-me-page.test.tsx
 │       │   ├── newsletter-form.test.tsx
 │       │   ├── offline-cache.test.ts
+│       │   ├── search-page.test.tsx
+│       │   ├── student-place-data.test.ts
+│       │   ├── student-places-routes.test.ts
 │       │   ├── waitlist-form.test.tsx
 │       │   └── waitlist-route.test.ts
 │       ├── .env.example
@@ -656,15 +691,22 @@ Notes:
 
 - `apps/web/src/components/landing/landing-page.tsx` composes the landing page;
   the waitlist page (`join`) and its Supabase route are in the same app.
-- Admin sign-in lives at `apps/web/src/app/meh/login/` with
-  `AdminLoginForm`; dashboard pages live under `apps/web/src/app/admin/` and
-  shared admin components in `apps/web/src/components/admin/`. Server handlers
-  are under `apps/web/src/app/api/` (including `auth`, `admin/students`,
+- Admin sign-in lives at `apps/web/src/app/meh/login/` with `AdminLoginForm`;
+  dashboard pages live under `apps/web/src/app/admin/` and shared admin
+  components in `apps/web/src/components/admin/`. Server handlers are under
+  `apps/web/src/app/api/` (including `auth`, `admin/students`,
   `admin/buildings`, `admin/locations`, `admin/uploads` and `founder`). The VC
-  building and location editors use `building-editor.tsx`,
-  `location-editor.tsx` and `place-photo-field.tsx`; server helpers live in
-  `apps/web/src/lib/admin/` and Cloudinary signing in
-  `apps/web/src/lib/cloudinary/`.
+  building and location editors use `building-editor.tsx`, `location-editor.tsx`
+  and `place-photo-field.tsx`; server helpers live in `apps/web/src/lib/admin/`
+  and Cloudinary signing in `apps/web/src/lib/cloudinary/`.
+- Student place reads use `/api/student/places` and the public, rate-limited
+  `/api/guest/places`. Their Supabase loaders and client-safe helpers live in
+  `apps/web/src/lib/student/`, with shared errors and rate limiting in
+  `apps/web/src/lib/api/`. The search page (`search-page.tsx`,
+  `search-filters.tsx`), Near me (`near-me-page.tsx`), Home location label
+  (`home-location-line.tsx`) and location pieces (`location-card.tsx`,
+  `indoor-list.tsx`, `bookmark-button.tsx`, `place-icon.tsx`) read real school
+  data. Bookmarks and recent searches stay in the browser's `localStorage`.
 - `apps/web/supabase/schema.sql` creates the separate Supabase tables for
   waitlist entries, school choices, auth profiles, the `audit_log` and the
   interim buildings, locations and indoor places. Supabase Auth owns user

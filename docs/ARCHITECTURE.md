@@ -58,8 +58,11 @@ navigate page only, with the OSM attribution kept visible.
   using server-only keys. Next.js reads waitlist entries with server-side
   `fetch` and a server-only Supabase secret key. Legacy anon and service-role
   keys are supported as fallbacks. The project also holds the interim buildings,
-  locations and indoor places used by the VC dashboard and student app until
-  the Express API is set up.
+  locations and indoor places used by the VC dashboard and student app until the
+  Express API is set up. Next.js route handlers read those tables for the
+  student app: student reads require a signed-in student session and filter by
+  the session's school, while public guest reads require a school ID, are rate
+  limited and return only visitor-accessible locations.
 - **Jobs:** level rollover, session lock, graduation recommendation, reminders,
   retention cleanup. All are safe to run twice.
 - **Images:** stored on Cloudinary. The database keeps the `public_id` and URL.
@@ -99,6 +102,14 @@ separate databases:
    trail" and draws a new route.
 6. On arrival, the congratulations message appears with the happy cat.
 
+Until the Express API is set up, the student read side runs on Next.js route
+handlers and Supabase tables. Search queries the signed-in student's school
+places, the location page shows the real building photo, details, rooms and
+indoor places, and Near me sorts buildings by distance from the device after
+location permission. The Home pin label also follows the device location,
+choosing the nearest building with coordinates or a neutral current-location
+label. Bookmarks and recent searches stay on the device.
+
 ## Login and sessions
 
 Summarised from `docs/PRODUCT.md` (Login and session flow): Supabase Auth
@@ -110,8 +121,8 @@ then sends the student to `/home`; typing the code on the page does the same.
 Enrollment review by the school is deferred for now, so a verified student goes
 straight to the student home page. `@supabase/ssr` keeps the session in httpOnly
 cookies and refreshes it in the proxy. Dashboard roles sign in at `/meh/login`;
-student accounts are rejected and pointed to `/login`. Dashboard accounts with
-a temporary password must change it at `/change-password` before continuing.
+student accounts are rejected and pointed to `/login`. Dashboard accounts with a
+temporary password must change it at `/change-password` before continuing.
 Server route handlers check role and scope on business requests. Student routes
 require a signed-in student session; visitors do not log in and use public,
 rate-limited guest endpoints.

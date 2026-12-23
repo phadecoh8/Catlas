@@ -5,6 +5,8 @@ import {
   it,
 } from 'vitest';
 import {
+  CAMPUS_REFERENCE_COORDINATE,
+  DEFAULT_COORDINATE_MAP_VIEW,
   DEFAULT_OSM_TILE_URL,
   OSM_ATTRIBUTION,
   getOsmTileUrl,
@@ -46,5 +48,15 @@ describe('osm map helpers', () => {
   it('keeps the OpenStreetMap attribution visible', () => {
     expect(OSM_ATTRIBUTION).toContain('OpenStreetMap');
     expect(OSM_ATTRIBUTION).toContain('openstreetmap.org/copyright');
+  });
+
+  it('centres on the FUOYE Ikole campus coordinate by default', () => {
+    expect(CAMPUS_REFERENCE_COORDINATE).toEqual({
+      lat: 7.7915,
+      lng: 5.5087,
+    });
+    expect(DEFAULT_COORDINATE_MAP_VIEW).toMatchObject(
+      CAMPUS_REFERENCE_COORDINATE,
+    );
   });
 });

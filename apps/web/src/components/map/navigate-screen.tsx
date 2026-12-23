@@ -11,6 +11,7 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   Clock3,
+  MapPin,
   Navigation,
   RotateCcw,
   WifiOff,
@@ -19,7 +20,9 @@ import {
   CoordinateMapPicker,
 } from '@/components/admin/coordinate-map-picker';
 import {
+  WEAK_GPS_ACCURACY_METRES,
   useGeolocation,
+  type GeoPosition,
   type GeolocationStatus,
 } from '@/hooks/use-geolocation';
 import {
@@ -77,6 +80,23 @@ const MapView = dynamic(
 export const ROUTE_FALLBACK_MESSAGE =
   'A walking route is unavailable right now, so showing straight-line '
   + 'distance and compass direction to the destination.';
+
+export const MAX_LIVE_START_DISTANCE_METRES = 25_000;
+
+export function isUsableLiveLocation(
+  point: GeoPosition | null,
+  destination: Coordinate,
+): boolean {
+  if (
+    point === null
+    || point.accuracy > WEAK_GPS_ACCURACY_METRES
+  ) {
+    return false;
+  }
+
+  return distanceInMetres(point, destination)
+    <= MAX_LIVE_START_DISTANCE_METRES;
+}
 
 const COMPASS_POINTS = [
   'north',
@@ -487,6 +507,7 @@ function NavigateExperience({
   const [isClientReady, setIsClientReady] = useState(false);
   const [mapUnlocked, setMapUnlocked] = useState(false);
   const [manualStart, setManualStart] = useState<Coordinate | null>(null);
+  const [isStartPickerOpen, setIsStartPickerOpen] = useState(false);
   const [route, setRoute] = useState<Coordinate[] | null>(null);
   const [routeStatus, setRouteStatus] = useState<RouteStatus>('idle');
   const [routeMessage, setRouteMessage] = useState('');
@@ -499,8 +520,18 @@ function NavigateExperience({
 
   const mapActive = isClientReady && (!lowData || mapUnlocked);
   const geo = useGeolocation(mapActive);
-  const startCoordinate = manualStart ?? geo.point ?? null;
-  const livePoint = manualStart ? null : geo.point;
+  const devicePoint = geo.status === 'ready' ? geo.point : null;
+  const isDevicePointFar = devicePoint !== null
+    && distanceInMetres(devicePoint, destination)
+      > MAX_LIVE_START_DISTANCE_METRES;
+  const isDeviceLocationUsable = devicePoint !== null
+    && !geo.isWeak
+    && isUsableLiveLocation(devicePoint, destination);
+  const startCoordinate = manualStart
+    ?? (isDeviceLocationUsable ? devicePoint : null);
+  const livePoint = manualStart
+    ? null
+    : (isDeviceLocationUsable ? devicePoint : null);
   const startLat = startCoordinate?.lat ?? null;
   const startLng = startCoordinate?.lng ?? null;
   const destinationLat = destination.lat;
@@ -611,12 +642,14 @@ function NavigateExperience({
 
   function handlePickStart(coordinate: Coordinate) {
     setManualStart(coordinate);
+    setIsStartPickerOpen(false);
     routeStartedRef.current = true;
     void requestWalkingRoute(coordinate, destination);
   }
 
   function handleUseDeviceLocation() {
     setManualStart(null);
+    setIsStartPickerOpen(false);
     routeStartedRef.current = false;
     setRoute(null);
     setRouteStatus('idle');
@@ -638,15 +671,53 @@ function NavigateExperience({
       bearingInDegrees(startCoordinate, destination),
     )
     : '';
-  const notice = mapActive ? locationNotice(geo.status) : null;
-  const showStartPicker = mapActive && (
-    geo.status === 'denied'
-    || geo.status === 'timeout'
-    || geo.status === 'unavailable'
-    || geo.status === 'unsupported'
-    || manualStart !== null
+  const needsManualStart = mapActive
+    && manualStart === null
+    && (
+      geo.status === 'denied'
+      || geo.status === 'timeout'
+      || geo.status === 'unavailable'
+      || geo.status === 'unsupported'
+      || (
+        geo.status === 'ready'
+        && devicePoint !== null
+        && !isDeviceLocationUsable
+      )
+    );
+  const baseNotice = mapActive ? locationNotice(geo.status) : null;
+  const notice = baseNotice ?? (
+    needsManualStart
+      ? {
+        title: isDevicePointFar
+          ? 'Device location is not near campus'
+          : 'Device location is approximate',
+        description: isDevicePointFar
+          ? 'Your browser reported a position far from this destination, '
+            + 'so it was not used as your walking start. Set where you are '
+            + 'now below, or try location again.'
+          : 'Your browser location is not accurate enough to start walking '
+            + 'directions. Set where you are now below, or try location '
+            + 'again.',
+      }
+      : null
   );
+  const showStartPicker = mapActive && isStartPickerOpen;
   const visibleRoute = routeStatus === 'fallback' ? null : route;
+
+  useEffect(() => {
+    if (needsManualStart) {
+      setIsStartPickerOpen(true);
+      return;
+    }
+
+    if (manualStart === null && isDeviceLocationUsable) {
+      setIsStartPickerOpen(false);
+    }
+  }, [
+    isDeviceLocationUsable,
+    manualStart,
+    needsManualStart,
+  ]);
 
   return (
     <main
@@ -707,8 +778,26 @@ function NavigateExperience({
             destination={destination}
             destinationLabel={place.name}
             origin={startCoordinate}
+            originAccuracy={
+              !manualStart && isDeviceLocationUsable
+                ? devicePoint?.accuracy ?? null
+                : null
+            }
             route={visibleRoute}
           />
+          <button
+            aria-expanded={isStartPickerOpen}
+            className="outline-action map-start-toggle"
+            onClick={() => setIsStartPickerOpen((current) => !current)}
+            type="button"
+          >
+            <MapPin aria-hidden="true" />
+            {isStartPickerOpen
+              ? 'HIDE START OPTIONS'
+              : manualStart !== null || isDeviceLocationUsable
+                ? 'CHANGE START'
+                : 'SET START'}
+          </button>
           <OffTrailBanner
             isOffTrail={offTrail.isOffTrail}
             isRerouting={offTrail.isRerouting}
@@ -776,7 +865,7 @@ function NavigateExperience({
 
       {showStartPicker ? (
         <StartPointPicker
-          canUseDeviceLocation={geo.point !== null}
+          canUseDeviceLocation={isDeviceLocationUsable}
           destination={destination}
           onPick={handlePickStart}
           onUseDeviceLocation={handleUseDeviceLocation}

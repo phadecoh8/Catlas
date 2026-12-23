@@ -214,6 +214,13 @@ routing service and proxy it through a server route so the key stays secret.
 | OpenRouteService | Yes     | Yes, free tier | 2,000 requests a day, good for launch |
 | Self-hosted OSRM | Yes     | No             | Full control, needs a server          |
 
+`apps/web/src/app/api/route/route.ts` uses OpenRouteService when
+`OPENROUTE_SERVICE_API_KEY` is set. In local development without the key it
+falls back to the public OSRM demo server; production without the key returns
+503 and the page uses straight-line distance and compass direction. Route
+responses are never cached. The default map view and demo campus reference are
+`7.7915, 5.5087` (FUOYE Ikole Campus).
+
 OpenRouteService proxy example:
 
 ```ts
@@ -292,12 +299,15 @@ The rules are in `docs/PRODUCT.md` (Navigation behaviour). Implement them in
 - Stop after 5 automatic re-routes and show a Re-route button.
 - Show "Readjusting and redirecting trail" while re-routing.
 - Show "GPS signal is weak" and keep the last good position when accuracy is
-  poor.
+  poor. Filter small jitter around the blue dot, and do not use a coarse or
+  far-from-campus device reading as a live walking start.
 - Arrive within 20 m of the destination and show the arrival message with the
   happy cat.
 
-If location permission is denied, do not block the page. Show the destination
-pin, the building details, and a "Where are you now?" picker.
+If location permission is denied or the device reading is too approximate, do
+not block the page. Show the destination pin, the building details, and a "Where
+are you now?" picker. A Change start control stays available even when location
+succeeds so the start can be set manually.
 
 ## Step 7: Near me
 

@@ -11,14 +11,16 @@ import {
   Plus,
 } from 'lucide-react';
 import type {
+  Circle,
   CircleMarker,
   Map as LeafletMap,
   Marker,
   Polyline,
 } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type {
-  Coordinate,
+import {
+  distanceInMetres,
+  type Coordinate,
 } from '@/lib/geo';
 import {
   OSM_ATTRIBUTION,
@@ -35,10 +37,13 @@ type LeafletModule = typeof import('leaflet');
 
 type MapViewProps = {
   origin: Coordinate | null;
+  originAccuracy?: number | null;
   destination: Coordinate;
   destinationLabel: string;
   route: readonly Coordinate[] | null;
 };
+
+const REFRAME_ORIGIN_DISTANCE_METRES = 250;
 
 function resolveLeaflet(loaded: LeafletModule): LeafletModule {
   const maybeWrapped = loaded as LeafletModule & {
@@ -48,8 +53,39 @@ function resolveLeaflet(loaded: LeafletModule): LeafletModule {
   return maybeWrapped.default ?? loaded;
 }
 
+function fitViewToCoordinates(
+  map: LeafletMap,
+  leaflet: LeafletModule,
+  coordinates: readonly Coordinate[],
+): void {
+  if (coordinates.length === 0) {
+    return;
+  }
+
+  const points: Array<[number, number]> = [];
+
+  for (const coordinate of coordinates) {
+    points.push([
+      coordinate.lat,
+      coordinate.lng,
+    ]);
+  }
+
+  map.fitBounds(
+    leaflet.latLngBounds(points),
+    {
+      padding: [
+        44,
+        44,
+      ],
+      maxZoom: 17,
+    },
+  );
+}
+
 export function MapView({
   origin,
+  originAccuracy = null,
   destination,
   destinationLabel,
   route,
@@ -58,19 +94,19 @@ export function MapView({
   const mapRef = useRef<LeafletMap | null>(null);
   const leafletRef = useRef<LeafletModule | null>(null);
   const originMarkerRef = useRef<CircleMarker | null>(null);
+  const accuracyCircleRef = useRef<Circle | null>(null);
   const destinationMarkerRef = useRef<Marker | null>(null);
   const routeLineRef = useRef<Polyline | null>(null);
-  const hasCentredOnOriginRef = useRef(false);
-  const hasFittedRouteRef = useRef(false);
+  const lastFramedOriginRef = useRef<Coordinate | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [mapError, setMapError] = useState('');
 
-  const initialOriginRef = useRef(origin);
   const initialDestinationRef = useRef(destination);
 
   useEffect(() => {
     let cancelled = false;
     let map: LeafletMap | null = null;
+    let resizeObserver: ResizeObserver | null = null;
 
     async function start() {
       try {
@@ -81,8 +117,7 @@ export function MapView({
           return;
         }
 
-        const center = initialOriginRef.current
-          ?? initialDestinationRef.current;
+        const initialDestination = initialDestinationRef.current;
 
         map = leaflet
           .map(containerRef.current, {
@@ -90,8 +125,8 @@ export function MapView({
           })
           .setView(
             [
-              center.lat,
-              center.lng,
+              initialDestination.lat,
+              initialDestination.lng,
             ],
             16,
           );
@@ -105,8 +140,11 @@ export function MapView({
           })
           .addTo(map);
 
-        if (initialOriginRef.current) {
-          hasCentredOnOriginRef.current = true;
+        if (typeof ResizeObserver !== 'undefined') {
+          resizeObserver = new ResizeObserver(() => {
+            map?.invalidateSize();
+          });
+          resizeObserver.observe(containerRef.current);
         }
 
         setIsReady(true);
@@ -123,11 +161,14 @@ export function MapView({
 
     return () => {
       cancelled = true;
+      resizeObserver?.disconnect();
       mapRef.current = null;
       leafletRef.current = null;
       originMarkerRef.current = null;
+      accuracyCircleRef.current = null;
       destinationMarkerRef.current = null;
       routeLineRef.current = null;
+      lastFramedOriginRef.current = null;
       map?.remove();
       map = null;
     };
@@ -178,6 +219,8 @@ export function MapView({
 
   const originLat = origin?.lat ?? null;
   const originLng = origin?.lng ?? null;
+  const destinationLat = destination.lat;
+  const destinationLng = destination.lng;
 
   useEffect(() => {
     if (!isReady) {
@@ -194,44 +237,94 @@ export function MapView({
     if (originLat === null || originLng === null) {
       originMarkerRef.current?.remove();
       originMarkerRef.current = null;
+      accuracyCircleRef.current?.remove();
+      accuracyCircleRef.current = null;
+      lastFramedOriginRef.current = null;
       return;
     }
 
+    const coordinate: Coordinate = {
+      lat: originLat,
+      lng: originLng,
+    };
+    const latLng: [number, number] = [
+      originLat,
+      originLng,
+    ];
+
     if (originMarkerRef.current) {
-      originMarkerRef.current.setLatLng([
-        originLat,
-        originLng,
-      ]);
+      originMarkerRef.current.setLatLng(latLng);
     } else {
       originMarkerRef.current = leaflet
         .circleMarker(
-          [
-            originLat,
-            originLng,
-          ],
+          latLng,
           {
-            radius: 7,
+            radius: 8,
             color: '#ffffff',
-            weight: 2,
+            weight: 3,
             fillColor: '#1d4ed8',
             fillOpacity: 1,
+            interactive: false,
+            className: 'user-location-dot',
           },
         )
         .addTo(map);
     }
 
-    if (!hasCentredOnOriginRef.current) {
-      hasCentredOnOriginRef.current = true;
-      map.setView(
+    const accuracy = originAccuracy ?? 0;
+
+    if (Number.isFinite(accuracy) && accuracy > 0) {
+      if (accuracyCircleRef.current) {
+        accuracyCircleRef.current.setLatLng(latLng);
+        accuracyCircleRef.current.setRadius(accuracy);
+      } else {
+        accuracyCircleRef.current = leaflet
+          .circle(
+            latLng,
+            {
+              radius: accuracy,
+              color: '#3b82f6',
+              weight: 1,
+              opacity: 0.35,
+              fillColor: '#60a5fa',
+              fillOpacity: 0.14,
+              interactive: false,
+              className: 'user-location-accuracy',
+            },
+          )
+          .addTo(map);
+        accuracyCircleRef.current.bringToBack();
+      }
+    } else if (accuracyCircleRef.current) {
+      accuracyCircleRef.current.remove();
+      accuracyCircleRef.current = null;
+    }
+
+    const lastFramed = lastFramedOriginRef.current;
+
+    if (
+      lastFramed === null
+      || distanceInMetres(lastFramed, coordinate)
+        >= REFRAME_ORIGIN_DISTANCE_METRES
+    ) {
+      lastFramedOriginRef.current = coordinate;
+      fitViewToCoordinates(
+        map,
+        leaflet,
         [
-          originLat,
-          originLng,
+          {
+            lat: destinationLat,
+            lng: destinationLng,
+          },
+          coordinate,
         ],
-        16,
       );
     }
   }, [
+    destinationLat,
+    destinationLng,
     isReady,
+    originAccuracy,
     originLat,
     originLng,
   ]);
@@ -265,58 +358,51 @@ export function MapView({
 
     trail.addTo(map);
     routeLineRef.current = trail;
-
-    if (!hasFittedRouteRef.current) {
-      hasFittedRouteRef.current = true;
-      map.fitBounds(trail.getBounds(), {
-        padding: [
-          28,
-          28,
-        ],
-      });
-    }
+    fitViewToCoordinates(
+      map,
+      leaflet,
+      [
+        {
+          lat: destinationLat,
+          lng: destinationLng,
+        },
+        ...route,
+      ],
+    );
   }, [
+    destinationLat,
+    destinationLng,
     isReady,
     route,
   ]);
 
   function centreMap() {
     const map = mapRef.current;
+    const leaflet = leafletRef.current;
 
-    if (!map) {
+    if (!map || !leaflet) {
       return;
     }
 
-    const trail = routeLineRef.current;
-
-    if (trail) {
-      map.fitBounds(trail.getBounds(), {
-        padding: [
-          28,
-          28,
-        ],
-      });
-      return;
-    }
+    const coordinates: Coordinate[] = [
+      {
+        lat: destinationLat,
+        lng: destinationLng,
+      },
+    ];
 
     if (originLat !== null && originLng !== null) {
-      map.setView(
-        [
-          originLat,
-          originLng,
-        ],
-        Math.max(map.getZoom(), 16),
-      );
-      return;
+      coordinates.push({
+        lat: originLat,
+        lng: originLng,
+      });
     }
 
-    map.setView(
-      [
-        destination.lat,
-        destination.lng,
-      ],
-      16,
-    );
+    if (route) {
+      coordinates.push(...route);
+    }
+
+    fitViewToCoordinates(map, leaflet, coordinates);
   }
 
   return (

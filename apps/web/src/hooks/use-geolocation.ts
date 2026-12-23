@@ -4,8 +4,14 @@ import {
   useEffect,
   useState,
 } from 'react';
+import {
+  distanceInMetres,
+} from '@/lib/geo';
 
 export const WEAK_GPS_ACCURACY_METRES = 50;
+export const GEOLOCATION_DEADBAND_METRES = 6;
+export const GEOLOCATION_SMOOTHING_FACTOR = 0.35;
+export const GEOLOCATION_SNAP_DISTANCE_METRES = 60;
 
 export type GeoPosition = {
   lat: number;
@@ -29,6 +35,42 @@ export type GeolocationState = {
   isWeak: boolean;
   retry: () => void;
 };
+
+export function smoothGeolocationPoint(
+  previous: GeoPosition | null,
+  next: GeoPosition,
+): GeoPosition {
+  if (!previous) {
+    return next;
+  }
+
+  const movedMetres = distanceInMetres(previous, next);
+
+  if (movedMetres <= GEOLOCATION_DEADBAND_METRES) {
+    if (next.accuracy >= previous.accuracy) {
+      return previous;
+    }
+
+    return {
+      ...previous,
+      accuracy: next.accuracy,
+      timestamp: next.timestamp,
+    };
+  }
+
+  if (movedMetres >= GEOLOCATION_SNAP_DISTANCE_METRES) {
+    return next;
+  }
+
+  const factor = GEOLOCATION_SMOOTHING_FACTOR;
+
+  return {
+    lat: previous.lat + (next.lat - previous.lat) * factor,
+    lng: previous.lng + (next.lng - previous.lng) * factor,
+    accuracy: next.accuracy,
+    timestamp: next.timestamp,
+  };
+}
 
 function statusForError(error: GeolocationPositionError): GeolocationStatus {
   if (error.code === error.PERMISSION_DENIED) {
@@ -94,14 +136,22 @@ export function useGeolocation(enabled = true): GeolocationState {
           return;
         }
 
-        // Keep a first rough reading usable instead of showing an empty map.
-        setPoint(nextPoint);
+        // Keep a first rough reading visible, but screens must not use it
+        // as a walking start until the accuracy improves.
+        setPoint((previous) => {
+          return smoothGeolocationPoint(previous, nextPoint);
+        });
         return;
       }
 
-      lastGoodPoint = nextPoint;
+      const smoothed = smoothGeolocationPoint(
+        lastGoodPoint,
+        nextPoint,
+      );
+
+      lastGoodPoint = smoothed;
       setIsWeak(false);
-      setPoint(nextPoint);
+      setPoint(smoothed);
     };
 
     const handleError = (error: GeolocationPositionError) => {

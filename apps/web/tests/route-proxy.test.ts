@@ -94,6 +94,28 @@ function orsSuccess() {
   });
 }
 
+function osrmSuccess() {
+  return Response.json({
+    code: 'Ok',
+    routes: [
+      {
+        geometry: {
+          coordinates: [
+            [
+              5.494,
+              7.806,
+            ],
+            [
+              5.495,
+              7.806,
+            ],
+          ],
+        },
+      },
+    ],
+  });
+}
+
 beforeEach(() => {
   mocks.getSession.mockReset();
   mocks.getSession.mockResolvedValue(sessionFor());
@@ -104,6 +126,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('walking route proxy', () => {
@@ -210,6 +233,44 @@ describe('walking route proxy', () => {
         7.806,
       ],
     ]);
+  });
+
+  it('uses the public OSRM walking fallback in local development', async () => {
+    delete process.env.OPENROUTE_SERVICE_API_KEY;
+    vi.stubEnv('NODE_ENV', 'development');
+    fetchMock.mockResolvedValue(osrmSuccess());
+
+    const response = await postRoute(requestWith(routeBody));
+    const body = (await response.json()) as {
+      coordinates: Array<[number, number]>;
+    };
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(body.coordinates).toEqual([
+      [
+        7.806,
+        5.494,
+      ],
+      [
+        7.806,
+        5.495,
+      ],
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const call = fetchMock.mock.calls[0] as [
+      string,
+      RequestInit,
+    ];
+
+    expect(call[0]).toBe(
+      'https://router.project-osrm.org/route/v1/foot/'
+      + '5.494,7.806;5.495,7.806'
+      + '?overview=full&geometries=geojson',
+    );
+    expect(call[1].method).toBe('GET');
+    expect(call[1].cache).toBe('no-store');
   });
 
   it('returns 502 when the routing provider rejects the request', async () => {

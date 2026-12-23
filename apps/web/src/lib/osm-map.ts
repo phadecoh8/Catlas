@@ -5,9 +5,14 @@ export const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">' +
   'OpenStreetMap</a> contributors';
 
+export const CAMPUS_REFERENCE_COORDINATE = {
+  lat: 7.7915,
+  lng: 5.5087,
+};
+
 export const DEFAULT_COORDINATE_MAP_VIEW = {
-  lat: 7.806,
-  lng: 5.495,
+  lat: CAMPUS_REFERENCE_COORDINATE.lat,
+  lng: CAMPUS_REFERENCE_COORDINATE.lng,
   zoom: 15,
 };
 

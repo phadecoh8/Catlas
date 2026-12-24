@@ -20,6 +20,7 @@ import {
   getSupabaseAdminConfig,
 } from '@/lib/supabase/config';
 import {
+  eventLocationLabel,
   loadStudentAnnouncements,
   loadStudentEvents,
   type StudentAnnouncement,
@@ -188,6 +189,7 @@ export default async function HomePage() {
             {events.slice(0, 2)
               .map((event) => {
                 const day = formatLagosDay(event.startsAt);
+                const locationLabel = eventLocationLabel(event);
 
                 return (
                   <article className="event-row" key={event.id}>
@@ -196,7 +198,18 @@ export default async function HomePage() {
                       <span>{day.month}</span>
                     </time>
                     <div className="event-copy">
+                      {event.bannerUrl ? (
+                        <img
+                          alt={`${event.title} banner`}
+                          className="event-banner"
+                          loading="lazy"
+                          src={event.bannerUrl}
+                        />
+                      ) : null}
                       <h3>{event.title}</h3>
+                      {locationLabel ? (
+                        <p className="event-location">{locationLabel}</p>
+                      ) : null}
                       {event.venue ? <p>{event.venue}</p> : null}
                       <p>
                         {formatLagosTime(event.startsAt)}

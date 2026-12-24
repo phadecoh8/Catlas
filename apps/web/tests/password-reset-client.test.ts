@@ -24,7 +24,9 @@ vi.mock('@/lib/supabase/client', () => {
 
 import {
   requestPasswordReset,
+  verifyEmailToken,
   verifyPasswordResetCode,
+  verifyPasswordResetToken,
 } from '@/lib/auth/client';
 
 beforeEach(() => {
@@ -96,6 +98,48 @@ describe('password reset client helpers', () => {
         ok: false,
         reason: 'unavailable',
       });
+  });
+
+  it('reports Server errors instead of hiding them as success', async () => {
+    mocks.resetPasswordForEmail.mockResolvedValue({
+      data: {
+      },
+      error: {
+        code: 'unexpected_failure',
+        status: 500,
+        message: 'Email hook failed',
+      },
+    });
+
+    await expect(requestPasswordReset('student@example.com'))
+      .resolves.toEqual({
+        ok: false,
+        reason: 'unavailable',
+      });
+  });
+
+  it('verifies email and recovery token hashes with Supabase', async () => {
+    mocks.verifyOtp.mockResolvedValue({
+      data: {
+      },
+      error: null,
+    });
+
+    await expect(verifyEmailToken(' signup_hash ')).resolves.toEqual({
+      ok: true,
+    });
+    await expect(verifyPasswordResetToken(' recovery_hash '))
+      .resolves.toEqual({
+        ok: true,
+      });
+    expect(mocks.verifyOtp).toHaveBeenNthCalledWith(1, {
+      token_hash: 'signup_hash',
+      type: 'signup',
+    });
+    expect(mocks.verifyOtp).toHaveBeenNthCalledWith(2, {
+      token_hash: 'recovery_hash',
+      type: 'recovery',
+    });
   });
 
   it('verifies recovery codes with normalized digits', async () => {

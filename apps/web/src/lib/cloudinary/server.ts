@@ -13,7 +13,9 @@ export type PlaceUploadKind =
   | 'locations'
   | 'indoor-places';
 
-export type UploadKind = PlaceUploadKind | 'avatars';
+export type EventUploadKind = 'event-banners';
+
+export type UploadKind = PlaceUploadKind | EventUploadKind | 'avatars';
 
 export type UploadSignature = {
   cloudName: string;

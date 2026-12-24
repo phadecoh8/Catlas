@@ -168,11 +168,6 @@ catlas/
 │   │   │   │   │   ├── routes.ts
 │   │   │   │   │   ├── schema.ts
 │   │   │   │   │   └── service.ts
-│   │   │   │   ├── guest/
-│   │   │   │   │   ├── controller.ts
-│   │   │   │   │   ├── routes.ts
-│   │   │   │   │   ├── schema.ts
-│   │   │   │   │   └── service.ts
 │   │   │   │   ├── imports/
 │   │   │   │   │   ├── templates/
 │   │   │   │   │   │   ├── buildings.csv
@@ -458,11 +453,6 @@ catlas/
 │       │   │   │   │   │   └── route.ts
 │       │   │   │   │   └── waitlist/
 │       │   │   │   │       └── route.ts
-│       │   │   │   ├── guest/
-│       │   │   │   │   └── places/
-│       │   │   │   │       ├── [id]/
-│       │   │   │   │       │   └── route.ts
-│       │   │   │   │       └── route.ts
 │       │   │   │   ├── route/
 │       │   │   │   │   └── route.ts
 │       │   │   │   ├── student/
@@ -516,7 +506,6 @@ catlas/
 │       │   │   │   └── onboarding-guide.tsx
 │       │   │   ├── auth/
 │       │   │   │   ├── forgot-password-form.tsx
-│       │   │   │   ├── guest-button.tsx
 │       │   │   │   ├── login-form.tsx
 │       │   │   │   ├── password-fields.tsx
 │       │   │   │   ├── reset-password-form.tsx
@@ -534,8 +523,6 @@ catlas/
 │       │   │   │   └── next-class-button.tsx
 │       │   │   ├── feedback/
 │       │   │   │   └── feedback-form.tsx
-│       │   │   ├── guest/
-│       │   │   │   └── guest-page.tsx
 │       │   │   ├── home/
 │       │   │   │   └── home-location-line.tsx
 │       │   │   ├── landing/
@@ -646,8 +633,6 @@ catlas/
 │       │   │   ├── constants.ts
 │       │   │   ├── format-date.ts
 │       │   │   ├── geo.ts
-│       │   │   ├── guest/
-│       │   │   │   └── recent-searches.ts
 │       │   │   ├── osm-map.ts
 │       │   │   ├── low-data.ts
 │       │   │   ├── offline-cache.ts
@@ -660,7 +645,6 @@ catlas/
 │       │   │   │   ├── bookmarks.ts
 │       │   │   │   ├── campus-map.ts
 │       │   │   │   ├── client.ts
-│       │   │   │   ├── guest-route.ts
 │       │   │   │   ├── notifications.ts
 │       │   │   │   ├── place-data.ts
 │       │   │   │   ├── places.ts
@@ -682,7 +666,6 @@ catlas/
 │       │   ├── campus-map.test.tsx
 │       │   ├── email-hook-route.test.ts
 │       │   ├── geo.test.ts
-│       │   ├── guest-page.test.tsx
 │       │   ├── home-location-line.test.tsx
 │       │   ├── landing-page.test.tsx
 │       │   ├── location-components.test.tsx
@@ -760,25 +743,23 @@ Notes:
   coordinates from an OpenStreetMap click. Server helpers live in
   `apps/web/src/lib/admin/` and Cloudinary signing in
   `apps/web/src/lib/cloudinary/`.
-- Student place reads use `/api/student/places` and the public, rate-limited
-  `/api/guest/places`. Their Supabase loaders and client-safe helpers live in
-  `apps/web/src/lib/student/`, with shared errors and rate limiting in
-  `apps/web/src/lib/api/`. The search page (`search-page.tsx`,
-  `search-filters.tsx`), Near me (`near-me-page.tsx`), Home location label
-  (`home-location-line.tsx`), standalone campus map (`campus-map-screen.tsx`,
-  `campus-map-view.tsx`, `campus-pin.tsx`, `campus-location-status.tsx`) and
-  location pieces (`location-card.tsx`, `indoor-list.tsx`,
-  `bookmark-button.tsx`, `place-icon.tsx`) read real school data. Bookmarks are
-  stored in Supabase; student recent searches stay in `catlas:recent-searches`,
-  and guest recent searches stay in `catlas:guest-recent-searches` in
-  `localStorage`.
-- Guest entry uses `hooks/use-school-options.ts`, `guest-button.tsx`, the
-  `(auth)/forgot-password` and `(auth)/reset-password` pages with
-  `forgot-password-form.tsx` and `reset-password-form.tsx`, the
-  `/api/auth/reset-password` route, and the visitor page
-  `components/guest/guest-page.tsx` at `/guest`. `/api/auth/email-hook` handles
-  both `signup` and `recovery` through the same EmailJS template. `/map` loads
-  its places on the server and keeps the student app shell.
+- Student place reads use `/api/student/places`. Their Supabase loaders and
+  client-safe helpers live in `apps/web/src/lib/student/`, with shared errors
+  and rate limiting in `apps/web/src/lib/api/`. The search page
+  (`search-page.tsx`, `search-filters.tsx`), Near me (`near-me-page.tsx`), Home
+  location label (`home-location-line.tsx`), standalone campus map
+  (`campus-map-screen.tsx`, `campus-map-view.tsx`, `campus-pin.tsx`,
+  `campus-location-status.tsx`) and location pieces (`location-card.tsx`,
+  `indoor-list.tsx`, `bookmark-button.tsx`, `place-icon.tsx`) read real school
+  data. Bookmarks are stored in Supabase; student recent searches stay in
+  `catlas:recent-searches` in `localStorage`. Guest access is deferred; `/guest`
+  redirects to `/login`.
+- Auth entry uses `hooks/use-school-options.ts`, the `(auth)/forgot-password`
+  and `(auth)/reset-password` pages with `forgot-password-form.tsx` and
+  `reset-password-form.tsx`, and the `/api/auth/reset-password` route.
+  `/api/auth/email-hook` handles both `signup` and `recovery` through the same
+  EmailJS template. `/map` loads its places on the server and keeps the student
+  app shell.
 - `apps/web/supabase/schema.sql` creates the separate Supabase tables for
   waitlist entries, school choices, auth profiles, the `audit_log` and the
   interim buildings, locations and indoor places. Supabase Auth owns user
@@ -821,5 +802,8 @@ Notes:
   `src/lib/admin/reports.ts` and `report-list.tsx`. Assignment submission modes
   live in `class-assignment-manager.tsx`; student change password lives at
   `/settings/account/password`. The Supabase migrations for these features are
-  `apps/web/supabase/student-features-migration.sql` and
-  `apps/web/supabase/notification-dismissals-migration.sql`.
+  `apps/web/supabase/student-features-migration.sql`,
+  `apps/web/supabase/notification-dismissals-migration.sql` and
+  `apps/web/supabase/event-banners-locations-migration.sql`. Auth email setup is
+  documented in `docs/EMAIL.md`; the local EmailJS HTML template lives in the
+  ignored `apps/web/email-templates/` folder.

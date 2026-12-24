@@ -20,6 +20,7 @@ import {
 } from '@/components/auth/password-fields';
 import {
   verifyPasswordResetCode,
+  verifyPasswordResetToken,
 } from '@/lib/auth/client';
 import {
   isVerificationCode,
@@ -33,6 +34,7 @@ import {
 type ResetPasswordFormProps = {
   initialEmail: string;
   initialCode: string;
+  initialTokenHash?: string;
 };
 
 type Stage = 'verify' | 'verifying' | 'reset';
@@ -47,6 +49,7 @@ type ResetPasswordResponse = {
 export function ResetPasswordForm({
   initialEmail,
   initialCode,
+  initialTokenHash = '',
 }: ResetPasswordFormProps) {
   const router = useRouter();
   const autoStarted = useRef(false);
@@ -54,10 +57,12 @@ export function ResetPasswordForm({
   const safeInitialCode = isVerificationCode(initialCode)
     ? normalizeCode(initialCode)
     : '';
-  const shouldAutoVerify = Boolean(safeInitialEmail)
-    && Boolean(safeInitialCode);
+  const safeInitialTokenHash = initialTokenHash.trim();
+  const shouldAutoVerify = Boolean(safeInitialTokenHash)
+    || (Boolean(safeInitialEmail) && Boolean(safeInitialCode));
   const [email, setEmail] = useState(safeInitialEmail);
   const [code, setCode] = useState(safeInitialCode);
+  const [tokenHash, setTokenHash] = useState(safeInitialTokenHash);
   const [stage, setStage] = useState<Stage>(
     shouldAutoVerify ? 'verifying' : 'verify',
   );
@@ -112,18 +117,52 @@ export function ResetPasswordForm({
     }
   }, []);
 
+  const verifyWithTokenHash = useCallback(async (hash: string) => {
+    setError('');
+    setIsSubmitting(true);
+    setStage('verifying');
+
+    try {
+      const result = await verifyPasswordResetToken(hash);
+
+      if (!result.ok) {
+        setTokenHash('');
+        setStage('verify');
+        setError(result.message);
+        return;
+      }
+
+      setTokenHash('');
+      setStage('reset');
+    } catch {
+      setTokenHash('');
+      setStage('verify');
+      setError('Verification is unavailable right now. Try again shortly.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (autoStarted.current || !shouldAutoVerify) {
       return;
     }
 
     autoStarted.current = true;
+
+    if (tokenHash) {
+      void verifyWithTokenHash(tokenHash);
+      return;
+    }
+
     void verify(safeInitialEmail, safeInitialCode);
   }, [
     safeInitialCode,
     safeInitialEmail,
     shouldAutoVerify,
+    tokenHash,
     verify,
+    verifyWithTokenHash,
   ]);
 
   async function handleVerifySubmit(event: FormEvent<HTMLFormElement>) {
@@ -260,8 +299,13 @@ export function ResetPasswordForm({
         {stage === 'reset' ? (
           <>
             <p className="admin-login-description">
-              Enter a new password of at least 12 characters for{' '}
-              <strong>{email}</strong>.
+              Enter a new password of at least 12 characters
+              {email ? (
+                <>
+                  {' '}for <strong>{email}</strong>
+                </>
+              ) : null}
+              .
             </p>
             <form className="admin-login-form" onSubmit={handlePasswordSubmit}>
               <PasswordField

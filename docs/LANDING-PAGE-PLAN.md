@@ -174,8 +174,7 @@ Items marked (confirm) are public statements you must be happy to make.
 
 **About**
 
-- Who it is for: Students finding lecture halls and offices, and visitors
-  finding the places a school has opened to them.
+- Who it is for: Students finding lecture halls and offices on campus.
 - How it is used: Search a place, open its card and tap Take me there. Class
   governors post classes and assignment deadlines for your department and level.
 - How it helps: Less time lost on campus, fewer missed classes, and one place
@@ -189,10 +188,9 @@ confirms them.
 
 1. **What is Catlas?** Catlas is a campus navigation app. It shows you a place,
    what is inside it, and the walking route to get there.
-2. **Who can use it?** Students of schools that join Catlas, and visitors, who
-   can see the places their school has opened to them.
-3. **Do I need an account?** Students do. Visitors can tap Continue as guest to
-   browse the places the school has made public.
+2. **Who can use it?** Students of schools that join Catlas.
+3. **Do I need an account?** Yes. Students create an account with their school
+   email address.
 4. **Does it work without internet?** If your network drops, Catlas keeps
    guiding you with your phone's GPS, using the details it saved for that place.
    Full offline maps are not available yet.

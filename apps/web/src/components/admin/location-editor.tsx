@@ -681,7 +681,8 @@ export function LocationEditor({
                     <span>
                       Visitor accessible
                       <span className="block text-xs font-normal text-[var(--color-muted)]">
-                        Guests using the demo page can find this location.
+                        Saves this location for visitor access when guest
+                        access launches.
                       </span>
                     </span>
                   </label>

@@ -34,9 +34,9 @@ navigate page only, with the OSM attribution kept visible.
 
 ## Components
 
-- **Frontend (Next.js):** landing page, pages for students and guests, and the
-  dashboards. Reads Supabase SSR session cookies and the role from `profiles`.
-  Calls the API from the server side so tokens never reach browser JavaScript.
+- **Frontend (Next.js):** landing page, student pages and the dashboards. Reads
+  Supabase SSR session cookies and the role from `profiles`. Calls the API from
+  the server side so tokens never reach browser JavaScript.
 - **Landing page:** the public page at `/`, built first. Its waitlist form
   submits through a Next.js route handler to a separate Supabase project.
 - **API (Express):** owns app business rules and scope checks. It verifies the
@@ -62,8 +62,7 @@ navigate page only, with the OSM attribution kept visible.
   and bookmarks used by the School dashboard and student app until the Express
   API is set up. Next.js route handlers read and write those tables: student
   reads require a signed-in student session and filter by the session's school
-  and scope, while public guest reads require a school ID, are rate limited and
-  return only visitor-accessible locations.
+  and scope.
 - **Jobs:** level rollover, session lock, graduation recommendation, reminders,
   retention cleanup. All are safe to run twice.
 - **Images:** stored on Cloudinary. The database keeps the `public_id` and URL.
@@ -135,7 +134,7 @@ loads. Dashboard roles sign in at `/meh/login`; student accounts are rejected
 and pointed to `/login`. Dashboard accounts with a temporary password must
 change it at `/change-password` before continuing. Server route handlers check
 role and scope on business requests. Student routes require a signed-in student
-session; visitors do not log in and use public, rate-limited guest endpoints.
+session. Guest access is deferred to a future version.
 
 ## Academic session lifecycle
 

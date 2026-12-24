@@ -120,6 +120,9 @@ type EventNotificationRow = {
   scope: string;
   title: string;
   venue: string | null;
+  location_type: string | null;
+  campus_location_name: string | null;
+  outside_location: string | null;
   author_role: string;
   faculty_id: string | null;
   department_id: string | null;
@@ -299,7 +302,8 @@ export async function loadStudentNotifications(
   });
   const eventParams = new URLSearchParams({
     select:
-      'id,scope,title,venue,author_role,faculty_id,department_id,' +
+      'id,scope,title,venue,location_type,campus_location_name,' +
+      'outside_location,author_role,faculty_id,department_id,' +
       'starts_at,created_at,updated_at',
     school_id: `eq.${user.schoolId}`,
     or: audienceFilter(user),
@@ -419,7 +423,19 @@ export async function loadStudentNotifications(
     }
 
     const time = editedAt(row.created_at, row.updated_at);
+    const campusName = row.location_type === 'campus'
+      ? row.campus_location_name?.trim() ?? ''
+      : '';
+    const outsidePlace = row.location_type === 'outside'
+      ? row.outside_location?.trim() ?? ''
+      : '';
     const venue = row.venue?.trim() ?? '';
+    const place = [
+      campusName || outsidePlace,
+      venue,
+    ]
+      .filter(Boolean)
+      .join(' · ');
 
     drafts.push({
       key: `event:${row.id}:${time}`,
@@ -427,7 +443,7 @@ export async function loadStudentNotifications(
       title: wasEdited(row.created_at, row.updated_at)
         ? 'Event updated'
         : 'New event',
-      description: venue ? `${row.title} · ${venue}` : row.title,
+      description: place ? `${row.title} · ${place}` : row.title,
       timestamp: time,
       sourceTime: time,
       href: '/events',
@@ -438,7 +454,7 @@ export async function loadStudentNotifications(
         key: `reminder:event:${row.id}:${row.starts_at}`,
         kind: 'reminder',
         title: 'Upcoming event',
-        description: venue ? `${row.title} · ${venue}` : row.title,
+        description: place ? `${row.title} · ${place}` : row.title,
         timestamp: row.starts_at,
         sourceTime: time,
         href: '/events',

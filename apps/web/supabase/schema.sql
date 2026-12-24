@@ -344,6 +344,13 @@ create table if not exists public.events (
   title text not null,
   description text,
   venue text,
+  banner_url text,
+  banner_public_id text,
+  location_type text not null default 'none'
+    check (location_type in ('none', 'campus', 'outside')),
+  campus_location_id uuid,
+  campus_location_name text,
+  outside_location text,
   starts_at timestamptz not null,
   ends_at timestamptz,
   author_role text not null,

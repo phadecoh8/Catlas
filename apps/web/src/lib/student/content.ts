@@ -19,15 +19,38 @@ export type StudentAnnouncement = {
   createdAt: string;
 };
 
+export type StudentEventLocationType = 'none' | 'campus' | 'outside';
+
 export type StudentEvent = {
   id: string;
   title: string;
   description: string;
   venue: string;
+  bannerUrl: string | null;
+  locationType: StudentEventLocationType;
+  campusLocationName: string;
+  outsideLocation: string;
   author: string;
   startsAt: string;
   endsAt: string | null;
 };
+
+export function eventLocationLabel(
+  event: Pick<
+    StudentEvent,
+    'locationType' | 'campusLocationName' | 'outsideLocation'
+  >,
+): string {
+  if (event.locationType === 'campus' && event.campusLocationName) {
+    return `On campus · ${event.campusLocationName}`;
+  }
+
+  if (event.locationType === 'outside' && event.outsideLocation) {
+    return `Outside campus · ${event.outsideLocation}`;
+  }
+
+  return '';
+}
 
 export type StudentClassUpdate = {
   id: string;
@@ -82,6 +105,12 @@ type EventRow = {
   title: string;
   description: string | null;
   venue: string | null;
+  banner_url: string | null;
+  banner_public_id: string | null;
+  location_type: string | null;
+  campus_location_id: string | null;
+  campus_location_name: string | null;
+  outside_location: string | null;
   author_role: string;
   starts_at: string;
   ends_at: string | null;
@@ -287,8 +316,9 @@ export async function loadStudentEvents(
 
   const params = new URLSearchParams({
     select:
-      'id,scope,title,description,venue,author_role,starts_at,ends_at,' +
-      'faculty_id,department_id',
+      'id,scope,title,description,venue,banner_url,location_type,' +
+      'campus_location_id,campus_location_name,outside_location,' +
+      'author_role,starts_at,ends_at,faculty_id,department_id',
     school_id: `eq.${user.schoolId}`,
     or: audienceFilter(user),
     order: 'starts_at.asc,id.asc',
@@ -307,11 +337,20 @@ export async function loadStudentEvents(
         return matchesAudience(row, user);
       })
       .map((row) => {
+        const locationType = row.location_type === 'campus'
+          || row.location_type === 'outside'
+          ? row.location_type
+          : 'none';
+
         return {
           id: row.id,
           title: row.title,
           description: row.description?.trim() ?? '',
           venue: row.venue?.trim() ?? '',
+          bannerUrl: row.banner_url ?? null,
+          locationType,
+          campusLocationName: row.campus_location_name?.trim() ?? '',
+          outsideLocation: row.outside_location?.trim() ?? '',
           author: authorLabel(row.author_role),
           startsAt: row.starts_at,
           endsAt: row.ends_at,

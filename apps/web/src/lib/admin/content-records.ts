@@ -2,6 +2,9 @@ import {
   z,
 } from 'zod';
 import {
+  findSchoolLocation,
+} from '@/lib/admin/classes';
+import {
   relationName,
   type RelationRow,
 } from '@/lib/admin/places';
@@ -51,6 +54,29 @@ export function mapAnnouncement(row: AnnouncementRow) {
   };
 }
 
+const eventBannerUrlSchema = z.string()
+  .trim()
+  .url()
+  .max(500)
+  .refine((value) => {
+    return value.startsWith('https://');
+  })
+  .nullable()
+  .optional()
+  .transform((value) => {
+    return value ?? null;
+  });
+
+const eventBannerPublicIdSchema = z.string()
+  .trim()
+  .min(1)
+  .max(255)
+  .nullable()
+  .optional()
+  .transform((value) => {
+    return value ?? null;
+  });
+
 export const eventSchema = z.object({
   title: z.string()
     .trim()
@@ -66,6 +92,29 @@ export const eventSchema = z.object({
     .max(160)
     .optional()
     .nullable(),
+  bannerUrl: eventBannerUrlSchema,
+  bannerPublicId: eventBannerPublicIdSchema,
+  locationType: z.enum([
+    'none',
+    'campus',
+    'outside',
+  ])
+    .default('none'),
+  campusLocationId: z.string()
+    .uuid()
+    .nullable()
+    .optional()
+    .transform((value) => {
+      return value ?? null;
+    }),
+  outsideLocation: z.string()
+    .trim()
+    .max(240)
+    .nullable()
+    .optional()
+    .transform((value) => {
+      return value ?? null;
+    }),
   startsAt: z.string()
     .trim()
     .datetime({
@@ -79,17 +128,55 @@ export const eventSchema = z.object({
     .optional()
     .nullable(),
 })
-  .refine((value) => {
-    if (!value.endsAt) {
-      return true;
+  .superRefine((value, context) => {
+    if (
+      value.endsAt
+      && Date.parse(value.endsAt) <= Date.parse(value.startsAt)
+    ) {
+      context.addIssue({
+        code: 'custom',
+        message: 'The event must end after it starts.',
+        path: [
+          'endsAt',
+        ],
+      });
     }
 
-    return Date.parse(value.endsAt) > Date.parse(value.startsAt);
-  }, {
-    message: 'The event must end after it starts.',
-    path: [
-      'endsAt',
-    ],
+    if ((value.bannerUrl === null) !== (value.bannerPublicId === null)) {
+      context.addIssue({
+        code: 'custom',
+        message: 'The event banner upload reference is incomplete.',
+        path: [
+          'bannerUrl',
+        ],
+      });
+    }
+
+    if (
+      value.locationType === 'campus'
+      && !value.campusLocationId
+    ) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Choose a campus building or location for this event.',
+        path: [
+          'campusLocationId',
+        ],
+      });
+    }
+
+    if (
+      value.locationType === 'outside'
+      && !value.outsideLocation
+    ) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Add the outside-campus location for this event.',
+        path: [
+          'outsideLocation',
+        ],
+      });
+    }
   });
 
 export type EventRow = {
@@ -98,6 +185,12 @@ export type EventRow = {
   title: string;
   description: string | null;
   venue: string | null;
+  banner_url: string | null;
+  banner_public_id: string | null;
+  location_type: string | null;
+  campus_location_id: string | null;
+  campus_location_name: string | null;
+  outside_location: string | null;
   starts_at: string;
   ends_at: string | null;
   author_role: string;
@@ -106,21 +199,107 @@ export type EventRow = {
 };
 
 export const EVENT_SELECT =
-  'id,scope,title,description,venue,starts_at,ends_at,' +
-  'author_role,created_at,updated_at';
+  'id,scope,title,description,venue,banner_url,banner_public_id,' +
+  'location_type,campus_location_id,campus_location_name,' +
+  'outside_location,starts_at,ends_at,author_role,' +
+  'created_at,updated_at';
 
 export function mapEvent(row: EventRow) {
+  const locationType = row.location_type === 'campus'
+    || row.location_type === 'outside'
+    ? row.location_type
+    : 'none';
+
   return {
     id: row.id,
     scope: row.scope,
     title: row.title,
     description: row.description?.trim() ?? '',
     venue: row.venue?.trim() ?? '',
+    bannerUrl: row.banner_url ?? null,
+    bannerPublicId: row.banner_public_id ?? null,
+    locationType,
+    campusLocationId: row.campus_location_id ?? null,
+    campusLocationName: row.campus_location_name?.trim() ?? '',
+    outsideLocation: row.outside_location?.trim() ?? '',
     startsAt: row.starts_at,
     endsAt: row.ends_at,
     authorRole: row.author_role,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  };
+}
+
+export type EventLocationFields = {
+  location_type: 'none' | 'campus' | 'outside';
+  campus_location_id: string | null;
+  campus_location_name: string | null;
+  outside_location: string | null;
+};
+
+export async function resolveEventLocation(
+  config: {
+    url: string;
+    key: string;
+  },
+  schoolId: string,
+  input: Pick<
+    z.infer<typeof eventSchema>,
+    'locationType' | 'campusLocationId' | 'outsideLocation'
+  >,
+): Promise<
+  | {
+    ok: true;
+    fields: EventLocationFields;
+  }
+  | {
+    ok: false;
+  }
+> {
+  if (input.locationType === 'campus') {
+    const location = await findSchoolLocation(
+      config,
+      input.campusLocationId,
+      schoolId,
+    );
+
+    if (!location) {
+      return {
+        ok: false,
+      };
+    }
+
+    return {
+      ok: true,
+      fields: {
+        location_type: 'campus',
+        campus_location_id: location.id,
+        campus_location_name: location.name || 'Campus place',
+        outside_location: null,
+      },
+    };
+  }
+
+  if (input.locationType === 'outside') {
+    return {
+      ok: true,
+      fields: {
+        location_type: 'outside',
+        campus_location_id: null,
+        campus_location_name: null,
+        outside_location: cleanOptional(input.outsideLocation),
+      },
+    };
+  }
+
+  return {
+    ok: true,
+    fields: {
+      location_type: 'none',
+      campus_location_id: null,
+      campus_location_name: null,
+      outside_location: null,
+    },
   };
 }
 

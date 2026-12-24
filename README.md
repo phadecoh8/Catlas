@@ -50,16 +50,15 @@ get guided there on a live 2D map.
 
 ## Who uses it
 
-| User              | Login                                 | Access                                                                                                                                                         |
-| ----------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fresher           | Email and password                    | Full campus. Green "not fully verified" badge until a matric number is added                                                                                   |
-| Student           | Email and password                    | Full campus. Blue "fully verified" badge                                                                                                                       |
-| Visitor           | Continue as guest button (no account) | A demo page with only the locations the school chose; no classroom, bookmarks or notifications                                                                 |
-| Class governor    | Personal login                        | Posts classes and assignments; sees students in own department and level                                                                                       |
-| HOD and committee | Personal login                        | Sees students in own department, one section per level; posts department announcements and events; cannot post classes                                         |
-| Dean              | Personal login                        | Sees students of every department in the faculty; posts faculty announcements and events                                                                       |
-| School Admin      | Personal login                        | Sees the whole school; sets session dates; manages the school's locations and buildings; bulk CSV uploads; posts school-wide announcements and events          |
-| Founder           | Personal login                        | Sees all schools and user counts per school; creates dashboard accounts; adds faculties and departments during the demo; corrects a student's level when asked |
+| User              | Login              | Access                                                                                                                                                         |
+| ----------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fresher           | Email and password | Full campus. Green "not fully verified" badge until a matric number is added                                                                                   |
+| Student           | Email and password | Full campus. Blue "fully verified" badge                                                                                                                       |
+| Class governor    | Personal login     | Posts classes and assignments; sees students in own department and level                                                                                       |
+| HOD and committee | Personal login     | Sees students in own department, one section per level; posts department announcements and events; cannot post classes                                         |
+| Dean              | Personal login     | Sees students of every department in the faculty; posts faculty announcements and events                                                                       |
+| School Admin      | Personal login     | Sees the whole school; sets session dates; manages the school's locations and buildings; bulk CSV uploads; posts school-wide announcements and events          |
+| Founder           | Personal login     | Sees all schools and user counts per school; creates dashboard accounts; adds faculties and departments during the demo; corrects a student's level when asked |
 
 Every user picks their **school** at login and lands in that school's own space.
 New users verify their email with a 6 to 10 digit code and a one-click link sent
@@ -91,10 +90,9 @@ their student home page. School review of signups can be added back later.
   2D walking route, place-search preview, Search/See inside/Find your way steps,
   building details, class updates, visitor access, FAQ, and waitlist links at
   `/join`.
-- **Login:** email address and password, a Continue as guest button, email
-  verification, password reset and admin entry at `/meh/login`. School
-  selection, JAMB Reg. No and matric number are sign-up and enrollment details,
-  not login names
+- **Login:** email address and password, email verification, password reset and
+  admin entry at `/meh/login`. School selection, JAMB Reg. No and matric number
+  are sign-up and enrollment details, not login names
 - **App pages:** a shared Catlas logo header with a time-of-day greeting and the
   signed-in user's surname, notifications, theme control and an Account profile
   button; a shared footer with Home, Search, Classroom, Settings and Catline.

@@ -146,20 +146,26 @@ export function mapClassUpdate(row: ClassUpdateRow) {
   };
 }
 
-export async function ensureSchoolLocation(
+export async function findSchoolLocation(
   config: {
     url: string;
     key: string;
   },
   locationId: string | null,
   schoolId: string,
-): Promise<boolean> {
+): Promise<
+  | {
+    id: string;
+    name: string;
+  }
+  | null
+> {
   if (!locationId) {
-    return true;
+    return null;
   }
 
   const params = new URLSearchParams({
-    select: 'id',
+    select: 'id,name',
     id: `eq.${locationId}`,
     school_id: `eq.${schoolId}`,
     limit: '1',
@@ -180,22 +186,48 @@ export async function ensureSchoolLocation(
       );
 
       if (!response.ok) {
-        return false;
+        return null;
       }
 
       const rows = (await response.json()) as Array<{
         id: string;
+        name?: string | null;
       }>;
+      const row = rows[0];
 
-      if (rows.length > 0) {
-        return true;
+      if (row) {
+        return {
+          id: row.id,
+          name: row.name?.trim() ?? '',
+        };
       }
     }
 
-    return false;
+    return null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function ensureSchoolLocation(
+  config: {
+    url: string;
+    key: string;
+  },
+  locationId: string | null,
+  schoolId: string,
+): Promise<boolean> {
+  if (!locationId) {
+    return true;
+  }
+
+  const location = await findSchoolLocation(
+    config,
+    locationId,
+    schoolId,
+  );
+
+  return Boolean(location);
 }
 
 export function classUpdateBody(

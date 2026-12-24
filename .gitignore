@@ -21,3 +21,4 @@ Thumbs.db
 *.log
 .tmp-catline-debug/
 .freebuff/
+apps/web/email-templates/

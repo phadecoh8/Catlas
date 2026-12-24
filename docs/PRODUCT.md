@@ -8,15 +8,14 @@ feature.
 
 Every dashboard role has a **personal login** (no shared school password).
 
-| Role                         | Created by (for now)       | Signs in with              | Lands on             |
-| ---------------------------- | -------------------------- | -------------------------- | -------------------- |
-| Founder                      | The owner in Supabase Auth | Email and password         | Founder dashboard    |
-| School                       | Founder dashboard or seed  | Email and password         | School dashboard     |
-| Dean (one per faculty)       | Founder dashboard or seed  | Email and password         | Dean dashboard       |
-| HOD and department committee | Founder dashboard or seed  | Email and password         | Department dashboard |
-| Class governor               | Founder dashboard or seed  | Email and password         | Governor dashboard   |
-| Student                      | Self sign-up               | Email and password         | Student app          |
-| Visitor                      | No account                 | "Continue as guest" button | Demo page            |
+| Role                         | Created by (for now)       | Signs in with      | Lands on             |
+| ---------------------------- | -------------------------- | ------------------ | -------------------- |
+| Founder                      | The owner in Supabase Auth | Email and password | Founder dashboard    |
+| School                       | Founder dashboard or seed  | Email and password | School dashboard     |
+| Dean (one per faculty)       | Founder dashboard or seed  | Email and password | Dean dashboard       |
+| HOD and department committee | Founder dashboard or seed  | Email and password | Department dashboard |
+| Class governor               | Founder dashboard or seed  | Email and password | Governor dashboard   |
+| Student                      | Self sign-up               | Email and password | Student app          |
 
 The **Staff** role is planned for a future version (see Future versions).
 
@@ -28,23 +27,9 @@ shown once, plus a matching profile row with its role and campus scope. The
 temporary password is never stored or logged in plain text. The user must change
 it at first login. Later, each role may create the accounts below it.
 
-**Visitors**
-
-- The login page has a school selector and a separate **Continue as guest**
-  button. The selector chooses the school, then the button opens
-  `/guest?school=<id>`. No sign-up, no email, no account.
-- The guest page lets a visitor search visitor-accessible places and use a
-  visitor-only 2D campus map, with place details shown inline. It only returns
-  the chosen school's locations marked as visitor-accessible.
-- A guest has no classroom, assignments, bookmarks, notifications, account or
-  map links to protected student pages. Recent guest searches stay on the device
-  only (`catlas:guest-recent-searches`).
-- The guest page does not use the student app shell or bottom navigation. Its
-  header shows the Catlas logo, a Guest badge, the theme control and a sign-in
-  link.
-- The guest map respects low data mode, waiting for a tap before loading map
-  tiles and showing location permission states.
-- Guest endpoints are rate limited.
+**Guest access is deferred for now.** The visitor-accessible flag stays on
+locations so the School dashboard keeps that data ready, and the login page does
+not offer guest entry. Guest access returns in a future version.
 
 **Students**
 
@@ -95,9 +80,8 @@ route handlers enforce business rules and role, school, faculty, department and
 level scope; Express will take over when it is set up.
 
 1. A student signs up with email, password and their school, faculty, department
-   and level. Visitors use **Continue as guest** and do not create accounts.
-   Dashboard roles use email and password at `/meh/login`, which rejects student
-   accounts and points them to `/login`.
+   and level. Dashboard roles use email and password at `/meh/login`, which
+   rejects student accounts and points them to `/login`.
 2. The Next.js signup route sends validated details to Supabase Auth. A database
    trigger creates a student profile with the `student` role; user metadata
    cannot assign an admin role.
@@ -143,7 +127,11 @@ Rules:
   governors, each for their own scope: HOD and committee for their department,
   Dean for their faculty, School for the whole school. The founder sends
   platform notices only (for example maintenance). Class governors cannot post
-  them.
+  them. Event forms include a banner image and a choice of no location, an
+  on-campus building or location, or an outside-campus location with address or
+  directions. Dashboard forms guide admins to explain content clearly for
+  students. Student Events and Home show event banners and locations;
+  notifications fall back to campus, outside or venue text.
 - **Feedback** sent by users from Settings goes to the HOD, Dean and School
   dashboards of the user's school, and to the founder dashboard.
 - **Report a problem** items go to the School dashboard of the student's school.
@@ -252,11 +240,11 @@ layout.
 
 - **Splash screen:** shows the logo and name for a moment when the app first
   loads.
-- **Login:** school selection, email address and password, a **Continue as
-  guest** button, email verification, forgot and reset password, forced password
-  change for temporary passwords, and admin entry at `/meh/login`. Email and
-  password fields show their label icon (mail or padlock), and every password
-  field has a show/hide eye toggle with an accessible label.
+- **Login:** school selection, email address and password, email verification,
+  forgot and reset password, forced password change for temporary passwords, and
+  admin entry at `/meh/login`. Email and password fields show their label icon
+  (mail or padlock), and every password field has a show/hide eye toggle with an
+  accessible label.
 - **Forgot and reset password:** `/forgot-password` accepts an email address and
   always shows the same generic confirmation, so it never reveals whether an
   account exists. The existing EmailJS template sends a code and a
@@ -490,13 +478,15 @@ Electrical, Systems Engineering) come later. Keep the data model general.
   buildings. The seed uses clearly marked placeholders until the owner supplies
   the real data.
 - Seed a demo school with demo accounts for each role (class governor, HOD,
-  Dean, School, student, guest). Demo data is clearly fake, the school is
-  flagged `is_demo`, and all demo accounts are deleted before launch.
+  Dean, School, student). Demo data is clearly fake, the school is flagged
+  `is_demo`, and all demo accounts are deleted before launch.
 - The seed lives in `apps/api/src/db/seed.ts` with data in
   `apps/api/src/db/seed-data/`.
 
 ## Future versions
 
+- **Guest access:** public visitor page with a visitor-only map and search of
+  locations marked visitor-accessible, with no account.
 - **Staff role:** a Role field on the login page (Staff or Student), staff ID
   sign-in and verification, staff sign-up fields, a Staff section in the School,
   Dean and department dashboards, and full campus access for staff.

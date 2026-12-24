@@ -97,11 +97,16 @@ describe('campus map helpers', () => {
     });
   });
 
-  it('builds one pin per coordinate with buildings taking precedence', () => {
+  it('groups places sharing a coordinate into one named pin', () => {
     const pins = buildCampusPins([
       sharedCoordinatePlace,
       libraryPlace,
       buildingPlace,
+      place({
+        id: 'building-main-duplicate',
+        name: 'Main Building',
+        kind: 'building',
+      }),
       place({
         id: 'location-no-coords',
         name: 'No Coords',
@@ -124,6 +129,15 @@ describe('campus map helpers', () => {
     ]);
     expect(pins[0]?.kind).toBe('building');
     expect(pins[0]?.placeId).toBe('building-main');
+    expect(pins[0]?.names).toEqual([
+      'Main Building',
+      'Main Hall',
+    ]);
+    expect(pins[0]?.placeIds).toEqual([
+      'building-main',
+      'building-main-duplicate',
+      'location-main-hall',
+    ]);
     expect(pins[1]?.placeId).toBe('location-library');
   });
 
@@ -166,7 +180,13 @@ describe('campus map helpers', () => {
         {
           id: 'pin-1',
           placeId: 'place-1',
+          placeIds: [
+            'place-1',
+          ],
           name: 'First',
+          names: [
+            'First',
+          ],
           kind: 'location',
           coordinate: {
             lat: 7.81,
@@ -212,6 +232,7 @@ describe('campus pin', () => {
     expect(icon.html).toContain(
       'Main &lt;Hall&gt; &amp; &quot;Annex&quot;',
     );
+    expect(icon.html).toContain('campus-pin-label');
     expect(icon.html).not.toContain('<Hall>');
     expect(icon.iconSize).toEqual([
       32,
@@ -233,6 +254,23 @@ describe('campus pin', () => {
     expect(locationIcon.className).toContain('campus-pin-location');
     expect(locationIcon.className).not.toContain('is-selected');
     expect(locationIcon.html).toContain('Campus place');
+
+    const groupedIcon = createCampusPin(leaflet, {
+      label: 'Main Building',
+      names: [
+        'Main Building',
+        'Main Hall',
+      ],
+      kind: 'building',
+    }) as unknown as {
+      html: string;
+    };
+
+    expect(groupedIcon.html).toContain('Main Building');
+    expect(groupedIcon.html).toContain('Main Hall');
+    expect(groupedIcon.html).toContain(
+      'aria-label="Main Building, Main Hall"',
+    );
   });
 });
 

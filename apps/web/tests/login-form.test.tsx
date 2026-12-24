@@ -270,34 +270,14 @@ describe('student login form', () => {
     }).getAttribute('href')).toBe('/forgot-password');
   });
 
-  it('continues as a guest with the selected school', () => {
+  it('does not offer guest access for now', () => {
     render(<LoginForm />);
 
-    fireEvent.change(screen.getByLabelText('School'), {
-      target: {
-        value: 'school-1',
-      },
-    });
-    fireEvent.click(screen.getByRole('button', {
-      name: /Continue as guest/i,
-    }));
-
-    expect(mocks.push).toHaveBeenCalledWith(
-      '/guest?school=school-1',
-    );
-    expect(mocks.signInWithPassword).not.toHaveBeenCalled();
-  });
-
-  it('asks for a school before continuing as a guest', () => {
-    render(<LoginForm />);
-
-    fireEvent.click(screen.getByRole('button', {
-      name: /Continue as guest/i,
-    }));
-
-    expect(screen.getByRole('alert').textContent).toContain(
-      'Choose your school',
-    );
-    expect(mocks.push).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', {
+      name: /guest/i,
+    })).toBeNull();
+    expect(screen.queryByRole('link', {
+      name: /guest/i,
+    })).toBeNull();
   });
 });

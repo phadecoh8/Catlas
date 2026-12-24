@@ -31,7 +31,7 @@ Terms used across the project, so people and AI tools read them the same way.
 | Founder              | The owner of Catlas. Sees school-level counts only, and can correct a student's level from a feedback item                                                             |
 | Student              | A signed-in user: fresher or returning student                                                                                                                         |
 | Staff                | A university staff member. Planned for a future version                                                                                                                |
-| Visitor or guest     | A person using the Continue as guest button. Sees a demo page with only visitor-accessible locations; no account                                                       |
+| Guest access         | Planned for a future version. Schools can still mark locations visitor-accessible now                                                                                  |
 
 ## Product terms
 

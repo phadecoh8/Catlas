@@ -17,6 +17,7 @@ export default async function ResetPasswordPage({
     <ResetPasswordForm
       initialCode={firstValue(params.code).trim()}
       initialEmail={firstValue(params.email).trim()}
+      initialTokenHash={firstValue(params.token_hash).trim()}
     />
   );
 }

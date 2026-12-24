@@ -119,7 +119,10 @@ function contentFixture() {
         id: 'e1',
         scope: 'faculty',
         title: 'Career fair',
-        venue: 'Main Hall',
+        venue: 'Room 2',
+        location_type: 'campus',
+        campus_location_name: 'Main Hall',
+        outside_location: null,
         author_role: 'dean',
         faculty_id: facultyId,
         department_id: null,
@@ -132,6 +135,9 @@ function contentFixture() {
         scope: 'school',
         title: 'Next month event',
         venue: null,
+        location_type: 'outside',
+        campus_location_name: null,
+        outside_location: 'Town Hall',
         author_role: 'school',
         faculty_id: null,
         department_id: null,
@@ -282,8 +288,12 @@ describe('student notifications', () => {
     expect(result.items[2]).toMatchObject({
       kind: 'reminder',
       title: 'Upcoming event',
-      description: 'Career fair · Main Hall',
+      description: 'Career fair · Main Hall · Room 2',
       unread: true,
+    });
+    expect(result.items[4]).toMatchObject({
+      kind: 'event',
+      description: 'Next month event · Town Hall',
     });
     expect(result.items[5]).toMatchObject({
       kind: 'reminder',

@@ -222,10 +222,13 @@ export function CampusMapView({
     markersRef.current.clear();
 
     for (const pin of pins) {
+      const selected = selectedPinId !== null
+        && pin.placeIds.includes(selectedPinId);
       const icon = createCampusPin(leaflet, {
         label: pin.name,
+        names: pin.names,
         kind: pin.kind,
-        selected: pin.id === selectedPinId,
+        selected,
       });
       const marker = leaflet
         .marker(
@@ -236,7 +239,7 @@ export function CampusMapView({
           {
             icon,
             keyboard: false,
-            title: pin.name,
+            title: pin.names.join(', '),
           },
         )
         .addTo(map);

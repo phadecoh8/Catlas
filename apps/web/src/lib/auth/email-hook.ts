@@ -18,6 +18,11 @@ const hookPayloadSchema = z.object({
   email_data: z.object({
     token: z.string()
       .regex(/^[0-9]{6,10}$/),
+    token_hash: z.string()
+      .trim()
+      .min(1)
+      .max(512)
+      .optional(),
     email_action_type: z.string()
       .trim()
       .min(1)
@@ -137,12 +142,20 @@ function buildActionLink(
   path: '/verify-email' | '/reset-password',
   email: string,
   code: string,
+  tokenHash?: string,
 ): string {
   const baseUrl = siteUrl.trim().replace(/\/+$/, '');
-  const query = new URLSearchParams({
+  const params: Record<string, string> = {
     email: email.trim(),
     code,
-  }).toString();
+  };
+  const trimmedTokenHash = tokenHash?.trim();
+
+  if (trimmedTokenHash) {
+    params.token_hash = trimmedTokenHash;
+  }
+
+  const query = new URLSearchParams(params).toString();
 
   return `${baseUrl}${path}?${query}`;
 }
@@ -151,14 +164,28 @@ export function buildVerifyLink(
   siteUrl: string,
   email: string,
   code: string,
+  tokenHash?: string,
 ): string {
-  return buildActionLink(siteUrl, '/verify-email', email, code);
+  return buildActionLink(
+    siteUrl,
+    '/verify-email',
+    email,
+    code,
+    tokenHash,
+  );
 }
 
 export function buildResetLink(
   siteUrl: string,
   email: string,
   code: string,
+  tokenHash?: string,
 ): string {
-  return buildActionLink(siteUrl, '/reset-password', email, code);
+  return buildActionLink(
+    siteUrl,
+    '/reset-password',
+    email,
+    code,
+    tokenHash,
+  );
 }

@@ -44,8 +44,8 @@ visibility before launch.
 
 - Helmet security headers and a strict Content Security Policy
 - CORS allowlist, not `*`
-- Rate limiting on login, password reset, search, sign-up, guest, waitlist,
-  newsletter, reports and the assistant
+- Rate limiting on login, password reset, search, sign-up, waitlist, newsletter,
+  reports and the assistant
 - Zod validation on every request body, query and param
 - Drizzle query builder only; no string-built SQL
 - Supabase Auth hashes passwords; `@supabase/ssr` uses secure, httpOnly,

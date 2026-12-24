@@ -58,10 +58,8 @@ Lists use cursor pagination: `?limit=20&cursor=<opaque>`. Responses return
 
 ## Rate limits
 
-Stricter limits on login, password reset, sign-up, search, guest, waitlist,
-newsletter, reports and assistant endpoints. Responses include `Retry-After`
-on 429. Until the Express API is set up, guest place reads are limited to 60
-requests per 10 minutes per IP address.
+Stricter limits on login, password reset, sign-up, search, waitlist, newsletter,
+reports and assistant endpoints. Responses include `Retry-After` on 429.
 
 ## Endpoint plan (draft)
 
@@ -70,7 +68,6 @@ Each row matches a folder in `apps/api/src/modules/`.
 | Module            | Examples                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | auth (stub)       | Supabase Auth handles sign-up, login, refresh, logout, email verification and password reset in Next.js; the Express module is not used for credentials. Next.js routes: `POST /api/auth/signup`, `GET /api/auth/session`, `GET /api/auth/schools`, `POST /api/auth/email-hook` (Supabase Send Email Hook; signature verified; sends signup and recovery codes and links through the same EmailJS template), `POST /api/auth/reset-password` (completed recovery session updates the password and clears `must_change_password`), `PATCH /api/auth/password` (change the signed-in user's password, clear `must_change_password` and audit log it; also used from Account settings), and `DELETE /api/auth/account` (signed-in user deletes their own account after typing `delete account` and confirming the deletion checklist; no password re-entry; removes the Supabase Auth user and cascades the profile row). Admin sign-in is at `/meh/login`; student accounts are rejected. |
-| guest             | `GET /api/guest/places?school_id=`, `GET /api/guest/places/:id?school_id=` (public, rate limited; only the chosen school's visitor-accessible locations, no indoor places)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | schools           | `GET /schools` (public list for the login picker)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | faculties         | `GET /faculties`, founder: `POST`, `PATCH`, `DELETE`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | departments       | `GET /departments`, founder: `POST`, `PATCH`, `DELETE` (the Dean in a future version)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -121,10 +118,11 @@ photo signing until the Express API is set up:
   building ID or a location ID from the same school.
 - `POST /api/admin/uploads/sign` returns a short-lived signed Cloudinary image
   upload for `buildings`, `locations`, `indoor-places` inside the School
-  account's school folder, or for `avatars` inside the signed-in user's folder.
-  School-scoped kinds require the School role; avatars require any signed-in
-  Supabase session. Returns 503 `UPLOADS_NOT_CONFIGURED` until Cloudinary server
-  keys are set.
+  account's school folder, `event-banners` for content posters (School, Dean,
+  HOD and committee, blocked when the session is locked), or `avatars` inside
+  the signed-in user's folder. School-scoped place kinds require the School
+  role; avatars require any signed-in Supabase session. Returns 503
+  `UPLOADS_NOT_CONFIGURED` until Cloudinary server keys are set.
 
 Deleting a building also deletes its locations and indoor places through
 database cascades. Old Cloudinary images are removed on a best-effort basis when
@@ -146,7 +144,13 @@ school's current academic session has ended (Africa/Lagos date).
   and `GET /api/admin/events`, `POST /api/admin/events`,
   `PATCH /api/admin/events/:id`, `DELETE /api/admin/events/:id` are available to
   Deans, HODs, committees and School, each listing and writing only for their
-  own scope. Announcement and event edits and deletes are audit logged.
+  own scope. Announcement and event edits and deletes are audit logged. Events
+  accept optional `bannerUrl` and `bannerPublicId`, `locationType` (`none`,
+  `campus` or `outside`), `campusLocationId` (validated against the same
+  school's buildings or locations, storing a name snapshot) and
+  `outsideLocation` (required for outside events); `venue` remains optional
+  extra detail. Replaced or removed event banners are cleaned from Cloudinary on
+  a best-effort basis.
 - `GET /api/admin/class-updates`, `POST /api/admin/class-updates`,
   `PATCH /api/admin/class-updates/:id`, `DELETE /api/admin/class-updates/:id`
   and `GET /api/admin/assignments`, `POST /api/admin/assignments`,
@@ -194,9 +198,8 @@ idempotent migration is `apps/web/supabase/feedback-migration.sql`.
   clears `must_change_password` on the profile and audits `auth.password_reset`.
   Missing sessions return 401; incomplete resets return 502 with
   `PASSWORD_RESET_FAILED` or `PASSWORD_RESET_INCOMPLETE`.
-- `GET /api/auth/schools` supplies the login school selector. Guests are sent to
-  `/guest?school=<school_id>`; sign-in itself still uses Supabase email and
-  password and the profile determines the school.
+- `GET /api/auth/schools` supplies the login school selector. Sign-in itself
+  still uses Supabase email and password and the profile determines the school.
 - Configure the Supabase Auth redirect allowlist with both local and deployed
   `/reset-password` URLs. Reset requests always return the same generic response
   for unknown addresses, except explicit rate-limit and network errors.
@@ -219,11 +222,6 @@ Class updates and assignments require the student's department and level.
   state, save a place and remove a save. The place must exist in the student's
   school. Bookmarks are stored in Supabase (`bookmarks`), not only on the
   device.
-- `GET /api/guest/places?school_id=` is public and requires a valid school UUID.
-  It returns only that school's visitor-accessible locations, with no indoor
-  places.
-- `GET /api/guest/places/:id?school_id=` returns one visitor-accessible
-  location; buildings and other locations return 404.
 - `PATCH /api/auth/account` updates the signed-in user's first name, surname or
   Cloudinary avatar. An avatar public ID must sit in the user's own
   `catlas/avatars/<userId>/` folder; the old avatar is removed on replacement.
@@ -272,19 +270,16 @@ migration `apps/web/supabase/student-features-migration.sql` to be applied.
 Clearing notifications also requires
 `apps/web/supabase/notification-dismissals-migration.sql`.
 
-All student and guest place routes return 503 `PLACES_NOT_CONFIGURED` when the
-Supabase server config is missing, 503 `PLACES_UNAVAILABLE` when Supabase cannot
-be reached, 502 `PLACES_QUERY_FAILED` when a query fails, and 400
-`INVALID_INPUT` for a missing or invalid guest `school_id`. Student routes also
+All student place routes return 503 `PLACES_NOT_CONFIGURED` when the Supabase
+server config is missing, 503 `PLACES_UNAVAILABLE` when Supabase cannot be
+reached, and 502 `PLACES_QUERY_FAILED` when a query fails. Student routes also
 reject non-student roles (`FORBIDDEN_ROLE`) and accounts still required to
 change their password (`PASSWORD_CHANGE_REQUIRED`).
 
 Search, Near me and the standalone `/map` campus overview use the student places
 endpoint (Search and Near me from the browser with device location, `/map` on
-the server); Home and the location detail page load places on the server. The
-guest page reads visitor places from `/api/guest/places?school_id=` and keeps
-its recent searches in `catlas:guest-recent-searches` on the device only.
-Student recent searches also stay on the device. Home shows real events,
+the server); Home and the location detail page load places on the server.
+Student recent searches stay on the device. Home shows real events,
 announcements and saved places from Supabase, and the location line uses the
 signed-in user's school name after device location permission is granted.
 

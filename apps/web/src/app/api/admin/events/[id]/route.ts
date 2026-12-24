@@ -17,6 +17,7 @@ import {
   cleanOptional,
   eventSchema,
   mapEvent,
+  resolveEventLocation,
   type EventRow,
 } from '@/lib/admin/content-records';
 import {
@@ -25,6 +26,9 @@ import {
 import {
   writeAuditEntry,
 } from '@/lib/audit/server';
+import {
+  destroyCloudinaryAsset,
+} from '@/lib/cloudinary/server';
 import {
   getSupabaseAdminConfig,
 } from '@/lib/supabase/config';
@@ -104,6 +108,66 @@ export async function PATCH(
     return sessionLockedResponse();
   }
 
+  const location = await resolveEventLocation(
+    config,
+    access.scope.schoolId,
+    parsed.data,
+  );
+
+  if (!location.ok) {
+    return apiError(
+      400,
+      'INVALID_LOCATION',
+      'Choose a campus location in your school.',
+    );
+  }
+
+  const existingParams = scopeRowParams(access.scope, id);
+
+  existingParams.set('select', 'id,banner_public_id');
+  existingParams.set('limit', '1');
+
+  let existingResponse: Response;
+
+  try {
+    existingResponse = await fetch(
+      `${config.url}/rest/v1/events?${existingParams.toString()}`,
+      {
+        headers: adminRestHeaders(config),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+  } catch {
+    return apiError(
+      503,
+      'CONTENT_UNAVAILABLE',
+      'Events are unavailable right now. Try again shortly.',
+    );
+  }
+
+  if (!existingResponse.ok) {
+    return apiError(
+      502,
+      'EVENT_UPDATE_FAILED',
+      'We could not update the event. Please try again later.',
+    );
+  }
+
+  const existingRows = (await existingResponse.json()) as Array<{
+    id: string;
+    banner_public_id?: string | null;
+  }>;
+  const existing = existingRows[0];
+
+  if (!existing) {
+    return apiError(
+      404,
+      'EVENT_NOT_FOUND',
+      'Event not found.',
+    );
+  }
+
   const params = scopeRowParams(access.scope, id);
 
   params.set('select', EVENT_SELECT);
@@ -123,6 +187,9 @@ export async function PATCH(
           title: parsed.data.title,
           description: cleanOptional(parsed.data.description),
           venue: cleanOptional(parsed.data.venue),
+          banner_url: parsed.data.bannerUrl,
+          banner_public_id: parsed.data.bannerPublicId,
+          ...location.fields,
           starts_at: parsed.data.startsAt,
           ends_at: parsed.data.endsAt ?? null,
         }),
@@ -154,6 +221,16 @@ export async function PATCH(
       404,
       'EVENT_NOT_FOUND',
       'Event not found.',
+    );
+  }
+
+  if (
+    existing.banner_public_id
+    && existing.banner_public_id !== row.banner_public_id
+  ) {
+    await destroyCloudinaryAsset(
+      existing.banner_public_id,
+      access.scope.schoolId,
     );
   }
 
@@ -228,6 +305,9 @@ export async function DELETE(
   }
 
   const params = scopeRowParams(access.scope, id);
+
+  params.set('select', 'id,banner_public_id');
+
   let response: Response;
 
   try {
@@ -260,13 +340,22 @@ export async function DELETE(
 
   const rows = (await response.json()) as Array<{
     id: string;
+    banner_public_id?: string | null;
   }>;
+  const deleted = rows[0];
 
-  if (rows.length === 0) {
+  if (!deleted) {
     return apiError(
       404,
       'EVENT_NOT_FOUND',
       'Event not found.',
+    );
+  }
+
+  if (deleted.banner_public_id) {
+    await destroyCloudinaryAsset(
+      deleted.banner_public_id,
+      access.scope.schoolId,
     );
   }
 

@@ -6,6 +6,7 @@ type LeafletModule = typeof import('leaflet');
 
 type CampusPinOptions = {
   label: string;
+  names?: readonly string[];
   kind: 'building' | 'location';
   selected?: boolean;
 };
@@ -23,7 +24,27 @@ export function createCampusPin(
   leaflet: LeafletModule,
   options: CampusPinOptions,
 ): DivIcon {
-  const safeLabel = escapeHtml(options.label.trim() || 'Campus place');
+  const candidateNames = options.names?.length
+    ? options.names
+    : [
+      options.label,
+    ];
+  const visibleNames = candidateNames
+    .map((name) => {
+      return name.trim();
+    })
+    .filter(Boolean);
+
+  if (visibleNames.length === 0) {
+    visibleNames.push('Campus place');
+  }
+
+  const safeLabel = escapeHtml(visibleNames.join(', '));
+  const labelsHtml = visibleNames
+    .map((name) => {
+      return `<span class="campus-pin-label-line">${escapeHtml(name)}</span>`;
+    })
+    .join('');
   const className = [
     'campus-pin-icon',
     `campus-pin-${options.kind}`,
@@ -38,6 +59,7 @@ export function createCampusPin(
       '<span class="campus-pin-marker" role="img" '
       + `aria-label="${safeLabel}">`
       + '<span class="campus-pin-head"></span>'
+      + `<span class="campus-pin-label">${labelsHtml}</span>`
       + '</span>',
     iconSize: [
       32,

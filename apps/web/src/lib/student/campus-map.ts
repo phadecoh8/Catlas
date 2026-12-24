@@ -14,7 +14,9 @@ export const MAX_CAMPUS_USER_DISTANCE_METRES = 25_000;
 export type CampusPin = {
   id: string;
   placeId: string;
+  placeIds: string[];
   name: string;
+  names: string[];
   kind: StudentPlace['kind'];
   coordinate: Coordinate;
   place: StudentPlace;
@@ -58,8 +60,7 @@ export function buildCampusPins(
       || first.name.localeCompare(second.name)
       || first.id.localeCompare(second.id);
   });
-  const seenCoordinates = new Set<string>();
-  const pins: CampusPin[] = [];
+  const pinsByCoordinate = new Map<string, CampusPin>();
 
   for (const place of orderedPlaces) {
     const coordinate = validPlaceCoordinate(place);
@@ -69,23 +70,44 @@ export function buildCampusPins(
     }
 
     const key = coordinateKey(coordinate);
+    const existing = pinsByCoordinate.get(key);
 
-    if (seenCoordinates.has(key)) {
+    if (existing) {
+      existing.placeIds.push(place.id);
+
+      const trimmedName = place.name.trim();
+
+      if (
+        trimmedName
+        && !existing.names.some((name) => {
+          return name.toLowerCase() === trimmedName.toLowerCase();
+        })
+      ) {
+        existing.names.push(trimmedName);
+      }
+
       continue;
     }
 
-    seenCoordinates.add(key);
-    pins.push({
+    const trimmedName = place.name.trim() || 'Campus place';
+
+    pinsByCoordinate.set(key, {
       id: place.id,
       placeId: place.id,
-      name: place.name,
+      placeIds: [
+        place.id,
+      ],
+      name: trimmedName,
+      names: [
+        trimmedName,
+      ],
       kind: place.kind,
       coordinate,
       place,
     });
   }
 
-  return pins;
+  return Array.from(pinsByCoordinate.values());
 }
 
 export function isUserNearCampus(

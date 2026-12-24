@@ -65,20 +65,3 @@ export function checkRateLimit(
     retryAfterSeconds: 0,
   };
 }
-
-function getRequestAddress(request: Request): string {
-  return request.headers.get('x-real-ip')
-    ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    ?? 'unknown';
-}
-
-export function checkGuestRateLimit(
-  request: Request,
-): RateLimitResult {
-  return checkRateLimit(
-    'guest-places',
-    getRequestAddress(request),
-    60,
-    10 * 60 * 1000,
-  );
-}

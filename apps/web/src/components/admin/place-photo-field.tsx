@@ -11,6 +11,7 @@ import {
   Upload,
 } from 'lucide-react';
 import type {
+  EventUploadKind,
   PlaceUploadKind,
 } from '@/lib/cloudinary/server';
 import {
@@ -18,8 +19,12 @@ import {
 } from '@/lib/cloudinary/upload';
 
 type PlacePhotoFieldProps = {
-  kind: PlaceUploadKind;
+  kind: PlaceUploadKind | EventUploadKind;
   photoUrl: string | null;
+  label?: string;
+  noun?: string;
+  helpText?: string;
+  previewClassName?: string;
   onError: (message: string) => void;
   onChange: (photo: {
     url: string | null;
@@ -30,6 +35,10 @@ type PlacePhotoFieldProps = {
 export function PlacePhotoField({
   kind,
   photoUrl,
+  label = 'Photo',
+  noun = 'photo',
+  helpText = 'JPEG, PNG or WebP, up to 5 MB.',
+  previewClassName = 'h-40',
   onError,
   onChange,
 }: PlacePhotoFieldProps) {
@@ -61,7 +70,7 @@ export function PlacePhotoField({
       onError(
         error instanceof Error
           ? error.message
-          : 'We could not upload the photo.',
+          : `We could not upload the ${noun}.`,
       );
     } finally {
       setIsUploading(false);
@@ -70,11 +79,14 @@ export function PlacePhotoField({
 
   return (
     <div className="grid gap-3">
-      <span className="text-[13px] font-bold">Photo</span>
+      <span className="text-[13px] font-bold">{label}</span>
       {photoUrl ? (
         <img
-          alt="Selected place photo"
-          className="h-40 w-full rounded-lg border border-[var(--color-border)] object-cover"
+          alt={`Selected ${noun}`}
+          className={
+            `${previewClassName} w-full rounded-lg ` +
+            'border border-[var(--color-border)] object-cover'
+          }
           src={photoUrl}
         />
       ) : (
@@ -89,10 +101,10 @@ export function PlacePhotoField({
         >
           <Upload aria-hidden="true" className="h-4 w-4" />
           {isUploading
-            ? 'Uploading photo...'
+            ? `Uploading ${noun}...`
             : photoUrl
-              ? 'Replace photo'
-              : 'Upload photo'}
+              ? `Replace ${noun}`
+              : `Upload ${noun}`}
           <input
             accept="image/jpeg,image/png,image/webp"
             className="sr-only"
@@ -113,12 +125,12 @@ export function PlacePhotoField({
             type="button"
           >
             <Trash2 aria-hidden="true" className="h-4 w-4" />
-            Remove photo
+            Remove {noun}
           </button>
         ) : null}
       </div>
       <span className="text-xs text-[var(--color-muted)]">
-        JPEG, PNG or WebP, up to 5 MB.
+        {helpText}
       </span>
     </div>
   );

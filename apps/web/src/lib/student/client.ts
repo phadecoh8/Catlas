@@ -95,20 +95,3 @@ async function fetchPlacesFromUrl(
 export function fetchStudentPlaces(): Promise<StudentPlacesResult> {
   return fetchPlacesFromUrl('/api/student/places');
 }
-
-export function fetchGuestPlaces(
-  schoolId: string,
-): Promise<StudentPlacesResult> {
-  const trimmedSchoolId = schoolId.trim();
-
-  if (!trimmedSchoolId) {
-    return Promise.resolve({
-      ok: false,
-      message: 'Choose a school to view visitor places.',
-    });
-  }
-
-  return fetchPlacesFromUrl(
-    `/api/guest/places?school_id=${encodeURIComponent(trimmedSchoolId)}`,
-  );
-}

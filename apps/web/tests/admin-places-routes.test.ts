@@ -1079,6 +1079,79 @@ describe('admin upload signing route', () => {
     expect(body.folder).toBe(`catlas/${schoolId}/indoor-places`);
   });
 
+  it('signs event banners for content posters in the school folder', async () => {
+    enableCloudinary();
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'dean',
+      facultyId: buildingId,
+    }));
+    fetchMock.mockResolvedValueOnce(Response.json([
+      {
+        ends_on: '2099-12-31',
+      },
+    ]));
+    const response = await signUpload(jsonRequest(
+      'https://mycatlas.vercel.app/api/admin/uploads/sign',
+      'POST',
+      {
+        kind: 'event-banners',
+      },
+    ));
+    const body = (await response.json()) as {
+      folder: string;
+    };
+
+    expect(response.status).toBe(200);
+    expect(body.folder).toBe(`catlas/${schoolId}/event-banners`);
+    expect(callUrl(0).pathname).toBe('/rest/v1/academic_sessions');
+  });
+
+  it('blocks event banner uploads when the session has ended', async () => {
+    enableCloudinary();
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'school',
+    }));
+    fetchMock.mockResolvedValueOnce(Response.json([
+      {
+        ends_on: '2000-01-01',
+      },
+    ]));
+    const response = await signUpload(jsonRequest(
+      'https://mycatlas.vercel.app/api/admin/uploads/sign',
+      'POST',
+      {
+        kind: 'event-banners',
+      },
+    ));
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+
+    expect(response.status).toBe(423);
+    expect(body.error.code).toBe('SESSION_LOCKED');
+  });
+
+  it('rejects class governors from signing event banners', async () => {
+    enableCloudinary();
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      departmentId: locationId,
+      level: 300,
+    }));
+    const response = await signUpload(jsonRequest(
+      'https://mycatlas.vercel.app/api/admin/uploads/sign',
+      'POST',
+      {
+        kind: 'event-banners',
+      },
+    ));
+
+    expect(response.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('rejects an unknown upload kind', async () => {
     enableCloudinary();
     const response = await signUpload(jsonRequest(

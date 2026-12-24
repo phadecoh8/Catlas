@@ -114,8 +114,18 @@ export async function POST(request: Request) {
   const siteUrl = process.env.SITE_URL?.trim()
     || new URL(request.url).origin;
   const actionLink = action === 'recovery'
-    ? buildResetLink(siteUrl, user.email, emailData.token)
-    : buildVerifyLink(siteUrl, user.email, emailData.token);
+    ? buildResetLink(
+      siteUrl,
+      user.email,
+      emailData.token,
+      emailData.token_hash,
+    )
+    : buildVerifyLink(
+      siteUrl,
+      user.email,
+      emailData.token,
+      emailData.token_hash,
+    );
   const sendFailureMessage = action === 'recovery'
     ? 'The password reset email could not be sent.'
     : 'The verification email could not be sent.';
@@ -143,6 +153,11 @@ export async function POST(request: Request) {
       signal: AbortSignal.timeout(12_000),
     });
   } catch {
+    console.error('EmailJS auth email failed', {
+      action,
+      reason: 'network_error',
+    });
+
     return hookError(
       502,
       'EMAIL_SEND_FAILED',
@@ -151,9 +166,19 @@ export async function POST(request: Request) {
   }
 
   if (!emailResponse.ok) {
+    const rawDetail = await emailResponse.text()
+      .catch(() => '');
+    const detail = rawDetail
+      .split(user.email)
+      .join('[redacted]')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 300);
+
     console.error('EmailJS auth email failed', {
       status: emailResponse.status,
       action,
+      detail,
     });
 
     return hookError(

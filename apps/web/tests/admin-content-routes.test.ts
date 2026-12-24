@@ -601,6 +601,12 @@ describe('admin content edit and delete', () => {
       .mockResolvedValueOnce(Response.json([
         {
           id: recordId,
+          banner_public_id: null,
+        },
+      ]))
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
           scope: 'faculty',
           title: 'Updated event',
           description: null,
@@ -629,7 +635,7 @@ describe('admin content edit and delete', () => {
         venue: string;
       };
     };
-    const query = callUrl(1).searchParams;
+    const query = callUrl(2).searchParams;
 
     expect(response.status).toBe(200);
     expect(body.event.title).toBe('Updated event');
@@ -637,10 +643,16 @@ describe('admin content edit and delete', () => {
     expect(body.event.venue).toBe('');
     expect(query.get('scope')).toBe('eq.faculty');
     expect(query.get('faculty_id')).toBe(`eq.${facultyId}`);
-    expect(callBody(1)).toMatchObject({
+    expect(callBody(2)).toMatchObject({
       title: 'Updated event',
       description: null,
       venue: null,
+      banner_url: null,
+      banner_public_id: null,
+      location_type: 'none',
+      campus_location_id: null,
+      campus_location_name: null,
+      outside_location: null,
       ends_at: null,
     });
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith(
@@ -649,6 +661,110 @@ describe('admin content edit and delete', () => {
         summary: `Updated event ${recordId}`,
       }),
     );
+  });
+
+  it('saves a campus event location from the same school', async () => {
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: locationId,
+          name: 'Main Hall',
+        },
+      ]))
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
+          scope: 'department',
+          title: 'Campus event',
+          description: 'Details',
+          venue: 'Room 2',
+          banner_url: 'https://res.cloudinary.com/demo/banner.jpg',
+          banner_public_id: `catlas/${schoolId}/event-banners/banner`,
+          location_type: 'campus',
+          campus_location_id: locationId,
+          campus_location_name: 'Main Hall',
+          outside_location: null,
+          starts_at: '2026-12-24T10:00:00+01:00',
+          ends_at: null,
+          author_role: 'hod',
+          created_at: '2026-12-23T09:00:00Z',
+          updated_at: '2026-12-23T09:00:00Z',
+        },
+      ], {
+        status: 201,
+      }));
+    const response = await createEvent(jsonRequest({
+      title: 'Campus event',
+      description: 'Details',
+      venue: 'Room 2',
+      bannerUrl: 'https://res.cloudinary.com/demo/banner.jpg',
+      bannerPublicId: `catlas/${schoolId}/event-banners/banner`,
+      locationType: 'campus',
+      campusLocationId: locationId,
+      outsideLocation: 'Ignored outside place',
+      startsAt: '2026-12-24T10:00:00+01:00',
+    }));
+    const body = (await response.json()) as {
+      event: {
+        locationType: string;
+        campusLocationName: string;
+        bannerUrl: string;
+      };
+    };
+
+    expect(response.status).toBe(201);
+    expect(body.event).toMatchObject({
+      locationType: 'campus',
+      campusLocationName: 'Main Hall',
+      bannerUrl: 'https://res.cloudinary.com/demo/banner.jpg',
+    });
+    expect(callUrl(1).pathname).toBe('/rest/v1/buildings');
+    expect(callUrl(1).searchParams.get('school_id'))
+      .toBe(`eq.${schoolId}`);
+    expect(callBody(2)).toMatchObject({
+      banner_url: 'https://res.cloudinary.com/demo/banner.jpg',
+      banner_public_id: `catlas/${schoolId}/event-banners/banner`,
+      location_type: 'campus',
+      campus_location_id: locationId,
+      campus_location_name: 'Main Hall',
+      outside_location: null,
+      venue: 'Room 2',
+    });
+  });
+
+  it('rejects a campus event location outside the school', async () => {
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([]))
+      .mockResolvedValueOnce(Response.json([]));
+    const response = await createEvent(jsonRequest({
+      title: 'Wrong school event',
+      locationType: 'campus',
+      campusLocationId: locationId,
+      startsAt: '2026-12-24T10:00:00+01:00',
+    }));
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+
+    expect(response.status).toBe(400);
+    expect(body.error.code).toBe('INVALID_LOCATION');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('requires outside-campus location text for outside events', async () => {
+    const response = await createEvent(jsonRequest({
+      title: 'Town event',
+      locationType: 'outside',
+      outsideLocation: '   ',
+      startsAt: '2026-12-24T10:00:00+01:00',
+    }));
+
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('deletes an event inside scope and audit logs it', async () => {

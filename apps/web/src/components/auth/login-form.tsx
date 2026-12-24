@@ -16,9 +16,6 @@ import {
   PasswordField,
 } from '@/components/auth/password-fields';
 import {
-  GuestButton,
-} from '@/components/auth/guest-button';
-import {
   useSchoolOptions,
 } from '@/hooks/use-school-options';
 import {
@@ -160,7 +157,6 @@ export function LoginForm() {
         <p className="auth-field-row">
           <Link href="/forgot-password">Forgot password?</Link>
         </p>
-        <GuestButton schoolId={schoolId} />
         <p className="auth-form-note">
           Need an account? <Link href="/signup">Create one</Link>
         </p>

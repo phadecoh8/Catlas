@@ -44,6 +44,7 @@ function buildEvent(
   overrides: {
     email?: string;
     token?: string;
+    tokenHash?: string;
     action?: string;
   } = {
   },
@@ -54,6 +55,12 @@ function buildEvent(
     },
     email_data: {
       token: overrides.token ?? '123456',
+      ...(overrides.tokenHash
+        ? {
+          token_hash: overrides.tokenHash,
+        }
+        : {
+        }),
       email_action_type: overrides.action ?? 'signup',
     },
   });
@@ -230,6 +237,61 @@ describe('auth email hook route', () => {
         'https://mycatlas.vercel.app/reset-password'
         + '?email=ada%2Btest%40example.com&code=778899',
     });
+  });
+
+  it('includes the Supabase token hash in email links', async () => {
+    const payload = buildEvent({
+      email: 'ada+test@example.com',
+      token: '445566',
+      tokenHash: 'pkce_abc123',
+      action: 'recovery',
+    });
+    const response = await POST(postHook(payload));
+
+    expect(response.status).toBe(200);
+
+    const [, options] = fetchMock.mock.calls[0] as [
+      string,
+      RequestInit,
+    ];
+    const body = JSON.parse(String(options.body)) as {
+      template_params: {
+        verify_link: string;
+      };
+    };
+    const link = new URL(body.template_params.verify_link);
+
+    expect(link.pathname).toBe('/reset-password');
+    expect(link.searchParams.get('code')).toBe('445566');
+    expect(link.searchParams.get('token_hash')).toBe('pkce_abc123');
+  });
+
+  it('logs a redacted EmailJS error detail without the email address', async () => {
+    const consoleError = vi.spyOn(console, 'error')
+      .mockImplementation(() => {
+      });
+
+    fetchMock.mockResolvedValue(new Response(
+      'Missing private key for student@example.com',
+      {
+        status: 403,
+      },
+    ));
+
+    const response = await POST(postHook(buildEvent({
+      email: 'student@example.com',
+    })));
+
+    expect(response.status).toBe(502);
+    expect(consoleError).toHaveBeenCalledWith(
+      'EmailJS auth email failed',
+      {
+        status: 403,
+        action: 'signup',
+        detail: 'Missing private key for [redacted]',
+      },
+    );
+    consoleError.mockRestore();
   });
 
   it('rejects unsupported email actions for now', async () => {

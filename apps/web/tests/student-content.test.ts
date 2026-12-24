@@ -161,6 +161,11 @@ describe('student announcement and event loaders', () => {
         title: 'Department event',
         description: null,
         venue: null,
+        banner_url: 'https://res.cloudinary.com/demo/banner.jpg',
+        location_type: 'outside',
+        campus_location_id: null,
+        campus_location_name: null,
+        outside_location: '  Town Hall  ',
         author_role: 'hod',
         starts_at: '2026-12-25T10:00:00+01:00',
         ends_at: '2026-12-25T12:00:00+01:00',
@@ -194,6 +199,10 @@ describe('student announcement and event loaders', () => {
         title: 'Faculty event',
         description: 'Description',
         venue: 'Main Hall',
+        bannerUrl: null,
+        locationType: 'none',
+        campusLocationName: '',
+        outsideLocation: '',
         author: 'Dean',
         startsAt: '2026-12-24T10:00:00+01:00',
         endsAt: null,
@@ -203,12 +212,19 @@ describe('student announcement and event loaders', () => {
         title: 'Department event',
         description: '',
         venue: '',
+        bannerUrl: 'https://res.cloudinary.com/demo/banner.jpg',
+        locationType: 'outside',
+        campusLocationName: '',
+        outsideLocation: 'Town Hall',
         author: 'Head of Department',
         startsAt: '2026-12-25T10:00:00+01:00',
         endsAt: '2026-12-25T12:00:00+01:00',
       },
     ]);
     expect(callUrl(0).searchParams.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(callUrl(0).searchParams.get('select')).toContain('banner_url');
+    expect(callUrl(0).searchParams.get('select'))
+      .toContain('campus_location_name');
     expect(callUrl(0).searchParams.get('or')).toContain('scope.eq.school');
   });
 

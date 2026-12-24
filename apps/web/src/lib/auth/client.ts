@@ -101,8 +101,15 @@ export async function requestPasswordReset(
       };
     }
 
-    // Unknown errors still return the generic success response so the page
-    // never reveals whether an email address is registered.
+    if (typeof error.status === 'number' && error.status >= 500) {
+      return {
+        ok: false,
+        reason: 'unavailable',
+      };
+    }
+
+    // Unknown client errors still return the generic success response so
+    // the page never reveals whether an email address is registered.
     return {
       ok: true,
     };
@@ -133,6 +140,64 @@ export async function verifyPasswordResetCode(
     } = await createClient().auth.verifyOtp({
       email: email.trim(),
       token: normalizeCode(code),
+      type: 'recovery',
+    });
+
+    if (!error) {
+      return {
+        ok: true,
+      };
+    }
+
+    return {
+      ok: false,
+      message: getVerifyErrorMessage(error),
+    };
+  } catch {
+    return {
+      ok: false,
+      message: 'Verification is unavailable right now. Try again shortly.',
+    };
+  }
+}
+
+export async function verifyEmailToken(
+  tokenHash: string,
+): Promise<VerifyPasswordResetCodeResult> {
+  try {
+    const {
+      error,
+    } = await createClient().auth.verifyOtp({
+      token_hash: tokenHash.trim(),
+      type: 'signup',
+    });
+
+    if (!error) {
+      return {
+        ok: true,
+      };
+    }
+
+    return {
+      ok: false,
+      message: getVerifyErrorMessage(error),
+    };
+  } catch {
+    return {
+      ok: false,
+      message: 'Verification is unavailable right now. Try again shortly.',
+    };
+  }
+}
+
+export async function verifyPasswordResetToken(
+  tokenHash: string,
+): Promise<VerifyPasswordResetCodeResult> {
+  try {
+    const {
+      error,
+    } = await createClient().auth.verifyOtp({
+      token_hash: tokenHash.trim(),
       type: 'recovery',
     });
 

@@ -16,6 +16,7 @@ import {
 } from '@/components/layout/logo';
 import {
   getClientSession,
+  verifyEmailToken,
 } from '@/lib/auth/client';
 import {
   getResendErrorMessage,
@@ -34,6 +35,7 @@ import {
 type VerifyEmailFormProps = {
   initialEmail: string;
   initialCode: string;
+  initialTokenHash?: string;
 };
 
 type Stage = 'form' | 'verifying' | 'verified';
@@ -43,6 +45,7 @@ const RESEND_COOLDOWN_SECONDS = 60;
 export function VerifyEmailForm({
   initialEmail,
   initialCode,
+  initialTokenHash = '',
 }: VerifyEmailFormProps) {
   const router = useRouter();
   const autoStarted = useRef(false);
@@ -50,10 +53,12 @@ export function VerifyEmailForm({
   const safeInitialCode = isVerificationCode(initialCode)
     ? normalizeCode(initialCode)
     : '';
-  const shouldAutoVerify = Boolean(safeInitialEmail)
-    && Boolean(safeInitialCode);
+  const safeInitialTokenHash = initialTokenHash.trim();
+  const shouldAutoVerify = Boolean(safeInitialTokenHash)
+    || (Boolean(safeInitialEmail) && Boolean(safeInitialCode));
   const [email, setEmail] = useState(safeInitialEmail);
   const [code, setCode] = useState(safeInitialCode);
+  const [tokenHash, setTokenHash] = useState(safeInitialTokenHash);
   const [stage, setStage] = useState<Stage>(
     shouldAutoVerify ? 'verifying' : 'form',
   );
@@ -131,18 +136,59 @@ export function VerifyEmailForm({
     }
   }, [router]);
 
+  const verifyWithTokenHash = useCallback(async (hash: string) => {
+    setError('');
+    setNotice('');
+    setIsSubmitting(true);
+
+    try {
+      const result = await verifyEmailToken(hash);
+
+      if (!result.ok) {
+        setTokenHash('');
+        setStage('form');
+        setError(result.message);
+        return;
+      }
+
+      const session = await getClientSession();
+
+      if (!session) {
+        setStage('verified');
+        return;
+      }
+
+      router.replace(session.redirectTo || '/home');
+      router.refresh();
+    } catch {
+      setTokenHash('');
+      setStage('form');
+      setError('Verification is unavailable right now. Try again shortly.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [router]);
+
   useEffect(() => {
     if (autoStarted.current || !shouldAutoVerify) {
       return;
     }
 
     autoStarted.current = true;
+
+    if (tokenHash) {
+      void verifyWithTokenHash(tokenHash);
+      return;
+    }
+
     void verify(safeInitialEmail, safeInitialCode);
   }, [
     safeInitialCode,
     safeInitialEmail,
     shouldAutoVerify,
+    tokenHash,
     verify,
+    verifyWithTokenHash,
   ]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

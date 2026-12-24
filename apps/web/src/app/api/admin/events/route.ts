@@ -15,6 +15,7 @@ import {
   cleanOptional,
   eventSchema,
   mapEvent,
+  resolveEventLocation,
   type EventRow,
 } from '@/lib/admin/content-records';
 import {
@@ -141,11 +142,28 @@ export async function POST(request: Request) {
     return sessionLockedResponse();
   }
 
+  const location = await resolveEventLocation(
+    config,
+    access.scope.schoolId,
+    parsed.data,
+  );
+
+  if (!location.ok) {
+    return apiError(
+      400,
+      'INVALID_LOCATION',
+      'Choose a campus location in your school.',
+    );
+  }
+
   const body = {
     ...scopeInsertFields(access.scope),
     title: parsed.data.title,
     description: cleanOptional(parsed.data.description),
     venue: cleanOptional(parsed.data.venue),
+    banner_url: parsed.data.bannerUrl,
+    banner_public_id: parsed.data.bannerPublicId,
+    ...location.fields,
     starts_at: parsed.data.startsAt,
     ends_at: parsed.data.endsAt ?? null,
     posted_by: access.session.user.id,

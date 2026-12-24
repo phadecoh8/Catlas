@@ -8,12 +8,22 @@ import {
   requireSchoolApiAccess,
 } from '@/lib/admin/school-route';
 import {
+  requireContentPosterApi,
+} from '@/lib/admin/content-route';
+import {
+  readSessionLock,
+  sessionLockedResponse,
+} from '@/lib/admin/content';
+import {
   getSession,
 } from '@/lib/auth/session';
 import {
   createUploadSignature,
   getCloudinaryConfig,
 } from '@/lib/cloudinary/server';
+import {
+  getSupabaseAdminConfig,
+} from '@/lib/supabase/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +32,7 @@ const signRequestSchema = z.object({
     'buildings',
     'locations',
     'indoor-places',
+    'event-banners',
     'avatars',
   ]),
 });
@@ -73,6 +84,45 @@ export async function POST(request: Request) {
     const signature = createUploadSignature(cloudinary, {
       kind: 'avatars',
       userId: session.user.id,
+    });
+
+    return Response.json(signature, {
+      headers: {
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
+  if (parsed.data.kind === 'event-banners') {
+    const config = getSupabaseAdminConfig();
+
+    if (!config) {
+      return apiError(
+        503,
+        'CONTENT_NOT_CONFIGURED',
+        'Events are not configured yet.',
+      );
+    }
+
+    const access = await requireContentPosterApi();
+
+    if (!access.ok) {
+      return access.response;
+    }
+
+    const lock = await readSessionLock(config, access.scope.schoolId);
+
+    if (!lock.ok) {
+      return apiError(lock.status, lock.code, lock.message);
+    }
+
+    if (lock.locked) {
+      return sessionLockedResponse();
+    }
+
+    const signature = createUploadSignature(cloudinary, {
+      schoolId: access.scope.schoolId,
+      kind: 'event-banners',
     });
 
     return Response.json(signature, {

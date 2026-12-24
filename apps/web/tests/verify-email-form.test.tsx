@@ -34,6 +34,26 @@ vi.mock('@/lib/supabase/client', () => {
 vi.mock('@/lib/auth/client', () => {
   return {
     getClientSession: mocks.getClientSession,
+    verifyEmailToken: async (tokenHash: string) => {
+      const {
+        error,
+      } = await mocks.verifyOtp({
+        token_hash: tokenHash,
+        type: 'signup',
+      });
+
+      if (!error) {
+        return {
+          ok: true,
+        };
+      }
+
+      return {
+        ok: false,
+        message:
+          'That code is invalid or has expired. Send a new code and try again.',
+      };
+    },
   };
 });
 
@@ -92,6 +112,26 @@ describe('verify email form', () => {
       expect(mocks.replace).toHaveBeenCalledWith('/home');
     });
     expect(mocks.refresh).toHaveBeenCalled();
+  });
+
+  it('verifies automatically with the link token hash', async () => {
+    render(
+      <VerifyEmailForm
+        initialCode=""
+        initialEmail="student@example.com"
+        initialTokenHash="signup-hash"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(mocks.verifyOtp).toHaveBeenCalledWith({
+        token_hash: 'signup-hash',
+        type: 'signup',
+      });
+    });
+    await waitFor(() => {
+      expect(mocks.replace).toHaveBeenCalledWith('/home');
+    });
   });
 
   it('shows the form with the link code after an expired code', async () => {

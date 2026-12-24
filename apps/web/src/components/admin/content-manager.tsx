@@ -13,6 +13,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  PlacePhotoField,
+} from '@/components/admin/place-photo-field';
+import {
   RoleAdminPageLayout,
   type AdminRoleKey,
 } from '@/components/admin/role-admin-shell';
@@ -36,15 +39,111 @@ type AnnouncementItem = {
   createdAt: string;
 };
 
+type EventLocationType = 'none' | 'campus' | 'outside';
+
 type EventItem = {
   id: string;
   title: string;
   description: string;
   venue: string;
+  bannerUrl: string | null;
+  bannerPublicId: string | null;
+  locationType: EventLocationType;
+  campusLocationId: string | null;
+  campusLocationName: string;
+  outsideLocation: string;
   startsAt: string;
   endsAt: string | null;
   scope: string;
 };
+
+type LocationOption = {
+  id: string;
+  name: string;
+  buildingName: string;
+  kind: 'building' | 'location';
+};
+
+function LocationOptions({
+  locations,
+}: {
+  locations: LocationOption[];
+}) {
+  const buildings = locations.filter((location) => {
+    return location.kind === 'building';
+  });
+  const places = locations.filter((location) => {
+    return location.kind !== 'building';
+  });
+
+  return (
+    <>
+      {buildings.length > 0 ? (
+        <optgroup label="Buildings">
+          {buildings.map((location) => {
+            return (
+              <option key={location.id} value={location.id}>
+                {location.name}
+              </option>
+            );
+          })}
+        </optgroup>
+      ) : null}
+      {places.length > 0 ? (
+        <optgroup label="Campus locations">
+          {places.map((location) => {
+            return (
+              <option key={location.id} value={location.id}>
+                {location.name}
+                {location.buildingName
+                  ? ` · ${location.buildingName}`
+                  : ''}
+              </option>
+            );
+          })}
+        </optgroup>
+      ) : null}
+    </>
+  );
+}
+
+async function loadLocationOptions(): Promise<LocationOption[]> {
+  try {
+    const response = await fetch('/api/admin/locations/options', {
+      cache: 'no-store',
+    });
+
+    if (!response.ok) {
+      return [];
+    }
+
+    const result = (await response.json()) as {
+      locations?: LocationOption[];
+    };
+
+    return result.locations ?? [];
+  } catch {
+    return [];
+  }
+}
+
+function eventLocationSummary(item: EventItem): string {
+  const parts: string[] = [];
+
+  if (item.locationType === 'campus' && item.campusLocationName) {
+    parts.push(`On campus · ${item.campusLocationName}`);
+  }
+
+  if (item.locationType === 'outside' && item.outsideLocation) {
+    parts.push(`Outside campus · ${item.outsideLocation}`);
+  }
+
+  if (item.venue) {
+    parts.push(item.venue);
+  }
+
+  return parts.join(' · ');
+}
 
 type ListResponse = {
   announcements?: AnnouncementItem[];
@@ -101,6 +200,12 @@ export function ContentManager({
   const [bodyValue, setBodyValue] = useState('');
   const [descriptionValue, setDescriptionValue] = useState('');
   const [venueValue, setVenueValue] = useState('');
+  const [bannerUrl, setBannerUrl] = useState<string | null>(null);
+  const [bannerPublicId, setBannerPublicId] = useState<string | null>(null);
+  const [locationType, setLocationType] = useState<EventLocationType>('none');
+  const [campusLocationId, setCampusLocationId] = useState('');
+  const [outsideLocation, setOutsideLocation] = useState('');
+  const [locations, setLocations] = useState<LocationOption[]>([]);
   const [startsAtValue, setStartsAtValue] = useState('');
   const [endsAtValue, setEndsAtValue] = useState('');
 
@@ -144,7 +249,15 @@ export function ContentManager({
     }
 
     void loadItems();
+
+    if (!isAnnouncements) {
+      void loadLocationOptions()
+        .then((options) => {
+          setLocations(options);
+        });
+    }
   }, [
+    isAnnouncements,
     loadItems,
     previewMode,
   ]);
@@ -155,6 +268,11 @@ export function ContentManager({
     setBodyValue('');
     setDescriptionValue('');
     setVenueValue('');
+    setBannerUrl(null);
+    setBannerPublicId(null);
+    setLocationType('none');
+    setCampusLocationId('');
+    setOutsideLocation('');
     setStartsAtValue('');
     setEndsAtValue('');
   }
@@ -173,6 +291,11 @@ export function ContentManager({
     setTitleValue(item.title);
     setDescriptionValue(item.description);
     setVenueValue(item.venue);
+    setBannerUrl(item.bannerUrl ?? null);
+    setBannerPublicId(item.bannerPublicId ?? null);
+    setLocationType(item.locationType ?? 'none');
+    setCampusLocationId(item.campusLocationId ?? '');
+    setOutsideLocation(item.outsideLocation ?? '');
     setStartsAtValue(toLagosLocalInput(item.startsAt));
     setEndsAtValue(toLagosLocalInput(item.endsAt));
     setFormError('');
@@ -299,10 +422,29 @@ export function ContentManager({
         return;
       }
 
+      if (locationType === 'campus' && !campusLocationId) {
+        setFormError('Choose a campus building or location for this event.');
+        return;
+      }
+
+      if (locationType === 'outside' && !outsideLocation.trim()) {
+        setFormError('Add the outside-campus location for this event.');
+        return;
+      }
+
       payload = {
         title: titleValue,
         description: descriptionValue,
         venue: venueValue,
+        bannerUrl,
+        bannerPublicId,
+        locationType,
+        campusLocationId: locationType === 'campus'
+          ? campusLocationId
+          : null,
+        outsideLocation: locationType === 'outside'
+          ? outsideLocation
+          : null,
         startsAt,
         endsAt,
       };
@@ -394,6 +536,14 @@ export function ContentManager({
       setIsSaving(false);
     }
   }
+
+  const editingEvent = events.find((item) => {
+    return item.id === editingId;
+  });
+  const campusSelectionMissing = Boolean(campusLocationId)
+    && !locations.some((location) => {
+      return location.id === campusLocationId;
+    });
 
   return (
     <RoleAdminPageLayout
@@ -518,6 +668,8 @@ export function ContentManager({
             ) : (
               <ul className="grid gap-4 p-4">
                 {events.map((item) => {
+                  const locationSummary = eventLocationSummary(item);
+
                   return (
                     <li
                       className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
@@ -530,6 +682,13 @@ export function ContentManager({
                             className="mt-1 h-5 w-5 shrink-0 text-[var(--color-primary)]"
                           />
                           <div className="min-w-0">
+                            {item.bannerUrl ? (
+                              <img
+                                alt={`${item.title} banner`}
+                                className="mb-2 h-32 w-full max-w-xs rounded-lg border border-[var(--color-border)] object-cover"
+                                src={item.bannerUrl}
+                              />
+                            ) : null}
                             <h3 className="font-[var(--font-heading)] text-lg font-bold">
                               {item.title}
                             </h3>
@@ -538,7 +697,9 @@ export function ContentManager({
                               {item.endsAt
                                 ? ` to ${formatLagosDateTime(item.endsAt)}`
                                 : ''}
-                              {item.venue ? ` · ${item.venue}` : ''}
+                              {locationSummary
+                                ? ` · ${locationSummary}`
+                                : ''}
                             </p>
                             {item.description ? (
                               <p className="mt-2 whitespace-pre-line text-sm">
@@ -589,37 +750,66 @@ export function ContentManager({
                 ? `Edit ${isAnnouncements ? 'announcement' : 'event'}`
                 : `Post ${isAnnouncements ? 'an announcement' : 'an event'}`}
             </h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">
+              {isAnnouncements
+                ? 'Write clearly for students: say what happened or what they should do, add any date or deadline, and keep it short.'
+                : 'Help students decide quickly: explain what the event is, who it is for, what to bring, and how to attend. Check names and places before posting.'}
+            </p>
             <form
               className="mt-4 grid gap-4"
               onSubmit={(event) => void handleSubmit(event)}
             >
               <label className={labelClass} htmlFor="content-title">
-                Title
+                {isAnnouncements ? 'Announcement title' : 'Event title'}
                 <input
                   className={fieldClass}
                   id="content-title"
                   maxLength={160}
                   onChange={(event) => setTitleValue(event.target.value)}
+                  placeholder={
+                    isAnnouncements
+                      ? 'Example: Departmental meeting on Friday'
+                      : 'Example: Faculty of Engineering Career Fair'
+                  }
                   required
                   value={titleValue}
                 />
               </label>
               {isAnnouncements ? (
                 <label className={labelClass} htmlFor="content-body">
-                  Message
+                  Message for students
                   <textarea
                     className={`${fieldClass} min-h-28`}
                     id="content-body"
                     maxLength={4000}
                     onChange={(event) => setBodyValue(event.target.value)}
+                    placeholder={
+                      'Explain the message clearly. Include what students need to do, the date and time, and where to get help if needed.'
+                    }
                     required
                     value={bodyValue}
                   />
+                  <span className="text-xs font-normal text-[var(--color-muted)]">
+                    Use short paragraphs. Check spelling before posting.
+                  </span>
                 </label>
               ) : (
                 <>
+                  <PlacePhotoField
+                    helpText="Wide image for the Events page and Home. JPEG, PNG or WebP, up to 5 MB."
+                    kind="event-banners"
+                    label="Event banner"
+                    noun="banner"
+                    onChange={(photo) => {
+                      setBannerUrl(photo.url);
+                      setBannerPublicId(photo.publicId);
+                    }}
+                    onError={setFormError}
+                    photoUrl={bannerUrl}
+                    previewClassName="aspect-video h-auto"
+                  />
                   <label className={labelClass} htmlFor="content-description">
-                    Description
+                    What students should know
                     <textarea
                       className={`${fieldClass} min-h-24`}
                       id="content-description"
@@ -627,16 +817,119 @@ export function ContentManager({
                       onChange={(event) => {
                         return setDescriptionValue(event.target.value);
                       }}
+                      placeholder={
+                        'Describe the event clearly: what will happen, who should attend, what to bring, and any instructions.'
+                      }
                       value={descriptionValue}
                     />
                   </label>
+                  <label className={labelClass} htmlFor="content-location-type">
+                    Event location
+                    <select
+                      className={fieldClass}
+                      id="content-location-type"
+                      onChange={(event) => {
+                        const next = event.target.value as EventLocationType;
+
+                        setLocationType(next);
+
+                        if (next !== 'campus') {
+                          setCampusLocationId('');
+                        }
+
+                        if (next !== 'outside') {
+                          setOutsideLocation('');
+                        }
+                      }}
+                      value={locationType}
+                    >
+                      <option value="none">No location added yet</option>
+                      <option value="campus">
+                        On campus (building or location)
+                      </option>
+                      <option value="outside">Outside campus</option>
+                    </select>
+                  </label>
+                  {locationType === 'campus' ? (
+                    <label
+                      className={labelClass}
+                      htmlFor="content-campus-location"
+                    >
+                      Campus building or location
+                      <select
+                        className={fieldClass}
+                        id="content-campus-location"
+                        onChange={(event) => {
+                          return setCampusLocationId(event.target.value);
+                        }}
+                        required
+                        value={campusLocationId}
+                      >
+                        <option value="">Select a campus place</option>
+                        {campusSelectionMissing ? (
+                          <option value={campusLocationId}>
+                            {editingEvent?.campusLocationName
+                              || 'Linked campus place'}
+                          </option>
+                        ) : null}
+                        <LocationOptions locations={locations} />
+                      </select>
+                      {locations.length === 0 ? (
+                        <span
+                          className={
+                            'text-xs font-normal text-[var(--color-muted)]'
+                          }
+                        >
+                          {'No campus buildings or locations are available '}
+                          {'yet. Add them in the campus editor first.'}
+                        </span>
+                      ) : (
+                        <span
+                          className={
+                            'text-xs font-normal text-[var(--color-muted)]'
+                          }
+                        >
+                          {'Pick the exact building or place students '}
+                          {'should go to.'}
+                        </span>
+                      )}
+                    </label>
+                  ) : null}
+                  {locationType === 'outside' ? (
+                    <label
+                      className={labelClass}
+                      htmlFor="content-outside-location"
+                    >
+                      Outside-campus location
+                      <input
+                        className={fieldClass}
+                        id="content-outside-location"
+                        maxLength={240}
+                        onChange={(event) => {
+                          return setOutsideLocation(event.target.value);
+                        }}
+                        placeholder="Example: Oye Town Hall, opposite the main market"
+                        required
+                        value={outsideLocation}
+                      />
+                      <span
+                        className={
+                          'text-xs font-normal text-[var(--color-muted)]'
+                        }
+                      >
+                        {'Give the town or area, a landmark, and the address '}
+                        {'or directions so students can find it.'}
+                      </span>
+                    </label>
+                  ) : null}
                   <label className={labelClass} htmlFor="content-venue">
-                    Venue
+                    Extra venue details (optional)
                     <input
                       className={fieldClass}
                       id="content-venue"
                       maxLength={160}
                       onChange={(event) => setVenueValue(event.target.value)}
+                      placeholder="Example: Main auditorium, Room 12, or Gate entrance"
                       value={venueValue}
                     />
                   </label>

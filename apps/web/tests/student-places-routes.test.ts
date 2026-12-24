@@ -20,20 +20,11 @@ vi.mock('@/lib/auth/session', () => {
 });
 
 import {
-  GET as getGuestPlace,
-} from '@/app/api/guest/places/[id]/route';
-import {
-  GET as getGuestPlaces,
-} from '@/app/api/guest/places/route';
-import {
   GET as getStudentPlace,
 } from '@/app/api/student/places/[id]/route';
 import {
   GET as getStudentPlaces,
 } from '@/app/api/student/places/route';
-import {
-  checkRateLimit,
-} from '@/lib/api/rate-limit';
 
 type FetchCall = [
   string,
@@ -136,21 +127,6 @@ function callInit(index: number): RequestInit | undefined {
   const call = fetchMock.mock.calls[index] as FetchCall;
 
   return call[1];
-}
-
-let guestAddressCounter = 0;
-
-function guestRequest(
-  path: string,
-  address?: string,
-): Request {
-  guestAddressCounter += 1;
-
-  return new Request(`http://localhost${path}`, {
-    headers: {
-      'x-real-ip': address ?? `203.0.113.${guestAddressCounter}`,
-    },
-  });
 }
 
 function studentRequest(path: string): Request {
@@ -425,128 +401,3 @@ describe('student place detail route', () => {
   });
 });
 
-describe('guest places routes', () => {
-  it('requires a valid school_id', async () => {
-    const missing = await getGuestPlaces(
-      guestRequest('/api/guest/places'),
-    );
-    const invalid = await getGuestPlaces(
-      guestRequest('/api/guest/places?school_id=not-a-uuid'),
-    );
-
-    expect(missing.status).toBe(400);
-    expect(invalid.status).toBe(400);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('returns only visitor-accessible locations for the school', async () => {
-    const response = await getGuestPlaces(
-      guestRequest(`/api/guest/places?school_id=${schoolId}`),
-    );
-    const body = (await response.json()) as {
-      places: Array<{
-        id: string;
-        kind: string;
-        visitorAccessible: boolean;
-      }>;
-    };
-
-    expect(response.status).toBe(200);
-    expect(response.headers.get('Cache-Control')).toBe('no-store');
-    expect(body.places).toHaveLength(1);
-    expect(body.places[0]?.id).toBe(visitorLocationId);
-    expect(body.places[0]?.kind).toBe('location');
-    expect(body.places[0]?.visitorAccessible).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-
-    const locationUrl = callUrl(1);
-
-    expect(locationUrl.pathname).toContain('/rest/v1/locations');
-    expect(locationUrl.searchParams.get('school_id')).toBe(
-      `eq.${schoolId}`,
-    );
-    expect(locationUrl.searchParams.get('visitor_accessible')).toBe(
-      'eq.true',
-    );
-  });
-
-  it('returns a visitor-accessible location detail only', async () => {
-    const visitor = await getGuestPlace(
-      guestRequest(
-        `/api/guest/places/${visitorLocationId}?school_id=${schoolId}`,
-      ),
-      routeContext(visitorLocationId),
-    );
-    const visitorBody = (await visitor.json()) as {
-      detail: {
-        place: {
-          id: string;
-          visitorAccessible: boolean;
-        };
-        locations: unknown[];
-        indoorPlaces: unknown[];
-      };
-    };
-
-    expect(visitor.status).toBe(200);
-    expect(visitorBody.detail.place.id).toBe(visitorLocationId);
-    expect(visitorBody.detail.place.visitorAccessible).toBe(true);
-    expect(visitorBody.detail.locations).toEqual([]);
-    expect(visitorBody.detail.indoorPlaces).toEqual([]);
-
-    const privateLocation = await getGuestPlace(
-      guestRequest(
-        `/api/guest/places/${privateLocationId}?school_id=${schoolId}`,
-      ),
-      routeContext(privateLocationId),
-    );
-    const building = await getGuestPlace(
-      guestRequest(
-        `/api/guest/places/${buildingId}?school_id=${schoolId}`,
-      ),
-      routeContext(buildingId),
-    );
-
-    expect(privateLocation.status).toBe(404);
-    expect(building.status).toBe(404);
-  });
-
-  it('returns 429 with Retry-After when the guest limit is reached', async () => {
-    const address = '198.51.100.77';
-
-    for (let count = 0; count < 60; count += 1) {
-      checkRateLimit(
-        'guest-places',
-        address,
-        60,
-        10 * 60 * 1000,
-      );
-    }
-
-    fetchMock.mockClear();
-
-    const response = await getGuestPlaces(
-      guestRequest(
-        `/api/guest/places?school_id=${schoolId}`,
-        address,
-      ),
-    );
-    const retryAfter = Number(response.headers.get('Retry-After'));
-
-    expect(response.status).toBe(429);
-    expect(retryAfter).toBeGreaterThan(0);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('reports missing Supabase configuration after validation', async () => {
-    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
-    delete process.env.SUPABASE_SECRET_KEY;
-
-    const response = await getGuestPlaces(
-      guestRequest(`/api/guest/places?school_id=${schoolId}`),
-    );
-
-    expect(response.status).toBe(503);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-});

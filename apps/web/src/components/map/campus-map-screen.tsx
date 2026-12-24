@@ -77,6 +77,25 @@ export function CampusMapScreen({
       return place.id === selectedPlaceId;
     }) ?? null
     : null;
+  const selectedPin = selectedPlace
+    ? pins.find((pin) => {
+      return pin.placeIds.includes(selectedPlace.id);
+    }) ?? null
+    : null;
+  const relatedPlaces = selectedPin
+    ? selectedPin.placeIds
+      .filter((placeId) => {
+        return placeId !== selectedPlace?.id;
+      })
+      .map((placeId) => {
+        return places.find((place) => {
+          return place.id === placeId;
+        }) ?? null;
+      })
+      .filter((place): place is StudentPlace => {
+        return place !== null;
+      })
+    : [];
   const userLocation = geo.status === 'ready' ? geo.point : null;
   const userAccuracy = userLocation?.accuracy ?? null;
 
@@ -195,6 +214,24 @@ export function CampusMapScreen({
                   <X aria-hidden="true" />
                 </button>
               </div>
+              {relatedPlaces.length > 0 ? (
+                <div className="campus-map-related">
+                  <p>Also at this point</p>
+                  <div>
+                    {relatedPlaces.map((place) => {
+                      return (
+                        <button
+                          key={place.id}
+                          onClick={() => setSelectedPlaceId(place.id)}
+                          type="button"
+                        >
+                          {place.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
               {selectedPlace.openingHours ? (
                 <p className="map-sheet-hours">
                   <Clock3 aria-hidden="true" />

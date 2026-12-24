@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => {
   return {
     requestPasswordReset: vi.fn(),
     verifyPasswordResetCode: vi.fn(),
+    verifyPasswordResetToken: vi.fn(),
     recordImportantActivity: vi.fn(),
     replace: vi.fn(),
     refresh: vi.fn(),
@@ -61,6 +62,7 @@ vi.mock('@/lib/auth/client', () => {
   return {
     requestPasswordReset: mocks.requestPasswordReset,
     verifyPasswordResetCode: mocks.verifyPasswordResetCode,
+    verifyPasswordResetToken: mocks.verifyPasswordResetToken,
   };
 });
 
@@ -82,6 +84,7 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   mocks.requestPasswordReset.mockReset();
   mocks.verifyPasswordResetCode.mockReset();
+  mocks.verifyPasswordResetToken.mockReset();
   mocks.recordImportantActivity.mockReset();
   mocks.replace.mockReset();
   mocks.refresh.mockReset();
@@ -231,6 +234,28 @@ describe('reset password form', () => {
       }).getAttribute('href')).toBe('/login');
     },
   );
+
+  it('verifies the reset link token hash automatically', async () => {
+    mocks.verifyPasswordResetToken.mockResolvedValue({
+      ok: true,
+    });
+    render(
+      <ResetPasswordForm
+        initialCode=""
+        initialEmail="student@example.com"
+        initialTokenHash="recovery-hash"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(mocks.verifyPasswordResetToken).toHaveBeenCalledWith(
+        'recovery-hash',
+      );
+    });
+    expect(await screen.findByRole('heading', {
+      name: 'Choose a new password',
+    })).toBeTruthy();
+  });
 
   it('returns to the code form when verification fails', async () => {
     mocks.verifyPasswordResetCode.mockResolvedValue({

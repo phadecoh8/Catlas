@@ -12,6 +12,9 @@ import {
   DeleteAccountDialog,
 } from '@/components/account/delete-account-dialog';
 import {
+  SignOutButton,
+} from '@/components/auth/sign-out-button';
+import {
   AccountForm,
 } from '@/components/settings/account-form';
 import {
@@ -76,6 +79,11 @@ export default async function AccountPage() {
         <KeyRound aria-hidden="true" />
         CHANGE PASSWORD
       </Link>
+      <SignOutButton
+        className="outline-action account-signout-button"
+        label="SIGN OUT"
+        showIcon
+      />
       <DeleteAccountDialog />
     </main>
   );

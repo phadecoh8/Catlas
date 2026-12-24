@@ -360,11 +360,11 @@ layout.
   file, neutralise spreadsheet formulas (cells starting with `=`, `+`, `-` or
   `@`), limit file size to 1 MB, and write the import to the audit log.
 - **Settings:** Preferences (including Account), Feedback, privacy policy, terms
-  of service, low data mode, and Log out.
+  of service, low data mode, and Sign out.
   - **Account page:** profile photo upload (Cloudinary); surname and first name
     (editable in case of a mistake); school and department (shown); **Change
-    password**; and **Delete account**. Catlas does not collect or use
-    usernames.
+    password**; **Sign out**; and **Delete account**. Catlas does not collect or
+    use usernames.
   - **Delete account:** the user must type "delete account" and tick three
     confirmation checkboxes (account and profile deletion, bookmark and
     notification history removal, and that the action cannot be undone). No

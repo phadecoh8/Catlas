@@ -90,19 +90,6 @@ create table if not exists public.announcements (
   posted_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint announcements_scope_check check (
-    (scope = 'school' and faculty_id is null and department_id is null)
-    or (
-      scope = 'faculty'
-      and faculty_id is not null
-      and department_id is null
-    )
-    or (
-      scope = 'department'
-      and faculty_id is not null
-      and department_id is not null
-    )
-  ),
   foreign key (faculty_id, school_id)
     references public.faculties (id, school_id),
   foreign key (department_id, school_id, faculty_id)
@@ -125,7 +112,16 @@ create table if not exists public.events (
   posted_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint events_scope_check check (
+  foreign key (faculty_id, school_id)
+    references public.faculties (id, school_id),
+  foreign key (department_id, school_id, faculty_id)
+    references public.departments (id, school_id, faculty_id)
+);
+
+alter table public.announcements
+  drop constraint if exists announcements_scope_check;
+alter table public.announcements
+  add constraint announcements_scope_check check (
     (scope = 'school' and faculty_id is null and department_id is null)
     or (
       scope = 'faculty'
@@ -137,12 +133,24 @@ create table if not exists public.events (
       and faculty_id is not null
       and department_id is not null
     )
-  ),
-  foreign key (faculty_id, school_id)
-    references public.faculties (id, school_id),
-  foreign key (department_id, school_id, faculty_id)
-    references public.departments (id, school_id, faculty_id)
-);
+  );
+
+alter table public.events
+  drop constraint if exists events_scope_check;
+alter table public.events
+  add constraint events_scope_check check (
+    (scope = 'school' and faculty_id is null and department_id is null)
+    or (
+      scope = 'faculty'
+      and faculty_id is not null
+      and department_id is null
+    )
+    or (
+      scope = 'department'
+      and faculty_id is not null
+      and department_id is not null
+    )
+  );
 
 create table if not exists public.class_updates (
   id uuid primary key default gen_random_uuid(),

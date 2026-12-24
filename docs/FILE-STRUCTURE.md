@@ -637,6 +637,7 @@ catlas/
 │       │   │   │   ├── recent-searches.ts
 │       │   │   │   ├── route.ts
 │       │   │   │   └── storage.ts
+│       │   │   ├── theme.ts
 │       │   │   ├── utils.ts
 │       │   │   └── validation.ts
 │       │   ├── styles/
@@ -661,6 +662,7 @@ catlas/
 │       │   ├── search-page.test.tsx
 │       │   ├── student-place-data.test.ts
 │       │   ├── student-places-routes.test.ts
+│       │   ├── theme-provider.test.tsx
 │       │   ├── use-off-trail.test.ts
 │       │   ├── verification.test.ts
 │       │   ├── verify-email-form.test.tsx

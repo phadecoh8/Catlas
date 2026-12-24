@@ -1,28 +1,43 @@
 'use client';
 
 import {
-  useTheme,
-} from 'next-themes';
+  createContext,
+  useContext,
+} from 'react';
 import {
   flushSync,
 } from 'react-dom';
+import {
+  appThemes,
+  themeStorageKey,
+  type AppTheme,
+} from '@/lib/theme';
 
-export type AppTheme =
-  | 'dark'
-  | 'sepia'
-  | 'amoled'
-  | 'midnight'
-  | 'galaxy';
+export {
+  appThemes,
+  themeStorageKey,
+};
 
-export const appThemes: AppTheme[] = [
-  'dark',
-  'sepia',
-  'amoled',
-  'midnight',
-  'galaxy',
-];
+export type {
+  AppTheme,
+};
 
-export const themeStorageKey = 'catlas-theme';
+export type ThemeContextValue = {
+  theme: AppTheme;
+  setTheme: (theme: AppTheme) => void;
+};
+
+export const ThemeContext = createContext<ThemeContextValue | null>(null);
+
+export function useTheme() {
+  const context = useContext(ThemeContext);
+
+  if (!context) {
+    throw new Error('useTheme must be used inside ThemeProvider');
+  }
+
+  return context;
+}
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => unknown;
@@ -30,36 +45,27 @@ type ViewTransitionDocument = Document & {
 
 export function useAppTheme() {
   const {
-    theme: storedTheme, setTheme,
+    theme, setTheme,
   } = useTheme();
-  const theme = appThemes.includes(storedTheme as AppTheme)
-    ? (storedTheme as AppTheme)
-    : 'dark';
 
   function setAppTheme(nextTheme: AppTheme) {
     const transitionDocument = document as ViewTransitionDocument;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
 
-    function applyTheme() {
-      try {
-        localStorage.setItem(themeStorageKey, nextTheme);
-      } catch {
-        // Theme selection still works for this page if storage is unavailable.
-      }
-
+    function applyThemeUpdate() {
       flushSync(() => {
         setTheme(nextTheme);
       });
-
-      document.documentElement.setAttribute('data-theme', nextTheme);
     }
 
     if (!transitionDocument.startViewTransition || prefersReducedMotion) {
-      applyTheme();
+      applyThemeUpdate();
       return;
     }
 
-    transitionDocument.startViewTransition(applyTheme);
+    transitionDocument.startViewTransition(applyThemeUpdate);
   }
 
   function toggleTheme() {

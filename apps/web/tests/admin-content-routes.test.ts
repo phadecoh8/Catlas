@@ -31,8 +31,20 @@ import {
   POST as createAnnouncement,
 } from '@/app/api/admin/announcements/route';
 import {
+  DELETE as deleteAnnouncementById,
+  PATCH as updateAnnouncementById,
+} from '@/app/api/admin/announcements/[id]/route';
+import {
+  DELETE as deleteEventById,
+  PATCH as updateEventById,
+} from '@/app/api/admin/events/[id]/route';
+import {
   POST as createEvent,
 } from '@/app/api/admin/events/route';
+import {
+  DELETE as deleteAssignmentById,
+  PATCH as updateAssignmentById,
+} from '@/app/api/admin/assignments/[id]/route';
 import {
   POST as createAssignment,
 } from '@/app/api/admin/assignments/route';
@@ -40,6 +52,7 @@ import {
   POST as createClassUpdate,
 } from '@/app/api/admin/class-updates/route';
 import {
+  DELETE as deleteClassUpdate,
   PATCH as updateClassUpdate,
 } from '@/app/api/admin/class-updates/[id]/route';
 
@@ -86,14 +99,25 @@ function sessionFor(overrides: Record<string, unknown> = {
   };
 }
 
-function jsonRequest(body: unknown) {
+function jsonRequest(
+  body: unknown,
+  method = 'POST',
+) {
   return new Request('https://mycatlas.vercel.app/api/admin/content', {
-    method: 'POST',
+    method,
     headers: {
       'content-type': 'application/json',
     },
     body: JSON.stringify(body),
   });
+}
+
+function contextFor(id = recordId) {
+  return {
+    params: Promise.resolve({
+      id,
+    }),
+  };
 }
 
 function callUrl(index: number): URL {
@@ -476,5 +500,338 @@ describe('admin assignments and class updates', () => {
     expect(callUrl(1).searchParams.get('department_id'))
       .toBe(`eq.${departmentId}`);
     expect(callUrl(1).searchParams.get('level')).toBe('eq.300');
+  });
+});
+
+describe('admin content edit and delete', () => {
+  it('edits an announcement inside the poster scope and audit logs it', async () => {
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
+          scope: 'department',
+          title: 'Updated notice',
+          body: 'Updated body.',
+          author_role: 'hod',
+          faculty_id: facultyId,
+          department_id: departmentId,
+          created_at: '2026-12-23T09:00:00Z',
+          updated_at: '2026-12-23T10:00:00Z',
+          faculties: null,
+          departments: null,
+        },
+      ]));
+    const response = await updateAnnouncementById(
+      jsonRequest({
+        title: 'Updated notice',
+        body: 'Updated body.',
+        schoolId: otherSchoolId,
+        scope: 'school',
+      }, 'PATCH'),
+      contextFor(),
+    );
+    const body = (await response.json()) as {
+      announcement: {
+        id: string;
+        title: string;
+      };
+    };
+    const query = callUrl(1).searchParams;
+
+    expect(response.status).toBe(200);
+    expect(body.announcement.id).toBe(recordId);
+    expect(body.announcement.title).toBe('Updated notice');
+    expect(callInit(1)?.method).toBe('PATCH');
+    expect(query.get('id')).toBe(`eq.${recordId}`);
+    expect(query.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(query.get('scope')).toBe('eq.department');
+    expect(query.get('department_id')).toBe(`eq.${departmentId}`);
+    expect(callBody(1)).toEqual({
+      title: 'Updated notice',
+      body: 'Updated body.',
+    });
+    expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
+      category: 'admin_action',
+      schoolId,
+      actorRole: 'hod',
+      actorId: userId,
+      action: 'announcement.updated',
+      summary: `Updated announcement ${recordId}`,
+    });
+  });
+
+  it('returns 404 when deleting an announcement outside the poster scope', async () => {
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([]));
+    const response = await deleteAnnouncementById(
+      new Request(
+        `https://mycatlas.vercel.app/api/admin/announcements/${recordId}`,
+        {
+          method: 'DELETE',
+        },
+      ),
+      contextFor(),
+    );
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+    const query = callUrl(1).searchParams;
+
+    expect(response.status).toBe(404);
+    expect(body.error.code).toBe('ANNOUNCEMENT_NOT_FOUND');
+    expect(query.get('id')).toBe(`eq.${recordId}`);
+    expect(query.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(query.get('scope')).toBe('eq.department');
+    expect(query.get('department_id')).toBe(`eq.${departmentId}`);
+    expect(mocks.writeAuditEntry).not.toHaveBeenCalled();
+  });
+
+  it('edits an event and clears empty optional fields', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'dean',
+      departmentId: null,
+      redirectTo: '/admin/dean',
+    }));
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
+          scope: 'faculty',
+          title: 'Updated event',
+          description: null,
+          venue: null,
+          starts_at: '2026-12-24T10:00:00+01:00',
+          ends_at: null,
+          author_role: 'dean',
+          created_at: '2026-12-23T09:00:00Z',
+          updated_at: '2026-12-23T10:00:00Z',
+        },
+      ]));
+    const response = await updateEventById(
+      jsonRequest({
+        title: 'Updated event',
+        description: '   ',
+        venue: '',
+        startsAt: '2026-12-24T10:00:00+01:00',
+        endsAt: null,
+      }, 'PATCH'),
+      contextFor(),
+    );
+    const body = (await response.json()) as {
+      event: {
+        title: string;
+        description: string;
+        venue: string;
+      };
+    };
+    const query = callUrl(1).searchParams;
+
+    expect(response.status).toBe(200);
+    expect(body.event.title).toBe('Updated event');
+    expect(body.event.description).toBe('');
+    expect(body.event.venue).toBe('');
+    expect(query.get('scope')).toBe('eq.faculty');
+    expect(query.get('faculty_id')).toBe(`eq.${facultyId}`);
+    expect(callBody(1)).toMatchObject({
+      title: 'Updated event',
+      description: null,
+      venue: null,
+      ends_at: null,
+    });
+    expect(mocks.writeAuditEntry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'event.updated',
+        summary: `Updated event ${recordId}`,
+      }),
+    );
+  });
+
+  it('deletes an event inside scope and audit logs it', async () => {
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
+        },
+      ]));
+    const response = await deleteEventById(
+      new Request(
+        `https://mycatlas.vercel.app/api/admin/events/${recordId}`,
+        {
+          method: 'DELETE',
+        },
+      ),
+      contextFor(),
+    );
+    const query = callUrl(1).searchParams;
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      deletedId: recordId,
+    });
+    expect(callInit(1)?.method).toBe('DELETE');
+    expect(query.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(query.get('scope')).toBe('eq.department');
+    expect(query.get('department_id')).toBe(`eq.${departmentId}`);
+    expect(mocks.writeAuditEntry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'event.deleted',
+        summary: `Deleted event ${recordId}`,
+      }),
+    );
+  });
+
+  it('scopes assignment edits to the governor department and level', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      level: 300,
+      redirectTo: '/admin/governor',
+    }));
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([]));
+    const response = await updateAssignmentById(
+      jsonRequest({
+        courseCode: 'ENG 301',
+        title: 'Updated assignment',
+        deadlineAt: '2026-12-30T10:00:00+01:00',
+        submissionLocationId: null,
+        notes: '  ',
+      }, 'PATCH'),
+      contextFor(),
+    );
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+    const query = callUrl(1).searchParams;
+
+    expect(response.status).toBe(404);
+    expect(body.error.code).toBe('ASSIGNMENT_NOT_FOUND');
+    expect(query.get('id')).toBe(`eq.${recordId}`);
+    expect(query.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(query.get('department_id')).toBe(`eq.${departmentId}`);
+    expect(query.get('level')).toBe('eq.300');
+    expect(callBody(1)).toMatchObject({
+      course_code: 'ENG 301',
+      title: 'Updated assignment',
+      notes: null,
+    });
+  });
+
+  it('deletes an assignment inside scope and audit logs it', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      level: 300,
+      redirectTo: '/admin/governor',
+    }));
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
+        },
+      ]));
+    const response = await deleteAssignmentById(
+      new Request(
+        `https://mycatlas.vercel.app/api/admin/assignments/${recordId}`,
+        {
+          method: 'DELETE',
+        },
+      ),
+      contextFor(),
+    );
+    const query = callUrl(1).searchParams;
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      deletedId: recordId,
+    });
+    expect(query.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(query.get('department_id')).toBe(`eq.${departmentId}`);
+    expect(query.get('level')).toBe('eq.300');
+    expect(mocks.writeAuditEntry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'assignment.deleted',
+        summary: `Deleted assignment ${recordId}`,
+      }),
+    );
+  });
+
+  it('blocks class update deletion when the session has ended', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      level: 300,
+      redirectTo: '/admin/governor',
+    }));
+    fetchMock.mockResolvedValueOnce(mockAcademicSession('2000-01-01'));
+    const response = await deleteClassUpdate(
+      new Request(
+        `https://mycatlas.vercel.app/api/admin/class-updates/${recordId}`,
+        {
+          method: 'DELETE',
+        },
+      ),
+      contextFor(),
+    );
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+
+    expect(response.status).toBe(423);
+    expect(body.error.code).toBe('SESSION_LOCKED');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(mocks.writeAuditEntry).not.toHaveBeenCalled();
+  });
+
+  it('deletes a class update inside scope and audit logs it', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      level: 300,
+      redirectTo: '/admin/governor',
+    }));
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
+        },
+      ]));
+    const response = await deleteClassUpdate(
+      new Request(
+        `https://mycatlas.vercel.app/api/admin/class-updates/${recordId}`,
+        {
+          method: 'DELETE',
+        },
+      ),
+      contextFor(),
+    );
+    const query = callUrl(1).searchParams;
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      deletedId: recordId,
+    });
+    expect(callInit(1)?.method).toBe('DELETE');
+    expect(query.get('id')).toBe(`eq.${recordId}`);
+    expect(query.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(query.get('department_id')).toBe(`eq.${departmentId}`);
+    expect(query.get('level')).toBe('eq.300');
+    expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
+      category: 'admin_action',
+      schoolId,
+      actorRole: 'class_governor',
+      actorId: userId,
+      action: 'class_update.deleted',
+      summary: `Deleted class update ${recordId}`,
+    });
   });
 });

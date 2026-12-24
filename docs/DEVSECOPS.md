@@ -63,11 +63,10 @@ visibility before launch.
 
 **Known dependency advisories**
 
-- Next.js 16.4.3, which the repository pins as `next-16.4.3.tgz` at the root, is
-  reported by `next build` as affected by a known security vulnerability. The
-  upgrade is deferred until the rest of the dependency audit, so the advisory
-  will stay printed on every build. `pnpm audit`, Dependabot and this section
-  are how it is tracked; settle it before the public launch, not after.
+- Next.js was upgraded from 16.4.3 to 16.5.3 to clear the security advisories
+  that caused `next dev` to stop with an upgrade reminder. `pnpm audit` no
+  longer reports Next.js advisories. Dependabot and `pnpm audit` track the
+  remaining dependency advisories.
 
 **Suggested build order**
 

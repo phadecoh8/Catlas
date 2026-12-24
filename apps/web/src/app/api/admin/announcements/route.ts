@@ -1,7 +1,4 @@
 import {
-  z,
-} from 'zod';
-import {
   apiError,
 } from '@/lib/api/errors';
 import {
@@ -14,9 +11,13 @@ import {
   sessionLockedResponse,
 } from '@/lib/admin/content';
 import {
+  ANNOUNCEMENT_SELECT,
+  announcementSchema,
+  mapAnnouncement,
+  type AnnouncementRow,
+} from '@/lib/admin/content-records';
+import {
   adminRestHeaders,
-  relationName,
-  type RelationRow,
 } from '@/lib/admin/places';
 import {
   writeAuditEntry,
@@ -26,47 +27,6 @@ import {
 } from '@/lib/supabase/config';
 
 export const dynamic = 'force-dynamic';
-
-const announcementSchema = z.object({
-  title: z.string()
-    .trim()
-    .min(1)
-    .max(160),
-  body: z.string()
-    .trim()
-    .min(1)
-    .max(4000),
-});
-
-type AnnouncementRow = {
-  id: string;
-  scope: string;
-  title: string;
-  body: string;
-  author_role: string;
-  faculty_id: string | null;
-  department_id: string | null;
-  created_at: string;
-  updated_at: string;
-  faculties: RelationRow | RelationRow[] | null;
-  departments: RelationRow | RelationRow[] | null;
-};
-
-function mapAnnouncement(row: AnnouncementRow) {
-  return {
-    id: row.id,
-    scope: row.scope,
-    title: row.title,
-    body: row.body,
-    authorRole: row.author_role,
-    facultyId: row.faculty_id,
-    facultyName: relationName(row.faculties),
-    departmentId: row.department_id,
-    departmentName: relationName(row.departments),
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
-}
 
 export async function GET() {
   const config = getSupabaseAdminConfig();
@@ -87,11 +47,7 @@ export async function GET() {
 
   const params = scopeQueryParams(access.scope);
 
-  params.set(
-    'select',
-    'id,scope,title,body,author_role,faculty_id,department_id,' +
-    'created_at,updated_at,faculties(name),departments(name)',
-  );
+  params.set('select', ANNOUNCEMENT_SELECT);
 
   let response: Response;
 
@@ -192,7 +148,7 @@ export async function POST(request: Request) {
 
   try {
     response = await fetch(
-      `${config.url}/rest/v1/announcements?select=*`,
+      `${config.url}/rest/v1/announcements?select=${ANNOUNCEMENT_SELECT}`,
       {
         method: 'POST',
         headers: adminRestHeaders(config, {

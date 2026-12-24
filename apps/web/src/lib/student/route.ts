@@ -9,6 +9,8 @@ export type StudentRouteAccess =
   | {
     ok: true;
     schoolId: string;
+    facultyId: string | null;
+    departmentId: string | null;
     userId: string;
   }
   | {
@@ -66,6 +68,8 @@ export async function requireStudentApiAccess(): Promise<StudentRouteAccess> {
   return {
     ok: true,
     schoolId: session.user.schoolId,
+    facultyId: session.user.facultyId,
+    departmentId: session.user.departmentId,
     userId: session.user.id,
   };
 }

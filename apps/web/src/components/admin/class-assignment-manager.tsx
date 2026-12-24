@@ -9,6 +9,8 @@ import {
 import {
   BookOpen,
   ClipboardList,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import {
   RoleAdminPageLayout,
@@ -16,6 +18,7 @@ import {
 import {
   formatLagosDateTime,
   toLagosIsoFromLocalInput,
+  toLagosLocalInput,
 } from '@/lib/format-date';
 
 type LocationOption = {
@@ -56,6 +59,15 @@ const primaryButtonClass =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-md ' +
   'bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white ' +
   'disabled:cursor-not-allowed disabled:opacity-60';
+const secondaryButtonClass =
+  'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md ' +
+  'border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold ' +
+  'hover:bg-[var(--color-bg)] disabled:cursor-not-allowed disabled:opacity-60';
+const dangerButtonClass =
+  'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md ' +
+  'border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold ' +
+  'text-[var(--color-error-text)] hover:bg-[var(--color-bg)] ' +
+  'disabled:cursor-not-allowed disabled:opacity-60';
 const cardClass =
   'rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4';
 
@@ -93,8 +105,11 @@ export function ClassManager({
   const [isLoading, setIsLoading] = useState(!previewMode);
   const [loadError, setLoadError] = useState('');
   const [formError, setFormError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [courseCode, setCourseCode] = useState('');
   const [courseTitle, setCourseTitle] = useState('');
   const [venue, setVenue] = useState('');
@@ -156,6 +171,7 @@ export function ClassManager({
   ]);
 
   function resetForm() {
+    setEditingId(null);
     setCourseCode('');
     setCourseTitle('');
     setVenue('');
@@ -169,9 +185,79 @@ export function ClassManager({
     setNotes('');
   }
 
+  function startEdit(item: ClassUpdateItem) {
+    setEditingId(item.id);
+    setCourseCode(item.courseCode);
+    setCourseTitle(item.courseTitle);
+    setVenue(item.venue);
+    setLocationId(item.locationId ?? '');
+    setStartsAt(toLagosLocalInput(item.startsAt));
+    setEndsAt(toLagosLocalInput(item.endsAt));
+    setStatus(item.status);
+    setPreviousVenue(item.previousVenue ?? '');
+    setPreviousStartsAt(toLagosLocalInput(item.previousStartsAt));
+    setPreviousEndsAt(toLagosLocalInput(item.previousEndsAt));
+    setNotes(item.notes);
+    setFormError('');
+    setActionError('');
+    setSuccessMessage('');
+  }
+
+  function cancelEdit() {
+    resetForm();
+    setFormError('');
+    setSuccessMessage('');
+  }
+
+  async function handleDelete(id: string) {
+    if (!window.confirm('Delete this class update? This cannot be undone.')) {
+      return;
+    }
+
+    setActionError('');
+    setSuccessMessage('');
+    setDeletingId(id);
+
+    try {
+      const response = await fetch(`/api/admin/class-updates/${id}`, {
+        method: 'DELETE',
+      });
+      const result = (await response.json()
+        .catch(() => null)) as {
+          error?: {
+            message?: string;
+          };
+        } | null;
+
+      if (!response.ok) {
+        setActionError(
+          result?.error?.message ?? 'We could not delete the class update.',
+        );
+        return;
+      }
+
+      setItems((current) => {
+        return current.filter((item) => {
+          return item.id !== id;
+        });
+      });
+
+      if (editingId === id) {
+        resetForm();
+      }
+
+      setSuccessMessage('Class update deleted.');
+    } catch {
+      setActionError('We could not reach the server. Try again shortly.');
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError('');
+    setActionError('');
     setSuccessMessage('');
 
     const startsAtIso = toLagosIsoFromLocalInput(startsAt);
@@ -201,27 +287,32 @@ export function ClassManager({
     setIsSaving(true);
 
     try {
-      const response = await fetch('/api/admin/class-updates', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await fetch(
+        editingId
+          ? `/api/admin/class-updates/${editingId}`
+          : '/api/admin/class-updates',
+        {
+          method: editingId ? 'PATCH' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            courseCode,
+            courseTitle,
+            venue,
+            locationId: locationId || null,
+            startsAt: startsAtIso,
+            endsAt: endsAtIso,
+            status,
+            previousVenue: status === 'moved' ? previousVenue || null : null,
+            previousStartsAt: status === 'moved'
+              ? previousStartsAtIso
+              : null,
+            previousEndsAt: status === 'moved' ? previousEndsAtIso : null,
+            notes: notes || null,
+          }),
         },
-        body: JSON.stringify({
-          courseCode,
-          courseTitle,
-          venue,
-          locationId: locationId || null,
-          startsAt: startsAtIso,
-          endsAt: endsAtIso,
-          status,
-          previousVenue: status === 'moved' ? previousVenue || null : null,
-          previousStartsAt: status === 'moved'
-            ? previousStartsAtIso
-            : null,
-          previousEndsAt: status === 'moved' ? previousEndsAtIso : null,
-          notes: notes || null,
-        }),
-      });
+      );
       const result = (await response.json()
         .catch(() => null)) as {
           classUpdate?: ClassUpdateItem;
@@ -237,18 +328,27 @@ export function ClassManager({
         return;
       }
 
-      const created = result.classUpdate;
+      const saved = result.classUpdate;
+      const wasEditing = Boolean(editingId);
 
       setItems((current) => {
-        return [
-          ...current,
-          created,
-        ].sort((first, second) => {
+        const next = wasEditing
+          ? current.map((item) => {
+            return item.id === saved.id ? saved : item;
+          })
+          : [
+            ...current,
+            saved,
+          ];
+
+        return next.sort((first, second) => {
           return Date.parse(first.startsAt) - Date.parse(second.startsAt);
         });
       });
       resetForm();
-      setSuccessMessage('Class update posted.');
+      setSuccessMessage(
+        wasEditing ? 'Class update updated.' : 'Class update posted.',
+      );
     } catch {
       setFormError('We could not reach the server. Try again shortly.');
     } finally {
@@ -284,6 +384,14 @@ export function ClassManager({
                 {isLoading ? 'Loading...' : `${items.length} posted`}
               </span>
             </div>
+            {actionError ? (
+              <p
+                className="border-b border-[var(--color-border)] px-4 py-3 text-sm text-[var(--color-error-text)]"
+                role="alert"
+              >
+                {actionError}
+              </p>
+            ) : null}
             {loadError ? (
               <p
                 className="p-5 text-sm text-[var(--color-error-text)]"
@@ -304,43 +412,67 @@ export function ClassManager({
                 {items.map((item) => {
                   return (
                     <li className={cardClass} key={item.id}>
-                      <div className="flex items-start gap-3">
-                        <BookOpen
-                          aria-hidden="true"
-                          className="mt-1 h-5 w-5 shrink-0 text-[var(--color-primary)]"
-                        />
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <strong>{item.courseCode}</strong>
-                            <span className="rounded-full border border-[var(--color-border)] px-2 py-0.5 text-xs font-semibold uppercase">
-                              {item.status}
-                            </span>
-                          </div>
-                          <h3 className="mt-1 font-[var(--font-heading)] text-lg font-bold">
-                            {item.courseTitle}
-                          </h3>
-                          <p className="text-sm text-[var(--color-muted)]">
-                            {formatLagosDateTime(item.startsAt)}
-                            {item.endsAt
-                              ? ` to ${formatLagosDateTime(item.endsAt)}`
-                              : ''}
-                            {' · '}
-                            {item.venue}
-                          </p>
-                          {item.previousVenue || item.previousStartsAt ? (
-                            <p className="mt-1 text-xs text-[var(--color-muted)]">
-                              Was:{' '}
-                              {item.previousVenue || 'same venue'}
-                              {item.previousStartsAt
-                                ? ` · ${formatLagosDateTime(item.previousStartsAt)}`
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-start gap-3">
+                          <BookOpen
+                            aria-hidden="true"
+                            className="mt-1 h-5 w-5 shrink-0 text-[var(--color-primary)]"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <strong>{item.courseCode}</strong>
+                              <span className="rounded-full border border-[var(--color-border)] px-2 py-0.5 text-xs font-semibold uppercase">
+                                {item.status}
+                              </span>
+                            </div>
+                            <h3 className="mt-1 font-[var(--font-heading)] text-lg font-bold">
+                              {item.courseTitle}
+                            </h3>
+                            <p className="text-sm text-[var(--color-muted)]">
+                              {formatLagosDateTime(item.startsAt)}
+                              {item.endsAt
+                                ? ` to ${formatLagosDateTime(item.endsAt)}`
                                 : ''}
+                              {' · '}
+                              {item.venue}
                             </p>
-                          ) : null}
-                          {item.notes ? (
-                            <p className="mt-2 whitespace-pre-line text-sm">
-                              {item.notes}
-                            </p>
-                          ) : null}
+                            {item.previousVenue || item.previousStartsAt ? (
+                              <p className="mt-1 text-xs text-[var(--color-muted)]">
+                                Was:{' '}
+                                {item.previousVenue || 'same venue'}
+                                {item.previousStartsAt
+                                  ? ` · ${formatLagosDateTime(item.previousStartsAt)}`
+                                  : ''}
+                              </p>
+                            ) : null}
+                            {item.notes ? (
+                              <p className="mt-2 whitespace-pre-line text-sm">
+                                {item.notes}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                          <button
+                            aria-label={`Edit ${item.courseCode}`}
+                            className={secondaryButtonClass}
+                            disabled={deletingId === item.id}
+                            onClick={() => startEdit(item)}
+                            type="button"
+                          >
+                            <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                            Edit
+                          </button>
+                          <button
+                            aria-label={`Delete ${item.courseCode}`}
+                            className={dangerButtonClass}
+                            disabled={deletingId === item.id}
+                            onClick={() => void handleDelete(item.id)}
+                            type="button"
+                          >
+                            <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                            {deletingId === item.id ? 'Deleting...' : 'Delete'}
+                          </button>
                         </div>
                       </div>
                     </li>
@@ -358,7 +490,7 @@ export function ClassManager({
               className="font-[var(--font-heading)] text-xl font-bold"
               id="class-form-heading"
             >
-              Post a class update
+              {editingId ? 'Edit class update' : 'Post a class update'}
             </h2>
             <form
               className="mt-4 grid gap-4"
@@ -529,13 +661,31 @@ export function ClassManager({
                   {successMessage}
                 </p>
               ) : null}
-              <button
-                className={primaryButtonClass}
-                disabled={isSaving}
-                type="submit"
-              >
-                {isSaving ? 'Posting...' : 'Post class update'}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  className={`${primaryButtonClass} flex-1`}
+                  disabled={isSaving}
+                  type="submit"
+                >
+                  {isSaving
+                    ? editingId
+                      ? 'Saving...'
+                      : 'Posting...'
+                    : editingId
+                      ? 'Save changes'
+                      : 'Post class update'}
+                </button>
+                {editingId ? (
+                  <button
+                    className={secondaryButtonClass}
+                    disabled={isSaving}
+                    onClick={cancelEdit}
+                    type="button"
+                  >
+                    Cancel
+                  </button>
+                ) : null}
+              </div>
             </form>
           </section>
         </div>
@@ -554,8 +704,11 @@ export function AssignmentManager({
   const [isLoading, setIsLoading] = useState(!previewMode);
   const [loadError, setLoadError] = useState('');
   const [formError, setFormError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [courseCode, setCourseCode] = useState('');
   const [title, setTitle] = useState('');
   const [deadlineAt, setDeadlineAt] = useState('');
@@ -608,9 +761,82 @@ export function AssignmentManager({
     previewMode,
   ]);
 
+  function resetForm() {
+    setEditingId(null);
+    setCourseCode('');
+    setTitle('');
+    setDeadlineAt('');
+    setSubmissionLocationId('');
+    setNotes('');
+  }
+
+  function startEdit(item: AssignmentItem) {
+    setEditingId(item.id);
+    setCourseCode(item.courseCode);
+    setTitle(item.title);
+    setDeadlineAt(toLagosLocalInput(item.deadlineAt));
+    setSubmissionLocationId(item.submissionLocationId ?? '');
+    setNotes(item.notes);
+    setFormError('');
+    setActionError('');
+    setSuccessMessage('');
+  }
+
+  function cancelEdit() {
+    resetForm();
+    setFormError('');
+    setSuccessMessage('');
+  }
+
+  async function handleDelete(id: string) {
+    if (!window.confirm('Delete this assignment? This cannot be undone.')) {
+      return;
+    }
+
+    setActionError('');
+    setSuccessMessage('');
+    setDeletingId(id);
+
+    try {
+      const response = await fetch(`/api/admin/assignments/${id}`, {
+        method: 'DELETE',
+      });
+      const result = (await response.json()
+        .catch(() => null)) as {
+          error?: {
+            message?: string;
+          };
+        } | null;
+
+      if (!response.ok) {
+        setActionError(
+          result?.error?.message ?? 'We could not delete the assignment.',
+        );
+        return;
+      }
+
+      setItems((current) => {
+        return current.filter((item) => {
+          return item.id !== id;
+        });
+      });
+
+      if (editingId === id) {
+        resetForm();
+      }
+
+      setSuccessMessage('Assignment deleted.');
+    } catch {
+      setActionError('We could not reach the server. Try again shortly.');
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError('');
+    setActionError('');
     setSuccessMessage('');
 
     const deadlineIso = toLagosIsoFromLocalInput(deadlineAt);
@@ -623,19 +849,24 @@ export function AssignmentManager({
     setIsSaving(true);
 
     try {
-      const response = await fetch('/api/admin/assignments', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await fetch(
+        editingId
+          ? `/api/admin/assignments/${editingId}`
+          : '/api/admin/assignments',
+        {
+          method: editingId ? 'PATCH' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            courseCode,
+            title,
+            deadlineAt: deadlineIso,
+            submissionLocationId: submissionLocationId || null,
+            notes: notes || null,
+          }),
         },
-        body: JSON.stringify({
-          courseCode,
-          title,
-          deadlineAt: deadlineIso,
-          submissionLocationId: submissionLocationId || null,
-          notes: notes || null,
-        }),
-      });
+      );
       const result = (await response.json()
         .catch(() => null)) as {
           assignment?: AssignmentItem;
@@ -651,22 +882,27 @@ export function AssignmentManager({
         return;
       }
 
-      const created = result.assignment;
+      const saved = result.assignment;
+      const wasEditing = Boolean(editingId);
 
       setItems((current) => {
-        return [
-          ...current,
-          created,
-        ].sort((first, second) => {
+        const next = wasEditing
+          ? current.map((item) => {
+            return item.id === saved.id ? saved : item;
+          })
+          : [
+            ...current,
+            saved,
+          ];
+
+        return next.sort((first, second) => {
           return Date.parse(first.deadlineAt) - Date.parse(second.deadlineAt);
         });
       });
-      setCourseCode('');
-      setTitle('');
-      setDeadlineAt('');
-      setSubmissionLocationId('');
-      setNotes('');
-      setSuccessMessage('Assignment posted.');
+      resetForm();
+      setSuccessMessage(
+        wasEditing ? 'Assignment updated.' : 'Assignment posted.',
+      );
     } catch {
       setFormError('We could not reach the server. Try again shortly.');
     } finally {
@@ -702,6 +938,14 @@ export function AssignmentManager({
                 {isLoading ? 'Loading...' : `${items.length} posted`}
               </span>
             </div>
+            {actionError ? (
+              <p
+                className="border-b border-[var(--color-border)] px-4 py-3 text-sm text-[var(--color-error-text)]"
+                role="alert"
+              >
+                {actionError}
+              </p>
+            ) : null}
             {loadError ? (
               <p
                 className="p-5 text-sm text-[var(--color-error-text)]"
@@ -722,24 +966,48 @@ export function AssignmentManager({
                 {items.map((item) => {
                   return (
                     <li className={cardClass} key={item.id}>
-                      <div className="flex items-start gap-3">
-                        <ClipboardList
-                          aria-hidden="true"
-                          className="mt-1 h-5 w-5 shrink-0 text-[var(--color-primary)]"
-                        />
-                        <div className="min-w-0">
-                          <strong>{item.courseCode}</strong>
-                          <h3 className="mt-1 font-[var(--font-heading)] text-lg font-bold">
-                            {item.title}
-                          </h3>
-                          <p className="text-sm text-[var(--color-muted)]">
-                            Due {formatLagosDateTime(item.deadlineAt)}
-                          </p>
-                          {item.notes ? (
-                            <p className="mt-2 whitespace-pre-line text-sm">
-                              {item.notes}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-start gap-3">
+                          <ClipboardList
+                            aria-hidden="true"
+                            className="mt-1 h-5 w-5 shrink-0 text-[var(--color-primary)]"
+                          />
+                          <div className="min-w-0">
+                            <strong>{item.courseCode}</strong>
+                            <h3 className="mt-1 font-[var(--font-heading)] text-lg font-bold">
+                              {item.title}
+                            </h3>
+                            <p className="text-sm text-[var(--color-muted)]">
+                              Due {formatLagosDateTime(item.deadlineAt)}
                             </p>
-                          ) : null}
+                            {item.notes ? (
+                              <p className="mt-2 whitespace-pre-line text-sm">
+                                {item.notes}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                          <button
+                            aria-label={`Edit ${item.title}`}
+                            className={secondaryButtonClass}
+                            disabled={deletingId === item.id}
+                            onClick={() => startEdit(item)}
+                            type="button"
+                          >
+                            <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                            Edit
+                          </button>
+                          <button
+                            aria-label={`Delete ${item.title}`}
+                            className={dangerButtonClass}
+                            disabled={deletingId === item.id}
+                            onClick={() => void handleDelete(item.id)}
+                            type="button"
+                          >
+                            <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                            {deletingId === item.id ? 'Deleting...' : 'Delete'}
+                          </button>
                         </div>
                       </div>
                     </li>
@@ -757,7 +1025,7 @@ export function AssignmentManager({
               className="font-[var(--font-heading)] text-xl font-bold"
               id="assignment-form-heading"
             >
-              Post an assignment
+              {editingId ? 'Edit assignment' : 'Post an assignment'}
             </h2>
             <form
               className="mt-4 grid gap-4"
@@ -848,13 +1116,31 @@ export function AssignmentManager({
                   {successMessage}
                 </p>
               ) : null}
-              <button
-                className={primaryButtonClass}
-                disabled={isSaving}
-                type="submit"
-              >
-                {isSaving ? 'Posting...' : 'Post assignment'}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  className={`${primaryButtonClass} flex-1`}
+                  disabled={isSaving}
+                  type="submit"
+                >
+                  {isSaving
+                    ? editingId
+                      ? 'Saving...'
+                      : 'Posting...'
+                    : editingId
+                      ? 'Save changes'
+                      : 'Post assignment'}
+                </button>
+                {editingId ? (
+                  <button
+                    className={secondaryButtonClass}
+                    disabled={isSaving}
+                    onClick={cancelEdit}
+                    type="button"
+                  >
+                    Cancel
+                  </button>
+                ) : null}
+              </div>
             </form>
           </section>
         </div>

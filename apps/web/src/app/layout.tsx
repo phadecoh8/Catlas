@@ -4,6 +4,9 @@ import type {
 import './globals.css';
 import './home.css';
 import {
+  themeInitScript,
+} from '@/lib/theme';
+import {
   Providers,
 } from './providers';
 
@@ -30,6 +33,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeInitScript,
+          }}
+        />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

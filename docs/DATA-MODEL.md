@@ -23,17 +23,20 @@ description, photo_url, photo_public_id), `academic_sessions` (school_id, name,
 ends_on, next_starts_on, status), `announcements` and `events` (school_id,
 scope, faculty_id, department_id, author_role, author_id, content, times),
 `class_updates` and `assignments` (school_id, faculty_id, department_id, level,
-course details, times, optional location IDs, status and previous details), and
-`bookmarks` (school_id, user_id, location_id). Profile rows also keep
+course details, times, optional location IDs, status and previous details),
+`bookmarks` (school_id, user_id, location_id), and `feedback` (school_id,
+faculty_id, department_id, user_id, message, status, timestamps). A feedback row
+cascades when its student profile is deleted. Profile rows also keep
 `avatar_public_id` so replaced Cloudinary avatars can be removed. The future app
 PostgreSQL database will contain the same `AcademicSession`, `GraduationBatch`
 and `GraduationBatchStudent` (status, recommended_at, decided_by, decided_at,
 grace_until), `ClassUpdate`, `Assignment`, `Announcement`, `Event`, `Bookmark`,
 `RecentSearch`, `Notification`, `Report` (school_id, type, location_id, note,
-status, reporter_id), `Feedback` (school_id, user_id, message, status),
-`BulkImport` (school_id, kind, status, row_errors, created_by), and `AuditLog`.
-Supabase also stores `WaitlistEntry` (name, school, faculty, department, level,
-email, consented_at, created_at). Catlas does not use a username field.
+status, reporter_id), `Feedback` (school_id, faculty_id, department_id, user_id,
+message, status), `BulkImport` (school_id, kind, status, row_errors,
+created_by), and `AuditLog`. Supabase also stores `WaitlistEntry` (name, school,
+faculty, department, level, email, consented_at, created_at). Catlas does not
+use a username field.
 
 Images are stored on Cloudinary; keep the `public_id` and URL in the database.
 

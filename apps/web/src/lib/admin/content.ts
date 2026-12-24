@@ -294,3 +294,36 @@ export function scopeInsertFields(scope: PosterScope) {
     author_role: scope.role,
   };
 }
+
+export function scopeRowParams(
+  scope: PosterScope,
+  id: string,
+): URLSearchParams {
+  const params = new URLSearchParams({
+    id: `eq.${id}`,
+    school_id: `eq.${scope.schoolId}`,
+    scope: `eq.${scope.scope}`,
+  });
+
+  if (scope.scope === 'faculty') {
+    params.set('faculty_id', `eq.${scope.facultyId}`);
+  }
+
+  if (scope.scope === 'department') {
+    params.set('department_id', `eq.${scope.departmentId}`);
+  }
+
+  return params;
+}
+
+export function governorRowParams(
+  scope: GovernorScope,
+  id: string,
+): URLSearchParams {
+  return new URLSearchParams({
+    id: `eq.${id}`,
+    school_id: `eq.${scope.schoolId}`,
+    department_id: `eq.${scope.departmentId}`,
+    level: `eq.${scope.level}`,
+  });
+}

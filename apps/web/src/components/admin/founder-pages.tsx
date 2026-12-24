@@ -16,6 +16,9 @@ import {
 import {
   FounderPageLayout,
 } from '@/components/admin/founder-page-layout';
+import {
+  FounderFeedbackList,
+} from '@/components/admin/feedback-list';
 
 type PreviewProps = {
   previewMode: boolean;
@@ -476,15 +479,7 @@ export function FounderSchoolsPage({
 export function FounderFeedbackPage({
   previewMode,
 }: PreviewProps) {
-  return (
-    <CollectionPage
-      columns={['Submitted', 'School', 'Category', 'Status']}
-      description="Feedback from the student app will appear here, including level correction requests."
-      emptyMessage="No feedback records are available yet. The user feedback API is not connected."
-      previewMode={previewMode}
-      title="Feedback"
-    />
-  );
+  return <FounderFeedbackList previewMode={previewMode} />;
 }
 
 export function FounderProblemsPage({

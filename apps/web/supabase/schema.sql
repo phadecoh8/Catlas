@@ -328,19 +328,6 @@ create table if not exists public.announcements (
   posted_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint announcements_scope_check check (
-    (scope = 'school' and faculty_id is null and department_id is null)
-    or (
-      scope = 'faculty'
-      and faculty_id is not null
-      and department_id is null
-    )
-    or (
-      scope = 'department'
-      and faculty_id is not null
-      and department_id is not null
-    )
-  ),
   foreign key (faculty_id, school_id)
     references public.faculties (id, school_id),
   foreign key (department_id, school_id, faculty_id)
@@ -363,7 +350,16 @@ create table if not exists public.events (
   posted_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint events_scope_check check (
+  foreign key (faculty_id, school_id)
+    references public.faculties (id, school_id),
+  foreign key (department_id, school_id, faculty_id)
+    references public.departments (id, school_id, faculty_id)
+);
+
+alter table public.announcements
+  drop constraint if exists announcements_scope_check;
+alter table public.announcements
+  add constraint announcements_scope_check check (
     (scope = 'school' and faculty_id is null and department_id is null)
     or (
       scope = 'faculty'
@@ -375,12 +371,24 @@ create table if not exists public.events (
       and faculty_id is not null
       and department_id is not null
     )
-  ),
-  foreign key (faculty_id, school_id)
-    references public.faculties (id, school_id),
-  foreign key (department_id, school_id, faculty_id)
-    references public.departments (id, school_id, faculty_id)
-);
+  );
+
+alter table public.events
+  drop constraint if exists events_scope_check;
+alter table public.events
+  add constraint events_scope_check check (
+    (scope = 'school' and faculty_id is null and department_id is null)
+    or (
+      scope = 'faculty'
+      and faculty_id is not null
+      and department_id is null
+    )
+    or (
+      scope = 'department'
+      and faculty_id is not null
+      and department_id is not null
+    )
+  );
 
 create table if not exists public.class_updates (
   id uuid primary key default gen_random_uuid(),
@@ -478,6 +486,31 @@ create index if not exists assignments_scope_deadline_idx
 
 create index if not exists bookmarks_school_user_idx
   on public.bookmarks (school_id, user_id);
+
+create table if not exists public.feedback (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools (id)
+    on delete cascade,
+  faculty_id uuid not null,
+  department_id uuid not null,
+  user_id uuid not null references public.profiles (id)
+    on delete cascade,
+  message text not null,
+  status text not null default 'open'
+    check (status in ('open', 'resolved')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  foreign key (faculty_id, school_id)
+    references public.faculties (id, school_id),
+  foreign key (department_id, school_id, faculty_id)
+    references public.departments (id, school_id, faculty_id)
+);
+
+create index if not exists feedback_school_created_idx
+  on public.feedback (school_id, created_at desc);
+
+create index if not exists feedback_school_scope_idx
+  on public.feedback (school_id, faculty_id, department_id);
 
 create or replace function public.create_student_profile()
 returns trigger
@@ -610,6 +643,11 @@ create trigger assignments_updated_at
   before update on public.assignments
   for each row execute function public.touch_updated_at();
 
+drop trigger if exists feedback_updated_at on public.feedback;
+create trigger feedback_updated_at
+  before update on public.feedback
+  for each row execute function public.touch_updated_at();
+
 alter table public.schools enable row level security;
 alter table public.faculties enable row level security;
 alter table public.departments enable row level security;
@@ -624,6 +662,7 @@ alter table public.events enable row level security;
 alter table public.class_updates enable row level security;
 alter table public.assignments enable row level security;
 alter table public.bookmarks enable row level security;
+alter table public.feedback enable row level security;
 
 drop policy if exists "Active schools are visible" on public.schools;
 create policy "Active schools are visible"
@@ -665,6 +704,7 @@ revoke all on public.events from public, anon, authenticated;
 revoke all on public.class_updates from public, anon, authenticated;
 revoke all on public.assignments from public, anon, authenticated;
 revoke all on public.bookmarks from public, anon, authenticated;
+revoke all on public.feedback from public, anon, authenticated;
 
 grant select on public.schools to anon, authenticated;
 grant select on public.faculties to anon, authenticated;
@@ -687,3 +727,4 @@ grant all on public.events to service_role;
 grant all on public.class_updates to service_role;
 grant all on public.assignments to service_role;
 grant all on public.bookmarks to service_role;
+grant all on public.feedback to service_role;

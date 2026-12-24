@@ -111,3 +111,39 @@ export function toLagosIsoFromLocalInput(value: string): string | null {
 
   return parsed.toISOString();
 }
+
+export function toLagosLocalInput(value: string | null): string {
+  if (!value) {
+    return '';
+  }
+
+  const date = new Date(value);
+
+  if (!Number.isFinite(date.getTime())) {
+    return '';
+  }
+
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: LAGOS_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const lookup = new Map(
+    parts.map((part) => {
+      return [
+        part.type,
+        part.value,
+      ];
+    }),
+  );
+
+  return [
+    lookup.get('year'),
+    lookup.get('month'),
+    lookup.get('day'),
+  ].join('-') + `T${lookup.get('hour')}:${lookup.get('minute')}`;
+}

@@ -1,27 +1,93 @@
 'use client';
 
 import {
+  useCallback,
   useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
 } from 'react';
 import {
-  ThemeProvider, useTheme,
-} from 'next-themes';
-import {
+  normalizeTheme,
   themeStorageKey,
+  type AppTheme,
+} from '@/lib/theme';
+import {
+  ThemeContext,
 } from '@/hooks/use-theme';
 
-function MigrateLightTheme() {
-  const {
-    setTheme, theme,
-  } = useTheme();
+function applyTheme(theme: AppTheme) {
+  document.documentElement.setAttribute('data-theme', theme);
+}
+
+function ThemeProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [theme, setThemeState] = useState<AppTheme>('dark');
+
+  const setTheme = useCallback((nextTheme: AppTheme) => {
+    setThemeState(nextTheme);
+    applyTheme(nextTheme);
+
+    try {
+      window.localStorage.setItem(themeStorageKey, nextTheme);
+    } catch {
+      // Theme selection still works for this page if storage is unavailable.
+    }
+  }, []);
 
   useEffect(() => {
-    if (theme === 'light') {
-      setTheme('sepia');
+    let stored: string | null = null;
+
+    try {
+      stored = window.localStorage.getItem(themeStorageKey);
+    } catch {
+      stored = null;
     }
+
+    const initialTheme = normalizeTheme(stored);
+    setThemeState(initialTheme);
+    applyTheme(initialTheme);
+
+    if (stored === 'light') {
+      try {
+        window.localStorage.setItem(themeStorageKey, 'sepia');
+      } catch {
+        // Ignore storage failures during the light theme migration.
+      }
+    }
+
+    function handleStorage(event: StorageEvent) {
+      if (event.key !== themeStorageKey) {
+        return;
+      }
+
+      const syncedTheme = normalizeTheme(event.newValue);
+      setThemeState(syncedTheme);
+      applyTheme(syncedTheme);
+    }
+
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
+  const value = useMemo(() => {
+    return {
+      theme,
+      setTheme,
+    };
   }, [setTheme, theme]);
 
-  return null;
+  return (
+    <ThemeContext.Provider value={value}>
+      {children}
+    </ThemeContext.Provider>
+  );
 }
 
 export function Providers({
@@ -30,30 +96,7 @@ export function Providers({
   children: React.ReactNode
 }) {
   return (
-    <ThemeProvider
-      attribute="data-theme"
-      defaultTheme="dark"
-      enableColorScheme={false}
-      enableSystem={false}
-      storageKey={themeStorageKey}
-      themes={[
-        'dark',
-        'light',
-        'sepia',
-        'amoled',
-        'midnight',
-        'galaxy',
-      ]}
-      value={{
-        dark: 'dark',
-        light: 'sepia',
-        sepia: 'sepia',
-        amoled: 'amoled',
-        midnight: 'midnight',
-        galaxy: 'galaxy',
-      }}
-    >
-      <MigrateLightTheme />
+    <ThemeProvider>
       {children}
     </ThemeProvider>
   );

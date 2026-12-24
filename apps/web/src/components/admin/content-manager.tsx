@@ -9,6 +9,8 @@ import {
 import {
   CalendarDays,
   Megaphone,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import {
   RoleAdminPageLayout,
@@ -17,6 +19,7 @@ import {
 import {
   formatLagosDateTime,
   toLagosIsoFromLocalInput,
+  toLagosLocalInput,
 } from '@/lib/format-date';
 
 export type ContentManagerKind = 'announcements' | 'events';
@@ -56,6 +59,15 @@ const primaryButtonClass =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-md ' +
   'bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white ' +
   'disabled:cursor-not-allowed disabled:opacity-60';
+const secondaryButtonClass =
+  'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md ' +
+  'border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold ' +
+  'hover:bg-[var(--color-bg)] disabled:cursor-not-allowed disabled:opacity-60';
+const dangerButtonClass =
+  'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md ' +
+  'border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold ' +
+  'text-[var(--color-error-text)] hover:bg-[var(--color-bg)] ' +
+  'disabled:cursor-not-allowed disabled:opacity-60';
 
 export function ContentManager({
   kind,
@@ -76,8 +88,11 @@ export function ContentManager({
   const [isLoading, setIsLoading] = useState(!previewMode);
   const [loadError, setLoadError] = useState('');
   const [formError, setFormError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [titleValue, setTitleValue] = useState('');
   const [bodyValue, setBodyValue] = useState('');
   const [descriptionValue, setDescriptionValue] = useState('');
@@ -131,6 +146,7 @@ export function ContentManager({
   ]);
 
   function resetForm() {
+    setEditingId(null);
     setTitleValue('');
     setBodyValue('');
     setDescriptionValue('');
@@ -139,10 +155,95 @@ export function ContentManager({
     setEndsAtValue('');
   }
 
+  function startEditAnnouncement(item: AnnouncementItem) {
+    setEditingId(item.id);
+    setTitleValue(item.title);
+    setBodyValue(item.body);
+    setFormError('');
+    setActionError('');
+    setSuccessMessage('');
+  }
+
+  function startEditEvent(item: EventItem) {
+    setEditingId(item.id);
+    setTitleValue(item.title);
+    setDescriptionValue(item.description);
+    setVenueValue(item.venue);
+    setStartsAtValue(toLagosLocalInput(item.startsAt));
+    setEndsAtValue(toLagosLocalInput(item.endsAt));
+    setFormError('');
+    setActionError('');
+    setSuccessMessage('');
+  }
+
+  function cancelEdit() {
+    resetForm();
+    setFormError('');
+    setSuccessMessage('');
+  }
+
+  async function handleDelete(id: string) {
+    const noun = isAnnouncements ? 'announcement' : 'event';
+
+    if (!window.confirm(`Delete this ${noun}? This cannot be undone.`)) {
+      return;
+    }
+
+    setActionError('');
+    setSuccessMessage('');
+    setDeletingId(id);
+
+    try {
+      const response = await fetch(`${endpoint}/${id}`, {
+        method: 'DELETE',
+      });
+      const result = (await response.json()
+        .catch(() => null)) as {
+          error?: {
+            message?: string;
+          };
+        } | null;
+
+      if (!response.ok) {
+        setActionError(
+          result?.error?.message ?? `We could not delete the ${noun}.`,
+        );
+        return;
+      }
+
+      if (isAnnouncements) {
+        setAnnouncements((current) => {
+          return current.filter((item) => {
+            return item.id !== id;
+          });
+        });
+      } else {
+        setEvents((current) => {
+          return current.filter((item) => {
+            return item.id !== id;
+          });
+        });
+      }
+
+      if (editingId === id) {
+        resetForm();
+      }
+
+      setSuccessMessage(
+        isAnnouncements ? 'Announcement deleted.' : 'Event deleted.',
+      );
+    } catch {
+      setActionError('We could not reach the server. Try again shortly.');
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError('');
     setSuccessMessage('');
+    setActionError('');
 
     let payload: Record<string, unknown>;
 
@@ -179,13 +280,16 @@ export function ContentManager({
     setIsSaving(true);
 
     try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await fetch(
+        editingId ? `${endpoint}/${editingId}` : endpoint,
+        {
+          method: editingId ? 'PATCH' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
         },
-        body: JSON.stringify(payload),
-      });
+      );
       const result = (await response.json()
         .catch(() => null)) as {
           announcement?: AnnouncementItem;
@@ -196,36 +300,62 @@ export function ContentManager({
         } | null;
 
       if (!response.ok) {
+        const noun = isAnnouncements ? 'announcement' : 'event';
+
         setFormError(
           result?.error?.message
-          ?? `We could not save the ${isAnnouncements ? 'announcement' : 'event'}.`,
+          ?? `We could not ${editingId ? 'update' : 'save'} the ${noun}.`,
         );
         return;
       }
 
       if (isAnnouncements && result?.announcement) {
+        const saved = result.announcement;
+
         setAnnouncements((current) => {
+          if (editingId) {
+            return current.map((item) => {
+              return item.id === saved.id ? saved : item;
+            });
+          }
+
           return [
-            result.announcement as AnnouncementItem,
+            saved,
             ...current,
           ];
         });
       }
 
       if (!isAnnouncements && result?.event) {
+        const saved = result.event;
+
         setEvents((current) => {
-          return [
-            ...current,
-            result.event as EventItem,
-          ].sort((first, second) => {
+          const next = editingId
+            ? current.map((item) => {
+              return item.id === saved.id ? saved : item;
+            })
+            : [
+              ...current,
+              saved,
+            ];
+
+          return next.sort((first, second) => {
             return Date.parse(first.startsAt) - Date.parse(second.startsAt);
           });
         });
       }
 
+      const wasEditing = Boolean(editingId);
+
       resetForm();
       setSuccessMessage(
-        isAnnouncements ? 'Announcement posted.' : 'Event posted.',
+        isAnnouncements
+          ? wasEditing
+            ? 'Announcement updated.'
+            : 'Announcement posted.'
+          : wasEditing
+            ? 'Event updated.'
+            : 'Event posted.',
       );
     } catch {
       setFormError('We could not reach the server. Try again shortly.');
@@ -268,6 +398,14 @@ export function ContentManager({
                   : `${isAnnouncements ? announcements.length : events.length} posted`}
               </span>
             </div>
+            {actionError ? (
+              <p
+                className="border-b border-[var(--color-border)] px-4 py-3 text-sm text-[var(--color-error-text)]"
+                role="alert"
+              >
+                {actionError}
+              </p>
+            ) : null}
             {loadError ? (
               <p
                 className="p-5 text-sm text-[var(--color-error-text)]"
@@ -295,22 +433,46 @@ export function ContentManager({
                         className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
                         key={item.id}
                       >
-                        <div className="flex items-start gap-3">
-                          <Megaphone
-                            aria-hidden="true"
-                            className="mt-1 h-5 w-5 shrink-0 text-[var(--color-primary)]"
-                          />
-                          <div className="min-w-0">
-                            <h3 className="font-[var(--font-heading)] text-lg font-bold">
-                              {item.title}
-                            </h3>
-                            <p className="text-xs text-[var(--color-muted)]">
-                              {item.scope} ·{' '}
-                              {formatLagosDateTime(item.createdAt)}
-                            </p>
-                            <p className="mt-2 whitespace-pre-line text-sm">
-                              {item.body}
-                            </p>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-start gap-3">
+                            <Megaphone
+                              aria-hidden="true"
+                              className="mt-1 h-5 w-5 shrink-0 text-[var(--color-primary)]"
+                            />
+                            <div className="min-w-0">
+                              <h3 className="font-[var(--font-heading)] text-lg font-bold">
+                                {item.title}
+                              </h3>
+                              <p className="text-xs text-[var(--color-muted)]">
+                                {item.scope} ·{' '}
+                                {formatLagosDateTime(item.createdAt)}
+                              </p>
+                              <p className="mt-2 whitespace-pre-line text-sm">
+                                {item.body}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                            <button
+                              aria-label={`Edit ${item.title}`}
+                              className={secondaryButtonClass}
+                              disabled={deletingId === item.id}
+                              onClick={() => startEditAnnouncement(item)}
+                              type="button"
+                            >
+                              <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                              Edit
+                            </button>
+                            <button
+                              aria-label={`Delete ${item.title}`}
+                              className={dangerButtonClass}
+                              disabled={deletingId === item.id}
+                              onClick={() => void handleDelete(item.id)}
+                              type="button"
+                            >
+                              <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                              {deletingId === item.id ? 'Deleting...' : 'Delete'}
+                            </button>
                           </div>
                         </div>
                       </li>
@@ -330,27 +492,51 @@ export function ContentManager({
                       className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
                       key={item.id}
                     >
-                      <div className="flex items-start gap-3">
-                        <CalendarDays
-                          aria-hidden="true"
-                          className="mt-1 h-5 w-5 shrink-0 text-[var(--color-primary)]"
-                        />
-                        <div className="min-w-0">
-                          <h3 className="font-[var(--font-heading)] text-lg font-bold">
-                            {item.title}
-                          </h3>
-                          <p className="text-xs text-[var(--color-muted)]">
-                            {formatLagosDateTime(item.startsAt)}
-                            {item.endsAt
-                              ? ` to ${formatLagosDateTime(item.endsAt)}`
-                              : ''}
-                            {item.venue ? ` · ${item.venue}` : ''}
-                          </p>
-                          {item.description ? (
-                            <p className="mt-2 whitespace-pre-line text-sm">
-                              {item.description}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-start gap-3">
+                          <CalendarDays
+                            aria-hidden="true"
+                            className="mt-1 h-5 w-5 shrink-0 text-[var(--color-primary)]"
+                          />
+                          <div className="min-w-0">
+                            <h3 className="font-[var(--font-heading)] text-lg font-bold">
+                              {item.title}
+                            </h3>
+                            <p className="text-xs text-[var(--color-muted)]">
+                              {formatLagosDateTime(item.startsAt)}
+                              {item.endsAt
+                                ? ` to ${formatLagosDateTime(item.endsAt)}`
+                                : ''}
+                              {item.venue ? ` · ${item.venue}` : ''}
                             </p>
-                          ) : null}
+                            {item.description ? (
+                              <p className="mt-2 whitespace-pre-line text-sm">
+                                {item.description}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                          <button
+                            aria-label={`Edit ${item.title}`}
+                            className={secondaryButtonClass}
+                            disabled={deletingId === item.id}
+                            onClick={() => startEditEvent(item)}
+                            type="button"
+                          >
+                            <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                            Edit
+                          </button>
+                          <button
+                            aria-label={`Delete ${item.title}`}
+                            className={dangerButtonClass}
+                            disabled={deletingId === item.id}
+                            onClick={() => void handleDelete(item.id)}
+                            type="button"
+                          >
+                            <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                            {deletingId === item.id ? 'Deleting...' : 'Delete'}
+                          </button>
                         </div>
                       </div>
                     </li>
@@ -368,7 +554,9 @@ export function ContentManager({
               className="font-[var(--font-heading)] text-xl font-bold"
               id="content-form-heading"
             >
-              Post {isAnnouncements ? 'an announcement' : 'an event'}
+              {editingId
+                ? `Edit ${isAnnouncements ? 'announcement' : 'event'}`
+                : `Post ${isAnnouncements ? 'an announcement' : 'an event'}`}
             </h2>
             <form
               className="mt-4 grid gap-4"
@@ -464,15 +652,31 @@ export function ContentManager({
                   {successMessage}
                 </p>
               ) : null}
-              <button
-                className={primaryButtonClass}
-                disabled={isSaving}
-                type="submit"
-              >
-                {isSaving
-                  ? 'Posting...'
-                  : `Post ${isAnnouncements ? 'announcement' : 'event'}`}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  className={`${primaryButtonClass} flex-1`}
+                  disabled={isSaving}
+                  type="submit"
+                >
+                  {isSaving
+                    ? editingId
+                      ? 'Saving...'
+                      : 'Posting...'
+                    : editingId
+                      ? 'Save changes'
+                      : `Post ${isAnnouncements ? 'announcement' : 'event'}`}
+                </button>
+                {editingId ? (
+                  <button
+                    className={secondaryButtonClass}
+                    disabled={isSaving}
+                    onClick={cancelEdit}
+                    type="button"
+                  >
+                    Cancel
+                  </button>
+                ) : null}
+              </div>
             </form>
           </section>
         </div>

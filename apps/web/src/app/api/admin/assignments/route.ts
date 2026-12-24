@@ -1,9 +1,12 @@
 import {
-  z,
-} from 'zod';
-import {
   apiError,
 } from '@/lib/api/errors';
+import {
+  ASSIGNMENT_SELECT,
+  assignmentSchema,
+  mapAssignment,
+  type AssignmentRow,
+} from '@/lib/admin/content-records';
 import {
   ensureSchoolLocation,
 } from '@/lib/admin/classes';
@@ -25,60 +28,6 @@ import {
 } from '@/lib/supabase/config';
 
 export const dynamic = 'force-dynamic';
-
-const assignmentSchema = z.object({
-  courseCode: z.string()
-    .trim()
-    .min(1)
-    .max(30),
-  title: z.string()
-    .trim()
-    .min(1)
-    .max(160),
-  deadlineAt: z.string()
-    .trim()
-    .datetime({
-      offset: true,
-    }),
-  submissionLocationId: z.string()
-    .uuid()
-    .optional()
-    .nullable()
-    .transform((value) => value ?? null),
-  notes: z.string()
-    .trim()
-    .max(2000)
-    .optional()
-    .nullable(),
-});
-
-type AssignmentRow = {
-  id: string;
-  course_code: string;
-  title: string;
-  deadline_at: string;
-  submission_location_id: string | null;
-  notes: string | null;
-  created_at: string;
-  updated_at: string;
-};
-
-const ASSIGNMENT_SELECT =
-  'id,course_code,title,deadline_at,submission_location_id,' +
-  'notes,created_at,updated_at';
-
-function mapAssignment(row: AssignmentRow) {
-  return {
-    id: row.id,
-    courseCode: row.course_code,
-    title: row.title,
-    deadlineAt: row.deadline_at,
-    submissionLocationId: row.submission_location_id,
-    notes: row.notes?.trim() ?? '',
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
-}
 
 export async function GET() {
   const config = getSupabaseAdminConfig();

@@ -1,7 +1,4 @@
 import {
-  z,
-} from 'zod';
-import {
   apiError,
 } from '@/lib/api/errors';
 import {
@@ -14,6 +11,13 @@ import {
   sessionLockedResponse,
 } from '@/lib/admin/content';
 import {
+  EVENT_SELECT,
+  cleanOptional,
+  eventSchema,
+  mapEvent,
+  type EventRow,
+} from '@/lib/admin/content-records';
+import {
   adminRestHeaders,
 } from '@/lib/admin/places';
 import {
@@ -24,81 +28,6 @@ import {
 } from '@/lib/supabase/config';
 
 export const dynamic = 'force-dynamic';
-
-const eventSchema = z.object({
-  title: z.string()
-    .trim()
-    .min(1)
-    .max(160),
-  description: z.string()
-    .trim()
-    .max(2000)
-    .optional()
-    .nullable(),
-  venue: z.string()
-    .trim()
-    .max(160)
-    .optional()
-    .nullable(),
-  startsAt: z.string()
-    .trim()
-    .datetime({
-      offset: true,
-    }),
-  endsAt: z.string()
-    .trim()
-    .datetime({
-      offset: true,
-    })
-    .optional()
-    .nullable(),
-})
-  .refine((value) => {
-    if (!value.endsAt) {
-      return true;
-    }
-
-    return Date.parse(value.endsAt) > Date.parse(value.startsAt);
-  }, {
-    message: 'The event must end after it starts.',
-    path: [
-      'endsAt',
-    ],
-  });
-
-type EventRow = {
-  id: string;
-  scope: string;
-  title: string;
-  description: string | null;
-  venue: string | null;
-  starts_at: string;
-  ends_at: string | null;
-  author_role: string;
-  created_at: string;
-  updated_at: string;
-};
-
-function mapEvent(row: EventRow) {
-  return {
-    id: row.id,
-    scope: row.scope,
-    title: row.title,
-    description: row.description?.trim() ?? '',
-    venue: row.venue?.trim() ?? '',
-    startsAt: row.starts_at,
-    endsAt: row.ends_at,
-    authorRole: row.author_role,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
-}
-
-function cleanOptional(value: string | null | undefined): string | null {
-  const trimmed = value?.trim() ?? '';
-
-  return trimmed || null;
-}
 
 export async function GET() {
   const config = getSupabaseAdminConfig();
@@ -119,11 +48,7 @@ export async function GET() {
 
   const params = scopeQueryParams(access.scope);
 
-  params.set(
-    'select',
-    'id,scope,title,description,venue,starts_at,ends_at,' +
-    'author_role,created_at,updated_at',
-  );
+  params.set('select', EVENT_SELECT);
   params.set('order', 'starts_at.asc,id.asc');
 
   let response: Response;
@@ -229,7 +154,7 @@ export async function POST(request: Request) {
 
   try {
     response = await fetch(
-      `${config.url}/rest/v1/events?select=*`,
+      `${config.url}/rest/v1/events?select=${EVENT_SELECT}`,
       {
         method: 'POST',
         headers: adminRestHeaders(config, {

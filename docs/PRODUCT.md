@@ -320,7 +320,8 @@ layout.
     database immediately, with no waiting period. This cannot be undone, so the
     confirmation screen must say so.
   - **Feedback page:** the user sends feedback to their school. It appears in
-    the HOD, Dean and School dashboards.
+    the HOD, Dean, School and founder dashboards; the founder can correct the
+    student's declared level from the feedback item.
 - **Extras:** bookmarks, campus events, class reminders, and Dark, Sepia, AMOLED
   and Midnight themes.
 

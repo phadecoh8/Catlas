@@ -2,6 +2,9 @@ import Link from 'next/link';
 import {
   ArrowLeft,
 } from 'lucide-react';
+import {
+  FeedbackForm,
+} from '@/components/feedback/feedback-form';
 
 export default function FeedbackPage() {
   return (
@@ -13,28 +16,15 @@ export default function FeedbackPage() {
         <h1>Feedback</h1>
       </div>
 
-      <p className="feedback-recipient">Your feedback goes to your school</p>
+      <p className="feedback-recipient">
+        Your feedback goes to your HOD, Dean, School and the Catlas founder
+      </p>
       <p className="feedback-description">
         Help make campus life better. Tell us what is working and what could
         improve.
       </p>
 
-      <form action="/api/v1/feedback" className="feedback-form" method="post">
-        <label className="sr-only" htmlFor="feedback-message">
-          Share your feedback
-        </label>
-        <textarea
-          id="feedback-message"
-          maxLength={2000}
-          name="message"
-          placeholder="Share your feedback..."
-          required
-          rows={6}
-        />
-        <button className="primary-action" type="submit">
-          Send feedback
-        </button>
-      </form>
+      <FeedbackForm />
     </main>
   );
 }

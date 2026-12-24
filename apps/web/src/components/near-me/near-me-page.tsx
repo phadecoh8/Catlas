@@ -7,10 +7,12 @@ import {
 } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   MapPin,
   Search as SearchIcon,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 import {
   placeIconFor,
 } from '@/components/location/place-icon';
@@ -217,9 +219,10 @@ export function NearMePage() {
   return (
     <main className="app-screen information-screen near-me-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to home" href="/home">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        <AppBackLink
+          href="/home"
+          label="Back to home"
+        />
         <h1>Near me</h1>
       </div>
 

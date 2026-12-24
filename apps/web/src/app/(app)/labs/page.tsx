@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import {
-  ArrowLeft,
   ChevronRight,
   FlaskConical,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 
 const faculties = [
   {
@@ -20,9 +22,10 @@ export default function LabsPage() {
   return (
     <main className="app-screen information-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to home" href="/home">
-          <ArrowLeft />
-        </Link>
+        <AppBackLink
+          href="/home"
+          label="Back to home"
+        />
         <h1>Labs</h1>
       </div>
       <section aria-label="Labs by faculty" className="settings-section">

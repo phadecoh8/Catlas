@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import {
-  ArrowLeft,
+  AppBackLink,
+} from '@/components/layout/back-link';
+import {
   ClipboardList,
   MapPin,
 } from 'lucide-react';
@@ -50,9 +52,10 @@ export default async function AssignmentsPage() {
   return (
     <main className="app-screen information-screen assignments-page">
       <div className="detail-page-title">
-        <Link aria-label="Back to classroom" href="/classroom">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        <AppBackLink
+          href="/classroom"
+          label="Back to classroom"
+        />
         <h1>Assignments</h1>
       </div>
 

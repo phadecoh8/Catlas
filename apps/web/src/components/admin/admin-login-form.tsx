@@ -8,6 +8,10 @@ import {
   CatlasLogo,
 } from '@/components/layout/logo';
 import {
+  EmailField,
+  PasswordField,
+} from '@/components/auth/password-fields';
+import {
   endClientSession,
   getClientSession,
   signInWithPassword,
@@ -115,28 +119,22 @@ export function AdminLoginForm() {
         </p>
 
         <form className="admin-login-form" onSubmit={handleSubmit}>
-          <label className="admin-login-field" htmlFor="admin-email">
-            <span>Email</span>
-            <input
-              autoComplete="username"
-              autoFocus
-              id="admin-email"
-              name="email"
-              required
-              type="email"
-            />
-          </label>
+          <EmailField
+            autoComplete="username"
+            autoFocus
+            id="admin-email"
+            label="Email"
+            name="email"
+            required
+          />
 
-          <label className="admin-login-field" htmlFor="admin-password">
-            <span>Password</span>
-            <input
-              autoComplete="current-password"
-              id="admin-password"
-              name="password"
-              required
-              type="password"
-            />
-          </label>
+          <PasswordField
+            autoComplete="current-password"
+            id="admin-password"
+            label="Password"
+            name="password"
+            required
+          />
 
           {errorMessage ? (
             <p className="admin-login-error" role="alert">

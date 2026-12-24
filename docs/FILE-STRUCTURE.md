@@ -773,10 +773,19 @@ Notes:
   identity.
 
 - Notifications use `src/lib/student/notifications.ts`, the
-  `/api/student/notifications` routes and `notification-list.tsx`. Reports use
-  `/api/student/reports`, the School `/api/admin/reports` routes, the founder
-  `/api/founder/reports` route, `src/lib/admin/reports.ts` and
-  `report-list.tsx`. Assignment submission modes live in
-  `class-assignment-manager.tsx`; student change password lives at
-  `/settings/account/password`. The Supabase migration for these features is
-  `apps/web/supabase/student-features-migration.sql`.
+  `/api/student/notifications`, `/api/student/notifications/read` and
+  `/api/student/notifications/clear` routes, `notifications-provider.tsx`,
+  `notifications-content.tsx`, `notification-bell.tsx` and
+  `notification-list.tsx`. The provider loads the feed on the client after the
+  app shell renders so header and page loads are not blocked. Back links across
+  app screens use `src/components/layout/back-link.tsx`; auth fields use
+  `src/components/auth/password-fields.tsx`; admin delete confirmations use
+  `src/components/ui/dialog.tsx`; route loading skeletons use
+  `src/components/ui/skeleton.tsx` with `(app)/loading.tsx` and
+  `admin/loading.tsx`. Reports use `/api/student/reports`, the School
+  `/api/admin/reports` routes, the founder `/api/founder/reports` route,
+  `src/lib/admin/reports.ts` and `report-list.tsx`. Assignment submission modes
+  live in `class-assignment-manager.tsx`; student change password lives at
+  `/settings/account/password`. The Supabase migrations for these features are
+  `apps/web/supabase/student-features-migration.sql` and
+  `apps/web/supabase/notification-dismissals-migration.sql`.

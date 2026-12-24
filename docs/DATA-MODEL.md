@@ -27,17 +27,19 @@ course details, times, optional building-or-location IDs, status and previous
 details; assignments also store `submission_mode` (`online` or `in_school`),
 `submission_location_id` and `submission_details`), `notification_reads`
 (school_id, user_id, notification_key, read_at; unique per user and key),
-`reports` (school_id, location_id, location_name snapshot, reporter_id, type,
-note, status, timestamps), `bookmarks` (school_id, user_id, location_id), and
-`feedback` (school_id, faculty_id, department_id, user_id, message, status,
-timestamps). A feedback row cascades when its student profile is deleted; report
-rows keep their snapshotted `location_name` and set `reporter_id` to null when
-the student profile is deleted. Location IDs on class updates and assignments
-may point to either a building or a location in the same school, so those
-columns do not keep a single-table foreign key and the server validates school
-ownership. Profile rows also keep `avatar_public_id` so replaced Cloudinary
-avatars can be removed. These new tables and assignment columns are applied by
-`apps/web/supabase/student-features-migration.sql` (mirrored in
+`notification_dismissals` (school_id, user_id, notification_key, dismissed_at;
+unique per user and key), `reports` (school_id, location_id, location_name
+snapshot, reporter_id, type, note, status, timestamps), `bookmarks` (school_id,
+user_id, location_id), and `feedback` (school_id, faculty_id, department_id,
+user_id, message, status, timestamps). A feedback row cascades when its student
+profile is deleted; report rows keep their snapshotted `location_name` and set
+`reporter_id` to null when the student profile is deleted. Location IDs on class
+updates and assignments may point to either a building or a location in the same
+school, so those columns do not keep a single-table foreign key and the server
+validates school ownership. Profile rows also keep `avatar_public_id` so
+replaced Cloudinary avatars can be removed. These new tables and assignment
+columns are applied by `apps/web/supabase/student-features-migration.sql` and
+`apps/web/supabase/notification-dismissals-migration.sql` (mirrored in
 `apps/web/supabase/schema.sql`). The future app PostgreSQL database will contain
 the same `AcademicSession`, `GraduationBatch` and `GraduationBatchStudent`
 (status, recommended_at, decided_by, decided_at, grace_until), `ClassUpdate`,

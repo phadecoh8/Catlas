@@ -9,13 +9,15 @@ import {
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   Clock3,
   MapPin,
   Navigation,
   RotateCcw,
   WifiOff,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 import {
   CoordinateMapPicker,
 } from '@/components/admin/coordinate-map-picker';
@@ -239,12 +241,10 @@ function MissingCoordinates({
   return (
     <main className="app-screen navigate-screen">
       <div className="detail-page-title">
-        <Link
-          aria-label="Back to place details"
+        <AppBackLink
           href={`/location/${detail.place.id}`}
-        >
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+          label="Back to place details"
+        />
         <h1>Directions</h1>
       </div>
       <section className="location-state">
@@ -727,12 +727,10 @@ function NavigateExperience({
       }
     >
       <div className="detail-page-title">
-        <Link
-          aria-label="Back to place details"
+        <AppBackLink
           href={`/location/${place.id}`}
-        >
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+          label="Back to place details"
+        />
         <h1>Directions</h1>
       </div>
 

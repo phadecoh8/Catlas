@@ -1,7 +1,9 @@
-import Link from 'next/link';
 import {
-  ArrowLeft, ArrowUpRight,
+  ArrowUpRight,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 
 type AdminRolePreviewProps = {
   description: string;
@@ -17,13 +19,14 @@ export function AdminRolePreview({
   return (
     <main className="min-h-screen bg-[var(--color-bg)] px-5 py-8 text-[var(--color-text)] sm:px-8">
       <div className="mx-auto max-w-5xl">
-        <Link
+        <AppBackLink
           className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-muted)] hover:text-[var(--color-text)]"
           href="/admin/preview"
+          iconClassName="h-4 w-4"
+          label="Back to dashboard previews"
         >
-          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           All dashboard previews
-        </Link>
+        </AppBackLink>
         <header className="mt-6 border-b border-[var(--color-border)] pb-6">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-300">
             Development preview

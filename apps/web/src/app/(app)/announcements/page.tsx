@@ -1,10 +1,9 @@
-import Link from 'next/link';
-import {
-  ArrowLeft,
-} from 'lucide-react';
 import {
   formatLagosDateTime,
 } from '@/lib/format-date';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 import {
   getSession,
 } from '@/lib/auth/session';
@@ -47,9 +46,10 @@ export default async function AnnouncementsPage() {
   return (
     <main className="app-screen information-screen announcements-page">
       <div className="detail-page-title">
-        <Link aria-label="Back to home" href="/home">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        <AppBackLink
+          href="/home"
+          label="Back to home"
+        />
         <h1>Announcements</h1>
       </div>
 

@@ -3,9 +3,11 @@ import {
   redirect,
 } from 'next/navigation';
 import {
-  ArrowLeft,
   KeyRound,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 import {
   DeleteAccountDialog,
 } from '@/components/account/delete-account-dialog';
@@ -30,9 +32,10 @@ export default async function AccountPage() {
     return (
       <main className="app-screen information-screen account-screen">
         <div className="detail-page-title">
-          <Link aria-label="Back to settings" href="/settings">
-            <ArrowLeft aria-hidden="true" />
-          </Link>
+          <AppBackLink
+            href="/settings"
+            label="Back to settings"
+          />
           <h1>Account</h1>
         </div>
         <p>Sign in to see your account details.</p>
@@ -50,9 +53,10 @@ export default async function AccountPage() {
   return (
     <main className="app-screen information-screen account-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to settings" href="/settings">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        <AppBackLink
+          href="/settings"
+          label="Back to settings"
+        />
         <h1>Account</h1>
       </div>
       <AvatarUpload

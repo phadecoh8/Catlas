@@ -528,6 +528,21 @@ create table if not exists public.notification_reads (
 create index if not exists notification_reads_user_school_idx
   on public.notification_reads (school_id, user_id);
 
+-- notification_dismissals hide cleared keys per user until new keys appear.
+create table if not exists public.notification_dismissals (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools (id)
+    on delete cascade,
+  user_id uuid not null references public.profiles (id)
+    on delete cascade,
+  notification_key text not null,
+  dismissed_at timestamptz not null default now(),
+  unique (user_id, notification_key)
+);
+
+create index if not exists notification_dismissals_user_school_idx
+  on public.notification_dismissals (school_id, user_id);
+
 create table if not exists public.reports (
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null references public.schools (id)
@@ -713,6 +728,7 @@ alter table public.assignments enable row level security;
 alter table public.bookmarks enable row level security;
 alter table public.feedback enable row level security;
 alter table public.notification_reads enable row level security;
+alter table public.notification_dismissals enable row level security;
 alter table public.reports enable row level security;
 
 drop policy if exists "Active schools are visible" on public.schools;
@@ -757,6 +773,7 @@ revoke all on public.assignments from public, anon, authenticated;
 revoke all on public.bookmarks from public, anon, authenticated;
 revoke all on public.feedback from public, anon, authenticated;
 revoke all on public.notification_reads from public, anon, authenticated;
+revoke all on public.notification_dismissals from public, anon, authenticated;
 revoke all on public.reports from public, anon, authenticated;
 
 grant select on public.schools to anon, authenticated;
@@ -782,4 +799,5 @@ grant all on public.assignments to service_role;
 grant all on public.bookmarks to service_role;
 grant all on public.feedback to service_role;
 grant all on public.notification_reads to service_role;
+grant all on public.notification_dismissals to service_role;
 grant all on public.reports to service_role;

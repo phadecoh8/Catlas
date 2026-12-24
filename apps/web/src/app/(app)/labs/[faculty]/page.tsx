@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import {
-  ArrowLeft,
   ChevronRight,
   FlaskConical,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 
 const facultyLabs: Record<
   string,
@@ -45,9 +47,10 @@ export default async function FacultyLabsPage({
   return (
     <main className="app-screen information-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to labs" href="/labs">
-          <ArrowLeft />
-        </Link>
+        <AppBackLink
+          href="/labs"
+          label="Back to labs"
+        />
         <h1>{title}</h1>
       </div>
       {labs.length > 0 ? (

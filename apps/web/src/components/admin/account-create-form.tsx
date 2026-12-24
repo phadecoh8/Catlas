@@ -9,6 +9,9 @@ import {
 import {
   FounderPageLayout,
 } from '@/components/admin/founder-page-layout';
+import {
+  EmailField,
+} from '@/components/auth/password-fields';
 
 type AccountRole =
   | 'school'
@@ -499,20 +502,14 @@ export function AccountCreateForm({
                   value={phone}
                 />
               </label>
-              <label
-                className="admin-login-field"
-                htmlFor="account-email"
-              >
-                Email
-                <input
-                  autoComplete="off"
-                  id="account-email"
-                  onChange={(event) => setEmail(event.target.value)}
-                  required
-                  type="email"
-                  value={email}
-                />
-              </label>
+              <EmailField
+                autoComplete="off"
+                id="account-email"
+                label="Email"
+                onChange={(event) => setEmail(event.target.value)}
+                required
+                value={email}
+              />
               <label
                 className="admin-login-field"
                 htmlFor="account-role"

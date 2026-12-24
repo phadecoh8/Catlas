@@ -1,8 +1,9 @@
-import Link from 'next/link';
 import {
-  ArrowLeft,
   BriefcaseBusiness,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 
 const socialLinks = [
   {
@@ -98,9 +99,10 @@ export default function FounderPage() {
   return (
     <main className="app-screen information-screen founder-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to settings" href="/settings">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        <AppBackLink
+          href="/settings"
+          label="Back to settings"
+        />
         <h1>Founder</h1>
       </div>
 

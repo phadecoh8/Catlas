@@ -8,6 +8,9 @@ import {
 import {
   CatlasLogo,
 } from '@/components/layout/logo';
+import {
+  PasswordField,
+} from '@/components/auth/password-fields';
 
 type ChangePasswordResponse = {
   error?: {
@@ -91,52 +94,34 @@ export function ChangePasswordForm({
 
   const form = (
     <form className="admin-login-form" onSubmit={handleSubmit}>
-      <label
-        className="admin-login-field"
-        htmlFor="current-password"
-      >
-        <span>
-          {isAccount ? 'Current password' : 'Current temporary password'}
-        </span>
-        <input
-          autoComplete="current-password"
-          autoFocus
-          id="current-password"
-          name="currentPassword"
-          required
-          type="password"
-        />
-      </label>
+      <PasswordField
+        autoComplete="current-password"
+        autoFocus
+        id="current-password"
+        label={
+          isAccount ? 'Current password' : 'Current temporary password'
+        }
+        name="currentPassword"
+        required
+      />
 
-      <label
-        className="admin-login-field"
-        htmlFor="new-password"
-      >
-        <span>New password</span>
-        <input
-          autoComplete="new-password"
-          id="new-password"
-          minLength={12}
-          name="newPassword"
-          required
-          type="password"
-        />
-      </label>
+      <PasswordField
+        autoComplete="new-password"
+        id="new-password"
+        label="New password"
+        minLength={12}
+        name="newPassword"
+        required
+      />
 
-      <label
-        className="admin-login-field"
-        htmlFor="confirm-password"
-      >
-        <span>Confirm new password</span>
-        <input
-          autoComplete="new-password"
-          id="confirm-password"
-          minLength={12}
-          name="confirmPassword"
-          required
-          type="password"
-        />
-      </label>
+      <PasswordField
+        autoComplete="new-password"
+        id="confirm-password"
+        label="Confirm new password"
+        minLength={12}
+        name="confirmPassword"
+        required
+      />
 
       {errorMessage ? (
         <p className="admin-login-error" role="alert">

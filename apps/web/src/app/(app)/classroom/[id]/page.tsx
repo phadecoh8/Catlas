@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import {
-  ArrowLeft,
   ChevronRight,
   CircleHelp,
   Clock,
   Presentation,
   Waypoints,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 import {
   getSession,
 } from '@/lib/auth/session';
@@ -113,9 +115,10 @@ export default async function ClassDetailsPage({
   return (
     <main className="app-screen information-screen class-detail-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to classroom" href="/classroom">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        <AppBackLink
+          href="/classroom"
+          label="Back to classroom"
+        />
         <h1>Class details</h1>
         <Link
           aria-label="Help"

@@ -3,9 +3,11 @@ import {
   notFound,
 } from 'next/navigation';
 import {
-  ArrowLeft,
   Route,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 import {
   BookmarkButton,
 } from '@/components/location/bookmark-button';
@@ -72,9 +74,10 @@ export default async function LocationDetailsPage({
     return (
       <main className="app-screen location-screen">
         <div className="detail-page-title">
-          <Link aria-label="Back to search" href="/search">
-            <ArrowLeft aria-hidden="true" />
-          </Link>
+          <AppBackLink
+            href="/search"
+            label="Back to search"
+          />
           <h1>Building details</h1>
         </div>
         <section className="location-state">
@@ -111,9 +114,10 @@ export default async function LocationDetailsPage({
   return (
     <main className="app-screen location-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to search" href="/search">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        <AppBackLink
+          href="/search"
+          label="Back to search"
+        />
         <h1>Building details</h1>
       </div>
 

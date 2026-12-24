@@ -17,6 +17,9 @@ import {
   type AdminRoleKey,
 } from '@/components/admin/role-admin-shell';
 import {
+  ConfirmDialog,
+} from '@/components/ui/dialog';
+import {
   formatLagosDateTime,
   toLagosIsoFromLocalInput,
   toLagosLocalInput,
@@ -93,6 +96,7 @@ export function ContentManager({
   const [isSaving, setIsSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [titleValue, setTitleValue] = useState('');
   const [bodyValue, setBodyValue] = useState('');
   const [descriptionValue, setDescriptionValue] = useState('');
@@ -182,12 +186,8 @@ export function ContentManager({
     setSuccessMessage('');
   }
 
-  async function handleDelete(id: string) {
+  async function handleDelete(id: string): Promise<boolean> {
     const noun = isAnnouncements ? 'announcement' : 'event';
-
-    if (!window.confirm(`Delete this ${noun}? This cannot be undone.`)) {
-      return;
-    }
 
     setActionError('');
     setSuccessMessage('');
@@ -208,7 +208,7 @@ export function ContentManager({
         setActionError(
           result?.error?.message ?? `We could not delete the ${noun}.`,
         );
-        return;
+        return false;
       }
 
       if (isAnnouncements) {
@@ -232,11 +232,42 @@ export function ContentManager({
       setSuccessMessage(
         isAnnouncements ? 'Announcement deleted.' : 'Event deleted.',
       );
+
+      return true;
     } catch {
       setActionError('We could not reach the server. Try again shortly.');
+
+      return false;
     } finally {
       setDeletingId(null);
     }
+  }
+
+  function requestDelete(id: string) {
+    setActionError('');
+    setSuccessMessage('');
+    setPendingDeleteId(id);
+  }
+
+  async function confirmDelete() {
+    if (!pendingDeleteId) {
+      return;
+    }
+
+    const deleted = await handleDelete(pendingDeleteId);
+
+    if (deleted) {
+      setPendingDeleteId(null);
+    }
+  }
+
+  function cancelDelete() {
+    if (deletingId) {
+      return;
+    }
+
+    setPendingDeleteId(null);
+    setActionError('');
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -467,7 +498,7 @@ export function ContentManager({
                               aria-label={`Delete ${item.title}`}
                               className={dangerButtonClass}
                               disabled={deletingId === item.id}
-                              onClick={() => void handleDelete(item.id)}
+                              onClick={() => requestDelete(item.id)}
                               type="button"
                             >
                               <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
@@ -531,7 +562,7 @@ export function ContentManager({
                             aria-label={`Delete ${item.title}`}
                             className={dangerButtonClass}
                             disabled={deletingId === item.id}
-                            onClick={() => void handleDelete(item.id)}
+                            onClick={() => requestDelete(item.id)}
                             type="button"
                           >
                             <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
@@ -681,6 +712,19 @@ export function ContentManager({
           </section>
         </div>
       )}
+      <ConfirmDialog
+        busyLabel="Deleting..."
+        errorMessage={actionError}
+        isBusy={Boolean(pendingDeleteId) && deletingId === pendingDeleteId}
+        message={
+          `Delete this ${isAnnouncements ? 'announcement' : 'event'}? `
+          + 'This cannot be undone.'
+        }
+        onCancel={cancelDelete}
+        onConfirm={() => void confirmDelete()}
+        open={pendingDeleteId !== null}
+        title={`Delete ${isAnnouncements ? 'announcement' : 'event'}`}
+      />
     </RoleAdminPageLayout>
   );
 }

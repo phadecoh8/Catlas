@@ -5,8 +5,14 @@ import {
   AppShell,
 } from '@/components/layout/app-shell';
 import {
+  StudentNotificationsProvider,
+} from '@/components/notifications/notifications-provider';
+import {
   getSession,
 } from '@/lib/auth/session';
+import {
+  getSupabaseAdminConfig,
+} from '@/lib/supabase/config';
 
 export default async function AppLayout({
   children,
@@ -23,5 +29,15 @@ export default async function AppLayout({
     redirect(session.redirectTo);
   }
 
-  return <AppShell>{children}</AppShell>;
+  const isStudent = session?.user.role === 'student';
+  const configured = Boolean(getSupabaseAdminConfig());
+
+  return (
+    <StudentNotificationsProvider
+      configured={configured}
+      isStudent={isStudent}
+    >
+      <AppShell>{children}</AppShell>
+    </StudentNotificationsProvider>
+  );
 }

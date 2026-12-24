@@ -16,6 +16,9 @@ import {
   RoleAdminPageLayout,
 } from '@/components/admin/role-admin-shell';
 import {
+  ConfirmDialog,
+} from '@/components/ui/dialog';
+import {
   formatLagosDateTime,
   toLagosIsoFromLocalInput,
   toLagosLocalInput,
@@ -173,6 +176,7 @@ export function ClassManager({
   const [isSaving, setIsSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [courseCode, setCourseCode] = useState('');
   const [courseTitle, setCourseTitle] = useState('');
   const [venue, setVenue] = useState('');
@@ -272,11 +276,7 @@ export function ClassManager({
     setSuccessMessage('');
   }
 
-  async function handleDelete(id: string) {
-    if (!window.confirm('Delete this class update? This cannot be undone.')) {
-      return;
-    }
-
+  async function handleDelete(id: string): Promise<boolean> {
     setActionError('');
     setSuccessMessage('');
     setDeletingId(id);
@@ -296,7 +296,7 @@ export function ClassManager({
         setActionError(
           result?.error?.message ?? 'We could not delete the class update.',
         );
-        return;
+        return false;
       }
 
       setItems((current) => {
@@ -310,11 +310,42 @@ export function ClassManager({
       }
 
       setSuccessMessage('Class update deleted.');
+
+      return true;
     } catch {
       setActionError('We could not reach the server. Try again shortly.');
+
+      return false;
     } finally {
       setDeletingId(null);
     }
+  }
+
+  function requestDelete(id: string) {
+    setActionError('');
+    setSuccessMessage('');
+    setPendingDeleteId(id);
+  }
+
+  async function confirmDelete() {
+    if (!pendingDeleteId) {
+      return;
+    }
+
+    const deleted = await handleDelete(pendingDeleteId);
+
+    if (deleted) {
+      setPendingDeleteId(null);
+    }
+  }
+
+  function cancelDelete() {
+    if (deletingId) {
+      return;
+    }
+
+    setPendingDeleteId(null);
+    setActionError('');
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -426,6 +457,16 @@ export function ClassManager({
       subtitle="Post class updates for your department and level."
       title="Class updates"
     >
+      <ConfirmDialog
+        busyLabel="Deleting..."
+        errorMessage={actionError}
+        isBusy={Boolean(pendingDeleteId) && deletingId === pendingDeleteId}
+        message="Delete this class update? This cannot be undone."
+        onCancel={cancelDelete}
+        onConfirm={() => void confirmDelete()}
+        open={pendingDeleteId !== null}
+        title="Delete class update"
+      />
       {previewMode ? (
         <p className="mt-8 rounded-lg border border-[var(--color-border)] p-6 text-sm text-[var(--color-muted)]">
           Class updates are not loaded in dashboard preview mode.
@@ -530,7 +571,7 @@ export function ClassManager({
                             aria-label={`Delete ${item.courseCode}`}
                             className={dangerButtonClass}
                             disabled={deletingId === item.id}
-                            onClick={() => void handleDelete(item.id)}
+                            onClick={() => requestDelete(item.id)}
                             type="button"
                           >
                             <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
@@ -769,6 +810,7 @@ export function AssignmentManager({
   const [isSaving, setIsSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [courseCode, setCourseCode] = useState('');
   const [title, setTitle] = useState('');
   const [deadlineAt, setDeadlineAt] = useState('');
@@ -857,11 +899,7 @@ export function AssignmentManager({
     setSuccessMessage('');
   }
 
-  async function handleDelete(id: string) {
-    if (!window.confirm('Delete this assignment? This cannot be undone.')) {
-      return;
-    }
-
+  async function handleDelete(id: string): Promise<boolean> {
     setActionError('');
     setSuccessMessage('');
     setDeletingId(id);
@@ -881,7 +919,7 @@ export function AssignmentManager({
         setActionError(
           result?.error?.message ?? 'We could not delete the assignment.',
         );
-        return;
+        return false;
       }
 
       setItems((current) => {
@@ -895,11 +933,42 @@ export function AssignmentManager({
       }
 
       setSuccessMessage('Assignment deleted.');
+
+      return true;
     } catch {
       setActionError('We could not reach the server. Try again shortly.');
+
+      return false;
     } finally {
       setDeletingId(null);
     }
+  }
+
+  function requestDelete(id: string) {
+    setActionError('');
+    setSuccessMessage('');
+    setPendingDeleteId(id);
+  }
+
+  async function confirmDelete() {
+    if (!pendingDeleteId) {
+      return;
+    }
+
+    const deleted = await handleDelete(pendingDeleteId);
+
+    if (deleted) {
+      setPendingDeleteId(null);
+    }
+  }
+
+  function cancelDelete() {
+    if (deletingId) {
+      return;
+    }
+
+    setPendingDeleteId(null);
+    setActionError('');
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -1005,6 +1074,16 @@ export function AssignmentManager({
       subtitle="Post assignments for your department and level."
       title="Assignments"
     >
+      <ConfirmDialog
+        busyLabel="Deleting..."
+        errorMessage={actionError}
+        isBusy={Boolean(pendingDeleteId) && deletingId === pendingDeleteId}
+        message="Delete this assignment? This cannot be undone."
+        onCancel={cancelDelete}
+        onConfirm={() => void confirmDelete()}
+        open={pendingDeleteId !== null}
+        title="Delete assignment"
+      />
       {previewMode ? (
         <p className="mt-8 rounded-lg border border-[var(--color-border)] p-6 text-sm text-[var(--color-muted)]">
           Assignments are not loaded in dashboard preview mode.
@@ -1106,7 +1185,7 @@ export function AssignmentManager({
                             aria-label={`Delete ${item.title}`}
                             className={dangerButtonClass}
                             disabled={deletingId === item.id}
-                            onClick={() => void handleDelete(item.id)}
+                            onClick={() => requestDelete(item.id)}
                             type="button"
                           >
                             <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />

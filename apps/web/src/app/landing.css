@@ -1407,6 +1407,16 @@
   font-weight: 700;
 }
 
+.landing-page .waitlist-field .auth-field-label {
+  color: var(--landing-ash);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.landing-page .waitlist-field .auth-field-icon {
+  color: var(--landing-ash);
+}
+
 .landing-page .waitlist-form input:not([type='checkbox']),
 .landing-page .waitlist-form select {
   width: 100%;

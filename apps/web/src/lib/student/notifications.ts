@@ -63,6 +63,16 @@ export type MarkNotificationsReadResult =
       | 'invalid_input';
   };
 
+export type ClearNotificationsResult =
+  | {
+    ok: true;
+    cleared: number;
+  }
+  | {
+    ok: false;
+    error: 'missing_scope' | 'unavailable' | 'query_failed';
+  };
+
 const REMINDER_HORIZON_MS = 7 * 24 * 60 * 60 * 1000;
 const CLASS_REMINDER_HORIZON_MS = 24 * 60 * 60 * 1000;
 const EDIT_WINDOW_MS = 60 * 1000;
@@ -185,9 +195,10 @@ async function fetchTableRows<T>(
   };
 }
 
-async function loadReadKeys(
+async function loadNotificationKeys(
   config: SupabaseConfig,
   user: AuthUser,
+  table: 'notification_reads' | 'notification_dismissals',
 ): Promise<Set<string>> {
   if (!user.schoolId) {
     return new Set();
@@ -201,7 +212,7 @@ async function loadReadKeys(
   });
   const result = await fetchTableRows<{
     notification_key: string;
-  }>(config, 'notification_reads', params);
+  }>(config, table, params);
 
   if (!result.ok) {
     return new Set();
@@ -236,25 +247,29 @@ function isUpcoming(
     && time <= nowMs + horizonMs;
 }
 
-function sortNotifications(
-  first: StudentNotification,
-  second: StudentNotification,
-): number {
-  const firstReminder = first.kind === 'reminder';
-  const secondReminder = second.kind === 'reminder';
+type NotificationDraft = Omit<StudentNotification, 'unread'> & {
+  sourceTime: string;
+};
 
-  if (firstReminder !== secondReminder) {
-    return firstReminder ? -1 : 1;
+function sortNotifications(
+  first: NotificationDraft,
+  second: NotificationDraft,
+): number {
+  const firstSourceTime = Date.parse(first.sourceTime);
+  const secondSourceTime = Date.parse(second.sourceTime);
+
+  if (firstSourceTime !== secondSourceTime) {
+    return secondSourceTime - firstSourceTime;
   }
 
   const firstTime = Date.parse(first.timestamp);
   const secondTime = Date.parse(second.timestamp);
 
-  if (firstReminder) {
-    return firstTime - secondTime;
+  if (firstTime !== secondTime) {
+    return secondTime - firstTime;
   }
 
-  return secondTime - firstTime;
+  return first.key.localeCompare(second.key);
 }
 
 export async function loadStudentNotifications(
@@ -317,6 +332,7 @@ export async function loadStudentNotifications(
     classUpdates,
     assignments,
     readKeys,
+    dismissedKeys,
   ] = await Promise.all([
     fetchTableRows<AnnouncementNotificationRow>(
       config,
@@ -348,7 +364,8 @@ export async function loadStudentNotifications(
         ok: true as const,
         rows: [] as AssignmentNotificationRow[],
       }),
-    loadReadKeys(config, user),
+    loadNotificationKeys(config, user, 'notification_reads'),
+    loadNotificationKeys(config, user, 'notification_dismissals'),
   ]);
 
   for (const result of [
@@ -374,7 +391,7 @@ export async function loadStudentNotifications(
     };
   }
 
-  const drafts: Omit<StudentNotification, 'unread'>[] = [];
+  const drafts: NotificationDraft[] = [];
 
   for (const row of announcements.rows) {
     if (!matchesAudience(row, user)) {
@@ -391,6 +408,7 @@ export async function loadStudentNotifications(
         : 'New announcement',
       description: `${row.title} · ${authorLabel(row.author_role)}`,
       timestamp: time,
+      sourceTime: time,
       href: '/announcements',
     });
   }
@@ -411,6 +429,7 @@ export async function loadStudentNotifications(
         : 'New event',
       description: venue ? `${row.title} · ${venue}` : row.title,
       timestamp: time,
+      sourceTime: time,
       href: '/events',
     });
 
@@ -421,6 +440,7 @@ export async function loadStudentNotifications(
         title: 'Upcoming event',
         description: venue ? `${row.title} · ${venue}` : row.title,
         timestamp: row.starts_at,
+        sourceTime: time,
         href: '/events',
       });
     }
@@ -440,6 +460,7 @@ export async function loadStudentNotifications(
       description:
         `${row.course_code} · ${row.course_title} · ${row.venue}`,
       timestamp: time,
+      sourceTime: time,
       href: `/classroom/${row.id}`,
     });
 
@@ -453,6 +474,7 @@ export async function loadStudentNotifications(
         title: `${row.course_code} starts soon`,
         description: `${row.course_title} · ${row.venue}`,
         timestamp: row.starts_at,
+        sourceTime: time,
         href: `/classroom/${row.id}`,
       });
     }
@@ -469,6 +491,7 @@ export async function loadStudentNotifications(
         : 'New assignment',
       description: `${row.course_code} · ${row.title}`,
       timestamp: time,
+      sourceTime: time,
       href: '/assignments',
     });
 
@@ -479,15 +502,16 @@ export async function loadStudentNotifications(
         title: 'Assignment due soon',
         description: `${row.course_code} · ${row.title}`,
         timestamp: row.deadline_at,
+        sourceTime: time,
         href: '/assignments',
       });
     }
   }
 
   const seenKeys = new Set<string>();
-  const items = drafts
+  const sortedDrafts = drafts
     .filter((item) => {
-      if (seenKeys.has(item.key)) {
+      if (dismissedKeys.has(item.key) || seenKeys.has(item.key)) {
         return false;
       }
 
@@ -495,14 +519,19 @@ export async function loadStudentNotifications(
 
       return true;
     })
-    .map((item) => {
-      return {
-        ...item,
-        unread: !readKeys.has(item.key),
-      };
-    })
     .sort(sortNotifications)
     .slice(0, 60);
+  const items: StudentNotification[] = sortedDrafts.map((item) => {
+    return {
+      key: item.key,
+      kind: item.kind,
+      title: item.title,
+      description: item.description,
+      timestamp: item.timestamp,
+      href: item.href,
+      unread: !readKeys.has(item.key),
+    };
+  });
   const unreadCount = items.filter((item) => {
     return item.unread;
   }).length;
@@ -609,5 +638,76 @@ export async function markStudentNotificationsRead(
   return {
     ok: true,
     marked: uniqueKeys.length,
+  };
+}
+
+export async function clearStudentNotifications(
+  config: SupabaseConfig,
+  user: AuthUser,
+): Promise<ClearNotificationsResult> {
+  if (!user.schoolId) {
+    return {
+      ok: false,
+      error: 'missing_scope',
+    };
+  }
+
+  const feed = await loadStudentNotifications(config, user);
+
+  if (!feed.ok) {
+    return feed;
+  }
+
+  const keys = Array.from(new Set(feed.items.map((item) => {
+    return item.key;
+  }))).slice(0, 200);
+
+  if (keys.length === 0) {
+    return {
+      ok: true,
+      cleared: 0,
+    };
+  }
+
+  const response = await fetch(
+    `${config.url}/rest/v1/notification_dismissals` +
+    '?on_conflict=user_id,notification_key',
+    {
+      method: 'POST',
+      headers: adminRestHeaders(config, {
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      }),
+      body: JSON.stringify(keys.map((key) => {
+        return {
+          school_id: user.schoolId,
+          user_id: user.id,
+          notification_key: key,
+        };
+      })),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12_000),
+    },
+  ).catch(() => {
+    return null;
+  });
+
+  if (!response) {
+    return {
+      ok: false,
+      error: 'unavailable',
+    };
+  }
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      error: 'query_failed',
+    };
+  }
+
+  return {
+    ok: true,
+    cleared: keys.length,
   };
 }

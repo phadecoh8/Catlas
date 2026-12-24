@@ -1,13 +1,19 @@
 import Link from 'next/link';
 import {
-  ArrowLeft, Building2, ChevronRight,
+  Building2, ChevronRight,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 
 export default function CampusPage() {
   return (
     <main className="app-screen information-screen campus-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to settings" href="/settings"><ArrowLeft /></Link>
+        <AppBackLink
+          href="/settings"
+          label="Back to settings"
+        />
         <h1>My campus</h1>
       </div>
       <section className="campus-card">

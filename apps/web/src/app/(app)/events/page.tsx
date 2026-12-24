@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import {
-  ArrowLeft,
-} from 'lucide-react';
+  AppBackLink,
+} from '@/components/layout/back-link';
 import {
   formatLagosDay,
   formatLagosDateTime,
@@ -39,9 +38,10 @@ export default async function EventsPage() {
   return (
     <main className="app-screen information-screen events-page">
       <div className="detail-page-title">
-        <Link aria-label="Back to home" href="/home">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        <AppBackLink
+          href="/home"
+          label="Back to home"
+        />
         <h1>Events</h1>
       </div>
 

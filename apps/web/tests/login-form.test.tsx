@@ -82,6 +82,26 @@ describe('student login form', () => {
     expect(screen.queryByLabelText(/jamb/i)).toBeNull();
   });
 
+  it('shows and hides the password with the eye toggle', () => {
+    render(<LoginForm />);
+
+    const password = screen.getByLabelText('Password') as HTMLInputElement;
+
+    expect(password.type).toBe('password');
+
+    fireEvent.click(screen.getByRole('button', {
+      name: 'Show password',
+    }));
+
+    expect(password.type).toBe('text');
+
+    fireEvent.click(screen.getByRole('button', {
+      name: 'Hide password',
+    }));
+
+    expect(password.type).toBe('password');
+  });
+
   it('signs in with the typed email and password', async () => {
     mocks.signInWithPassword.mockResolvedValue({
       ok: true,

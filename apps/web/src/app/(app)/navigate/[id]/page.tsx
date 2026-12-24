@@ -3,8 +3,8 @@ import {
   notFound,
 } from 'next/navigation';
 import {
-  ArrowLeft,
-} from 'lucide-react';
+  AppBackLink,
+} from '@/components/layout/back-link';
 import {
   NavigateScreen,
 } from '@/components/map/navigate-screen';
@@ -59,12 +59,10 @@ export default async function NavigatePage({
     return (
       <main className="app-screen navigate-screen">
         <div className="detail-page-title">
-          <Link
-            aria-label="Back to search"
+          <AppBackLink
             href="/search"
-          >
-            <ArrowLeft aria-hidden="true" />
-          </Link>
+            label="Back to search"
+          />
           <h1>Directions</h1>
         </div>
         <section className="location-state">

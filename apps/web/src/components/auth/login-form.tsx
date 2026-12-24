@@ -11,6 +11,10 @@ import {
   CatlasLogo,
 } from '@/components/layout/logo';
 import {
+  EmailField,
+  PasswordField,
+} from '@/components/auth/password-fields';
+import {
   getClientSession, signInWithPassword,
 } from '@/lib/auth/client';
 import {
@@ -87,28 +91,22 @@ export function LoginForm() {
           Sign in to find your way around campus.
         </p>
         <form className="admin-login-form" onSubmit={handleSubmit}>
-          <label className="admin-login-field" htmlFor="login-email">
-            Email address
-            <input
-              autoComplete="email"
-              id="login-email"
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              type="email"
-              value={email}
-            />
-          </label>
-          <label className="admin-login-field" htmlFor="login-password">
-            Password
-            <input
-              autoComplete="current-password"
-              id="login-password"
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              type="password"
-              value={password}
-            />
-          </label>
+          <EmailField
+            autoComplete="email"
+            id="login-email"
+            label="Email address"
+            onChange={(event) => setEmail(event.target.value)}
+            required
+            value={email}
+          />
+          <PasswordField
+            autoComplete="current-password"
+            id="login-password"
+            label="Password"
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            value={password}
+          />
           {error ? (
             <p className="admin-login-error" role="alert">{error}</p>
           ) : null}

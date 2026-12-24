@@ -127,12 +127,15 @@ with EmailJS. The link opens `/verify-email` with the code filled in and
 verifies automatically, then sends the student to `/home`; typing the code on
 the page does the same. Enrollment review by the school is deferred for now, so
 a verified student goes straight to the student home page. `@supabase/ssr` keeps
-the session in httpOnly cookies and refreshes it in the proxy. Dashboard roles
-sign in at `/meh/login`; student accounts are rejected and pointed to `/login`.
-Dashboard accounts with a temporary password must change it at
-`/change-password` before continuing. Server route handlers check role and scope
-on business requests. Student routes require a signed-in student session;
-visitors do not log in and use public, rate-limited guest endpoints.
+the session in httpOnly cookies and refreshes it in the proxy (skipping the
+refresh call when no Supabase auth cookie is present). `getSession()` is
+memoized per request with React `cache()`, and `(app)` and `admin` routes have
+loading skeleton boundaries so navigation renders immediately while server data
+loads. Dashboard roles sign in at `/meh/login`; student accounts are rejected
+and pointed to `/login`. Dashboard accounts with a temporary password must
+change it at `/change-password` before continuing. Server route handlers check
+role and scope on business requests. Student routes require a signed-in student
+session; visitors do not log in and use public, rate-limited guest endpoints.
 
 ## Academic session lifecycle
 

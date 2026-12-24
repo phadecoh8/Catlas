@@ -13,6 +13,10 @@ import {
 import {
   SchoolPicker,
 } from '@/components/auth/school-picker';
+import {
+  EmailField,
+  PasswordField,
+} from '@/components/auth/password-fields';
 
 type SignupResponse = {
   error?: string;
@@ -159,30 +163,24 @@ export function SignupForm() {
               value={jambRegNo}
             />
           </label>
-          <label className="admin-login-field" htmlFor="signup-email">
-            Email address
-            <input
-              autoComplete="email"
-              id="signup-email"
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              type="email"
-              value={email}
-            />
-          </label>
-          <label className="admin-login-field" htmlFor="signup-password">
-            Password
-            <input
-              autoComplete="new-password"
-              id="signup-password"
-              minLength={12}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              type="password"
-              value={password}
-            />
-            <span className="auth-field-help">Use at least 12 characters.</span>
-          </label>
+          <EmailField
+            autoComplete="email"
+            id="signup-email"
+            label="Email address"
+            onChange={(event) => setEmail(event.target.value)}
+            required
+            value={email}
+          />
+          <PasswordField
+            autoComplete="new-password"
+            help="Use at least 12 characters."
+            id="signup-password"
+            label="Password"
+            minLength={12}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            value={password}
+          />
           <label className="auth-consent" htmlFor="signup-consent">
             <input
               checked={consent}

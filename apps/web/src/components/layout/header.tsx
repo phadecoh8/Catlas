@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import {
-  Bell,
   Settings,
   UserRound,
 } from 'lucide-react';
@@ -11,14 +10,11 @@ import {
   CatlasLogo,
 } from '@/components/layout/logo';
 import {
+  NotificationBell,
+} from '@/components/layout/notification-bell';
+import {
   getSession,
 } from '@/lib/auth/session';
-import {
-  loadStudentUnreadNotificationCount,
-} from '@/lib/student/notifications';
-import {
-  getSupabaseAdminConfig,
-} from '@/lib/supabase/config';
 
 function getGreeting() {
   const hour = Number(new Intl.DateTimeFormat('en', {
@@ -44,23 +40,6 @@ export async function AppHeader() {
   const greeting = getGreeting();
   const nameParts = session?.user.name?.trim().split(/\s+/) ?? [];
   const surname = nameParts.at(-1) || 'there';
-  const config = getSupabaseAdminConfig();
-  let unreadNotifications = 0;
-
-  if (
-    config
-    && session?.user.role === 'student'
-    && session.user.schoolId
-  ) {
-    try {
-      unreadNotifications = await loadStudentUnreadNotificationCount(
-        config,
-        session.user,
-      );
-    } catch {
-      unreadNotifications = 0;
-    }
-  }
 
   return (
     <header className="app-global-header">
@@ -75,22 +54,7 @@ export async function AppHeader() {
         <Link aria-label="Settings" href="/settings">
           <Settings aria-hidden="true" />
         </Link>
-        <Link
-          aria-label={
-            unreadNotifications > 0
-              ? `Notifications, ${unreadNotifications} unread`
-              : 'Notifications'
-          }
-          className="app-notification-link"
-          href="/notifications"
-        >
-          <Bell aria-hidden="true" />
-          {unreadNotifications > 0 ? (
-            <span aria-hidden="true" className="app-notification-badge">
-              {unreadNotifications > 9 ? '9+' : unreadNotifications}
-            </span>
-          ) : null}
-        </Link>
+        <NotificationBell />
         <Link
           aria-label="Your account"
           className="app-profile-link"

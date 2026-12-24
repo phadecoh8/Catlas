@@ -1,4 +1,7 @@
 import {
+  cache,
+} from 'react';
+import {
   getSupabaseConfig,
 } from '@/lib/supabase/config';
 import {
@@ -15,7 +18,7 @@ function displayName(name: string, email: string | undefined): string {
   return name || email?.split('@')[0] || 'There';
 }
 
-export async function getSession(): Promise<AuthSession> {
+export const getSession = cache(async (): Promise<AuthSession> => {
   if (!getSupabaseConfig()) {
     return null;
   }
@@ -68,4 +71,4 @@ export async function getSession(): Promise<AuthSession> {
     },
     redirectTo,
   };
-}
+});

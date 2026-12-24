@@ -6,6 +6,9 @@ import {
   useRef,
   useState,
 } from 'react';
+import {
+  EmailField,
+} from '@/components/auth/password-fields';
 
 type SubmissionState = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -155,20 +158,15 @@ export function WaitlistForm() {
           </select>
         </label>
 
-        <label
-          className="waitlist-field"
-          htmlFor={`${formId}-email`}
-        >
-          <span className="waitlist-label">Email</span>
-          <input
-            autoComplete="email"
-            id={`${formId}-email`}
-            name="email"
-            placeholder="you@example.com"
-            required
-            type="email"
-          />
-        </label>
+        <EmailField
+          autoComplete="email"
+          fieldClassName="waitlist-field"
+          id={`${formId}-email`}
+          label="Email"
+          name="email"
+          placeholder="you@example.com"
+          required
+        />
       </div>
 
       <label className="waitlist-consent">

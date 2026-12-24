@@ -27,6 +27,9 @@ import {
 import {
   createClient,
 } from '@/lib/supabase/client';
+import {
+  EmailField,
+} from '@/components/auth/password-fields';
 
 type VerifyEmailFormProps = {
   initialEmail: string;
@@ -240,17 +243,14 @@ export function VerifyEmailForm({
               )}
             </p>
             <form className="admin-login-form" onSubmit={handleSubmit}>
-              <label className="admin-login-field" htmlFor="verify-email">
-                Email address
-                <input
-                  autoComplete="email"
-                  id="verify-email"
-                  onChange={(event) => setEmail(event.target.value)}
-                  required
-                  type="email"
-                  value={email}
-                />
-              </label>
+              <EmailField
+                autoComplete="email"
+                id="verify-email"
+                label="Email address"
+                onChange={(event) => setEmail(event.target.value)}
+                required
+                value={email}
+              />
               <label className="admin-login-field" htmlFor="verify-code">
                 Verification code
                 <input

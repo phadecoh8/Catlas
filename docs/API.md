@@ -220,10 +220,17 @@ Class updates and assignments require the student's department and level.
   the signed-in student. The feed combines scoped announcements, events, class
   updates and assignments (new and updated items) with upcoming reminders:
   events and assignments due within 7 days and non-cancelled classes starting
-  within 24 hours. Each item has a stable key; read state is stored per user in
-  `notification_reads` and degrades to unread when that table is missing.
+  within 24 hours. Items are ordered newest first by their source content
+  created or updated time. Each item has a stable key; read state is stored per
+  user in `notification_reads` and degrades to unread when that table is
+  missing. Keys the student cleared in `notification_dismissals` are filtered
+  out.
 - `POST /api/student/notifications/read` accepts `{ key }`, `{ keys }` or
   `{ all: true }` and upserts read state for the signed-in student and school.
+- `POST /api/student/notifications/clear` durably dismisses the notification
+  keys currently in the student's feed in `notification_dismissals` and returns
+  `{ cleared }`. It does not mark items read; new or edited content keeps a new
+  or changed key and appears later.
 - `POST /api/student/reports` accepts `{ locationId, type, note? }` where `type`
   is `wrong_location`, `wrong_photo`, `wrong_details`, `app_bug` or `other`.
   `locationId` must be a building or location in the student's school; the route
@@ -236,6 +243,8 @@ Class updates and assignments require the student's department and level.
 
 Notifications, reports and assignment submission modes require the Supabase
 migration `apps/web/supabase/student-features-migration.sql` to be applied.
+Clearing notifications also requires
+`apps/web/supabase/notification-dismissals-migration.sql`.
 
 All student and guest place routes return 503 `PLACES_NOT_CONFIGURED` when the
 Supabase server config is missing, 503 `PLACES_UNAVAILABLE` when Supabase cannot

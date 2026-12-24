@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import {
-  ArrowLeft,
   Bookmark,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 import {
   getSession,
 } from '@/lib/auth/session';
@@ -60,9 +62,10 @@ export default async function BookmarksPage() {
   return (
     <main className="app-screen information-screen bookmarks-page">
       <div className="detail-page-title">
-        <Link aria-label="Back to home" href="/home">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        <AppBackLink
+          href="/home"
+          label="Back to home"
+        />
         <h1>Bookmarks</h1>
       </div>
 

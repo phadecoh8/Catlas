@@ -66,10 +66,15 @@ future work.
 **Notifications** are in-app only for now. The student notification feed
 combines new and updated announcements, events, class updates and assignments
 with upcoming reminders (events and assignments 7 days ahead, classes 24 hours
-ahead; cancelled classes are excluded). Notifications are scoped to the
-student's school, faculty, department and level, and students can mark them as
-read. Email notifications through EmailJS are deferred future work; when added,
-keep email volume sensible (batch or digest where possible).
+ahead; cancelled classes are excluded). Notifications are ordered newest first
+by the time the source content was created or updated. They are scoped to the
+student's school, faculty, department and level. Students can mark one or all as
+read, and the header unread badge updates as soon as a notification is opened,
+marked read or cleared. Clearing notifications durably hides the current feed
+for that student without marking it read, so new or edited content appears
+later. Visiting the notifications page does not clear the badge. Email
+notifications through EmailJS are deferred future work; when added, keep email
+volume sensible (batch or digest where possible).
 
 **Login and session flow (decided)**
 
@@ -241,7 +246,12 @@ layout.
   loads.
 - **Login:** school selection, email address and password, a **Continue as
   guest** button, email verification, forgot and reset password, forced password
-  change for temporary passwords, and admin entry at `/meh/login`.
+  change for temporary passwords, and admin entry at `/meh/login`. Email and
+  password fields show their label icon (mail or padlock), and every password
+  field has a show/hide eye toggle with an accessible label.
+- **Admin delete confirmations:** deleting posted content, class updates or
+  assignments opens an in-app confirmation dialog instead of a browser confirm
+  prompt, showing the same confirmation message and cancel/delete actions.
 - **App shell:** every student app page uses the same header and footer. The
   header shows the Catlas logo and name, a time-of-day greeting with the
   signed-in user's surname in Africa/Lagos time, notifications, a theme menu and

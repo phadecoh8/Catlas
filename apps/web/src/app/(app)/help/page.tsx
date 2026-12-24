@@ -5,12 +5,14 @@ import {
 } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   Bot,
   ChevronDown,
   ChevronRight,
   Search,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 
 const questions = [
   {
@@ -59,9 +61,10 @@ export default function HelpPage() {
   return (
     <main className="app-screen information-screen help-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to settings" href="/settings">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        <AppBackLink
+          href="/settings"
+          label="Back to settings"
+        />
         <h1>Help centre</h1>
       </div>
 

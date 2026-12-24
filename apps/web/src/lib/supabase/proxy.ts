@@ -19,6 +19,16 @@ export async function updateSession(request: NextRequest) {
     return response;
   }
 
+  const hasAuthCookie = request.cookies.getAll()
+    .some((cookie) => {
+      return cookie.name.startsWith('sb-')
+        && cookie.name.includes('-auth-token');
+    });
+
+  if (!hasAuthCookie) {
+    return response;
+  }
+
   const supabase = createServerClient(config.url, config.key, {
     cookies: {
       getAll() {

@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import {
-  ArrowLeft,
-} from 'lucide-react';
+  AppBackLink,
+} from '@/components/layout/back-link';
 import {
   FeedbackForm,
 } from '@/components/feedback/feedback-form';
@@ -10,9 +9,10 @@ export default function FeedbackPage() {
   return (
     <main className="app-screen information-screen feedback-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to settings" href="/settings">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        <AppBackLink
+          href="/settings"
+          label="Back to settings"
+        />
         <h1>Feedback</h1>
       </div>
 

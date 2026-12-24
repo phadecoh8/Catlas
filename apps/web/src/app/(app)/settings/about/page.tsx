@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import {
-  ArrowLeft, MapPin, Search, Waypoints,
+  MapPin, Search, Waypoints,
 } from 'lucide-react';
+import {
+  AppBackLink,
+} from '@/components/layout/back-link';
 import {
   CatlasLogo,
 } from '@/components/layout/logo';
@@ -28,7 +31,10 @@ export default function AboutPage() {
   return (
     <main className="app-screen information-screen">
       <div className="detail-page-title">
-        <Link aria-label="Back to settings" href="/settings"><ArrowLeft /></Link>
+        <AppBackLink
+          href="/settings"
+          label="Back to settings"
+        />
         <h1>About Catlas</h1>
       </div>
       <div className="about-brand">

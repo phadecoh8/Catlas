@@ -22,6 +22,9 @@ import {
   POST as markNotificationsRead,
 } from '@/app/api/student/notifications/read/route';
 import {
+  POST as clearNotifications,
+} from '@/app/api/student/notifications/clear/route';
+import {
   loadStudentNotifications,
 } from '@/lib/student/notifications';
 
@@ -190,6 +193,7 @@ function contentFixture() {
 
 function mockContentTables(
   readsStatus = 200,
+  dismissedKeys: string[] = [],
 ): void {
   const fixture = contentFixture();
 
@@ -214,6 +218,14 @@ function mockContentTables(
       }
 
       return Promise.resolve(Response.json(fixture.notification_reads));
+    }
+
+    if (table === 'notification_dismissals') {
+      return Promise.resolve(Response.json(dismissedKeys.map((key) => {
+        return {
+          notification_key: key,
+        };
+      })));
     }
 
     const rows = fixture[table as keyof typeof fixture] ?? [];
@@ -249,39 +261,40 @@ describe('student notifications', () => {
     expect(result.items.map((item) => {
       return item.key;
     })).toEqual([
-      'reminder:class:u1:2026-12-24T21:00:00+01:00',
-      assignmentReminderKey,
-      'reminder:event:e1:2026-12-26T10:00:00+01:00',
       announcementKey,
       'announcement:a3:2026-12-24T06:00:00+01:00',
+      'reminder:event:e1:2026-12-26T10:00:00+01:00',
       'event:e1:2026-12-24T04:00:00+01:00',
       'event:e2:2026-12-24T03:00:00+01:00',
+      'reminder:class:u1:2026-12-24T21:00:00+01:00',
       'class_update:u1:2026-12-24T02:00:00+01:00',
       'class_update:u2:2026-12-24T01:30:00+01:00',
+      assignmentReminderKey,
       'assignment:g1:2026-12-24T00:30:00+01:00',
       'assignment:g2:2026-12-24T00:00:00+01:00',
     ]);
-    expect(result.items[0]).toMatchObject({
-      kind: 'reminder',
-      title: 'ENG 301 starts soon',
-      unread: true,
-    });
-    expect(result.items[1].unread).toBe(false);
-    expect(result.items[2]).toMatchObject({
-      title: 'Upcoming event',
-      description: 'Career fair · Main Hall',
-      unread: true,
-    });
-    expect(result.items[3].unread).toBe(false);
-    expect(result.items[4]).toMatchObject({
+    expect(result.items[0].unread).toBe(false);
+    expect(result.items[1]).toMatchObject({
       title: 'Announcement updated',
       description: 'Edited faculty notice · Dean',
       unread: true,
     });
-    expect(result.items[8]).toMatchObject({
+    expect(result.items[2]).toMatchObject({
+      kind: 'reminder',
+      title: 'Upcoming event',
+      description: 'Career fair · Main Hall',
+      unread: true,
+    });
+    expect(result.items[5]).toMatchObject({
+      kind: 'reminder',
+      title: 'ENG 301 starts soon',
+      unread: true,
+    });
+    expect(result.items[7]).toMatchObject({
       title: 'Class cancelled',
       href: '/classroom/u2',
     });
+    expect(result.items[8].unread).toBe(false);
     expect(result.unreadCount).toBe(9);
     expect(callUrl(0).searchParams.get('school_id')).toBe(`eq.${schoolId}`);
     expect(callUrl(0).searchParams.get('or')).toContain('scope.eq.school');
@@ -380,5 +393,57 @@ describe('student notifications', () => {
 
     expect(response.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('hides dismissed notifications from the feed', async () => {
+    mockContentTables(200, [
+      announcementKey,
+    ]);
+    const nowMs = Date.parse('2026-12-24T09:00:00+01:00');
+    const result = await loadStudentNotifications(config, student, nowMs);
+
+    expect(result.ok).toBe(true);
+
+    if (!result.ok) {
+      return;
+    }
+
+    expect(result.items.length).toBe(10);
+    expect(result.items.some((item) => {
+      return item.key === announcementKey;
+    })).toBe(false);
+    expect(result.unreadCount).toBe(9);
+  });
+
+  it('clears the current notification feed for the signed-in student', async () => {
+    mockContentTables();
+    const response = await clearNotifications();
+    const body = (await response.json()) as {
+      cleared: number;
+    };
+    const postCall = fetchMock.mock.calls.find((call) => {
+      const init = (call as FetchCall)[1];
+
+      return init?.method === 'POST';
+    }) as FetchCall | undefined;
+    const saved = JSON.parse(String(postCall?.[1]?.body)) as Array<{
+      school_id: string;
+      user_id: string;
+      notification_key: string;
+    }>;
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(body).toEqual({
+      cleared: 11,
+    });
+    expect(postCall?.[0]).toContain('/rest/v1/notification_dismissals');
+    expect(postCall?.[0]).toContain('on_conflict=user_id,notification_key');
+    expect(saved.length).toBe(11);
+    expect(saved[0]).toEqual({
+      school_id: schoolId,
+      user_id: studentId,
+      notification_key: announcementKey,
+    });
   });
 });

@@ -5,7 +5,8 @@ import {
   useRouter,
 } from 'next/navigation';
 import {
-  useState, type FormEvent,
+  useState,
+  type FormEvent,
 } from 'react';
 import {
   CatlasLogo,
@@ -15,7 +16,14 @@ import {
   PasswordField,
 } from '@/components/auth/password-fields';
 import {
-  getClientSession, signInWithPassword,
+  GuestButton,
+} from '@/components/auth/guest-button';
+import {
+  useSchoolOptions,
+} from '@/hooks/use-school-options';
+import {
+  getClientSession,
+  signInWithPassword,
 } from '@/lib/auth/client';
 import {
   recordImportantActivity,
@@ -33,6 +41,12 @@ function signInErrorMessage(
 
 export function LoginForm() {
   const router = useRouter();
+  const {
+    schools,
+    status: schoolsStatus,
+    error: schoolsError,
+  } = useSchoolOptions();
+  const [schoolId, setSchoolId] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -91,6 +105,31 @@ export function LoginForm() {
           Sign in to find your way around campus.
         </p>
         <form className="admin-login-form" onSubmit={handleSubmit}>
+          <label className="admin-login-field" htmlFor="login-school">
+            School
+            <select
+              autoComplete="organization"
+              id="login-school"
+              onChange={(event) => setSchoolId(event.target.value)}
+              value={schoolId}
+            >
+              <option value="">
+                {schoolsStatus === 'loading'
+                  ? 'Loading schools...'
+                  : 'Choose your school'}
+              </option>
+              {schools.map((school) => {
+                return (
+                  <option key={school.id} value={school.id}>
+                    {school.name}
+                  </option>
+                );
+              })}
+            </select>
+            {schoolsStatus === 'error' ? (
+              <span className="auth-field-help">{schoolsError}</span>
+            ) : null}
+          </label>
           <EmailField
             autoComplete="email"
             id="login-email"
@@ -118,6 +157,10 @@ export function LoginForm() {
             {isSubmitting ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
+        <p className="auth-field-row">
+          <Link href="/forgot-password">Forgot password?</Link>
+        </p>
+        <GuestButton schoolId={schoolId} />
         <p className="auth-form-note">
           Need an account? <Link href="/signup">Create one</Link>
         </p>

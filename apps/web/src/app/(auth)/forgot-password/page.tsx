@@ -1,7 +1,7 @@
 import {
-  RoutePlaceholder,
-} from '@/components/layout/route-placeholder';
+  ForgotPasswordForm,
+} from '@/components/auth/forgot-password-form';
 
-export default function PlaceholderPage() {
-  return <RoutePlaceholder title="Forgot Password" />;
+export default function ForgotPasswordPage() {
+  return <ForgotPasswordForm />;
 }

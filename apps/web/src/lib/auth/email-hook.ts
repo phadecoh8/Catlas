@@ -132,8 +132,9 @@ export function parseEmailHookPayload(
   return parsed.success ? parsed.data : null;
 }
 
-export function buildVerifyLink(
+function buildActionLink(
   siteUrl: string,
+  path: '/verify-email' | '/reset-password',
   email: string,
   code: string,
 ): string {
@@ -143,5 +144,21 @@ export function buildVerifyLink(
     code,
   }).toString();
 
-  return `${baseUrl}/verify-email?${query}`;
+  return `${baseUrl}${path}?${query}`;
+}
+
+export function buildVerifyLink(
+  siteUrl: string,
+  email: string,
+  code: string,
+): string {
+  return buildActionLink(siteUrl, '/verify-email', email, code);
+}
+
+export function buildResetLink(
+  siteUrl: string,
+  email: string,
+  code: string,
+): string {
+  return buildActionLink(siteUrl, '/reset-password', email, code);
 }

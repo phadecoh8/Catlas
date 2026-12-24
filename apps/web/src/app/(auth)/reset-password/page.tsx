@@ -1,7 +1,22 @@
 import {
-  RoutePlaceholder,
-} from '@/components/layout/route-placeholder';
+  ResetPasswordForm,
+} from '@/components/auth/reset-password-form';
 
-export default function PlaceholderPage() {
-  return <RoutePlaceholder title="Reset Password" />;
+function firstValue(value: string | string[] | undefined): string {
+  return typeof value === 'string' ? value : '';
+}
+
+export default async function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+
+  return (
+    <ResetPasswordForm
+      initialCode={firstValue(params.code).trim()}
+      initialEmail={firstValue(params.email).trim()}
+    />
+  );
 }

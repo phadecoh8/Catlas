@@ -3,6 +3,10 @@
 import {
   createClient,
 } from '@/lib/supabase/client';
+import {
+  getVerifyErrorMessage,
+  normalizeCode,
+} from './verification';
 import type {
   AuthSession,
 } from './types';
@@ -57,6 +61,97 @@ export async function signInWithPassword(
     ok: false,
     reason: 'unknown',
   };
+}
+
+export type PasswordResetRequestResult =
+  | {
+    ok: true;
+  }
+  | {
+    ok: false;
+    reason: 'rate_limited' | 'unavailable';
+  };
+
+export async function requestPasswordReset(
+  email: string,
+): Promise<PasswordResetRequestResult> {
+  try {
+    const {
+      error,
+    } = await createClient().auth.resetPasswordForEmail(
+      email.trim(),
+      {
+        redirectTo: `${window.location.origin}/reset-password`,
+      },
+    );
+
+    if (!error) {
+      return {
+        ok: true,
+      };
+    }
+
+    if (
+      error.status === 429
+      || error.code === 'over_request_rate_limit'
+    ) {
+      return {
+        ok: false,
+        reason: 'rate_limited',
+      };
+    }
+
+    // Unknown errors still return the generic success response so the page
+    // never reveals whether an email address is registered.
+    return {
+      ok: true,
+    };
+  } catch {
+    return {
+      ok: false,
+      reason: 'unavailable',
+    };
+  }
+}
+
+export type VerifyPasswordResetCodeResult =
+  | {
+    ok: true;
+  }
+  | {
+    ok: false;
+    message: string;
+  };
+
+export async function verifyPasswordResetCode(
+  email: string,
+  code: string,
+): Promise<VerifyPasswordResetCodeResult> {
+  try {
+    const {
+      error,
+    } = await createClient().auth.verifyOtp({
+      email: email.trim(),
+      token: normalizeCode(code),
+      type: 'recovery',
+    });
+
+    if (!error) {
+      return {
+        ok: true,
+      };
+    }
+
+    return {
+      ok: false,
+      message: getVerifyErrorMessage(error),
+    };
+  } catch {
+    return {
+      ok: false,
+      message: 'Verification is unavailable right now. Try again shortly.',
+    };
+  }
 }
 
 export async function getClientSession(): Promise<AuthSession> {

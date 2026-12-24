@@ -44,6 +44,27 @@ vi.mock('@/lib/site-activity', () => {
   };
 });
 
+vi.mock('@/hooks/use-school-options', () => {
+  return {
+    useSchoolOptions: () => {
+      return {
+        schools: [
+          {
+            id: 'school-1',
+            name: 'Federal University of Oye',
+          },
+          {
+            id: 'school-2',
+            name: 'Other Campus',
+          },
+        ],
+        status: 'ready',
+        error: '',
+      };
+    },
+  };
+});
+
 function fillAndSubmit(
   email = 'student@example.com',
   password = 'a-long-password',
@@ -233,5 +254,50 @@ describe('student login form', () => {
         'Sign in is unavailable',
       );
     });
+  });
+
+  it('shows the school selector and forgot password link', () => {
+    render(<LoginForm />);
+
+    const school = screen.getByLabelText('School') as HTMLSelectElement;
+
+    expect(school.tagName).toBe('SELECT');
+    expect(screen.getByRole('option', {
+      name: 'Federal University of Oye',
+    })).toBeTruthy();
+    expect(screen.getByRole('link', {
+      name: 'Forgot password?',
+    }).getAttribute('href')).toBe('/forgot-password');
+  });
+
+  it('continues as a guest with the selected school', () => {
+    render(<LoginForm />);
+
+    fireEvent.change(screen.getByLabelText('School'), {
+      target: {
+        value: 'school-1',
+      },
+    });
+    fireEvent.click(screen.getByRole('button', {
+      name: /Continue as guest/i,
+    }));
+
+    expect(mocks.push).toHaveBeenCalledWith(
+      '/guest?school=school-1',
+    );
+    expect(mocks.signInWithPassword).not.toHaveBeenCalled();
+  });
+
+  it('asks for a school before continuing as a guest', () => {
+    render(<LoginForm />);
+
+    fireEvent.click(screen.getByRole('button', {
+      name: /Continue as guest/i,
+    }));
+
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Choose your school',
+    );
+    expect(mocks.push).not.toHaveBeenCalled();
   });
 });

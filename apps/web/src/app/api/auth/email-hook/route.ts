@@ -2,6 +2,7 @@ import {
   NextResponse,
 } from 'next/server';
 import {
+  buildResetLink,
   buildVerifyLink,
   parseEmailHookPayload,
   verifyHookSignature,
@@ -100,7 +101,9 @@ export async function POST(request: Request) {
     email_data: emailData,
   } = payload;
 
-  if (emailData.email_action_type !== 'signup') {
+  const action = emailData.email_action_type;
+
+  if (action !== 'signup' && action !== 'recovery') {
     return hookError(
       400,
       'UNSUPPORTED_ACTION',
@@ -110,11 +113,12 @@ export async function POST(request: Request) {
 
   const siteUrl = process.env.SITE_URL?.trim()
     || new URL(request.url).origin;
-  const verifyLink = buildVerifyLink(
-    siteUrl,
-    user.email,
-    emailData.token,
-  );
+  const actionLink = action === 'recovery'
+    ? buildResetLink(siteUrl, user.email, emailData.token)
+    : buildVerifyLink(siteUrl, user.email, emailData.token);
+  const sendFailureMessage = action === 'recovery'
+    ? 'The password reset email could not be sent.'
+    : 'The verification email could not be sent.';
 
   let emailResponse: Response;
 
@@ -132,7 +136,7 @@ export async function POST(request: Request) {
         template_params: {
           to_email: user.email,
           code: emailData.token,
-          verify_link: verifyLink,
+          verify_link: actionLink,
         },
       }),
       cache: 'no-store',
@@ -142,19 +146,20 @@ export async function POST(request: Request) {
     return hookError(
       502,
       'EMAIL_SEND_FAILED',
-      'The verification email could not be sent.',
+      sendFailureMessage,
     );
   }
 
   if (!emailResponse.ok) {
-    console.error('EmailJS verification email failed', {
+    console.error('EmailJS auth email failed', {
       status: emailResponse.status,
+      action,
     });
 
     return hookError(
       502,
       'EMAIL_SEND_FAILED',
-      'The verification email could not be sent.',
+      sendFailureMessage,
     );
   }
 

@@ -1,7 +1,19 @@
 import {
-  RoutePlaceholder,
-} from '@/components/layout/route-placeholder';
+  GuestPage,
+} from '@/components/guest/guest-page';
 
-export default function PlaceholderPage() {
-  return <RoutePlaceholder title="Guest" />;
+function firstValue(value: string | string[] | undefined): string {
+  return typeof value === 'string' ? value : '';
+}
+
+export default async function GuestRoute({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+
+  return (
+    <GuestPage initialSchoolId={firstValue(params.school).trim()} />
+  );
 }

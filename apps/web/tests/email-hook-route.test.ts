@@ -200,9 +200,41 @@ describe('auth email hook route', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('sends a password reset link through the same EmailJS template', async () => {
+    const payload = buildEvent({
+      email: 'ada+test@example.com',
+      token: '778899',
+      action: 'recovery',
+    });
+    const response = await POST(postHook(payload));
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const [, options] = fetchMock.mock.calls[0] as [
+      string,
+      RequestInit,
+    ];
+    const body = JSON.parse(String(options.body)) as {
+      template_params: {
+        to_email: string;
+        code: string;
+        verify_link: string;
+      };
+    };
+
+    expect(body.template_params).toEqual({
+      to_email: 'ada+test@example.com',
+      code: '778899',
+      verify_link:
+        'https://mycatlas.vercel.app/reset-password'
+        + '?email=ada%2Btest%40example.com&code=778899',
+    });
+  });
+
   it('rejects unsupported email actions for now', async () => {
     const response = await POST(postHook(buildEvent({
-      action: 'recovery',
+      action: 'magiclink',
     })));
 
     expect(response.status).toBe(400);

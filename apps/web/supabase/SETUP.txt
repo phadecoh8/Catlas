@@ -145,7 +145,7 @@ both must stay server-side only. EMAILJS_PRIVATE_KEY and
 SEND_EMAIL_HOOK_SECRET are server-side secrets too; never give them a
 NEXT_PUBLIC_ prefix or paste them in chat. SITE_URL is the deployed site URL
 (https://mycatlas.vercel.app in production); the email hook builds the
-one-click verification link from it.
+one-click verification and password reset links from it.
 
 The student login/signup flow needs NEXT_PUBLIC_SUPABASE_URL and
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Email verification also needs the four
@@ -167,17 +167,20 @@ Then open Authentication > URL Configuration:
 
 - Set Site URL to http://localhost:3000 for local development (or
   https://mycatlas.vercel.app in production).
-- Add http://localhost:3000/reset-password to the Redirect URLs allow list
-  too. The password reset pages are not finished yet, so the link is unused
-  today; adding it now avoids a broken reset flow after launch.
+- Add the local and production reset page URLs to the Redirect URLs allow
+  list: http://localhost:3000/reset-password and
+  https://mycatlas.vercel.app/reset-password (use your deployed origin if it
+  differs). Password reset links open /reset-password?email=...&code=... and
+  verify the recovery code in the page.
 
-Email verification uses the Send Email Hook instead of Supabase's built-in
-sender or SMTP:
+Signup and password reset emails use the Send Email Hook instead of Supabase's
+built-in sender or SMTP:
 
-1. In EmailJS, create the verification template using {{to_email}} in the To
-   Email field and {{code}} and {{verify_link}} in the HTML body. Enable
-   non-browser/server-side API requests under Account > Security and create a
-   Private Key.
+1. In EmailJS, use the same branded template for verification and password
+   reset. Put {{to_email}} in the To Email field and {{code}} and
+   {{verify_link}} in the HTML body. A subject such as "Your Catlas security
+   code" works for both. Enable non-browser/server-side API requests under
+   Account > Security and create a Private Key.
 2. In Supabase, open Authentication > Hooks, add a Send Email hook of type
    HTTPS, and set its URL to
    https://mycatlas.vercel.app/api/auth/email-hook (or your local tunnel URL
@@ -187,13 +190,17 @@ sender or SMTP:
 3. Set the four EMAILJS_* values and SEND_EMAIL_HOOK_SECRET in apps/web/.env
    locally and in the Vercel project, then redeploy.
 
-The hook route verifies Supabase's signature, builds the /verify-email link
-with the signup email and verification code, and sends it through EmailJS to
-the
-student's signup address. Opening the link fills the code, verifies it
-automatically and goes to /home; typing the code on /verify-email does the
-same. The Supabase Confirm signup email template is not used while the hook is
-enabled. EmailJS's free plan is for demo volume.
+The hook route verifies Supabase's signature and handles both signup and
+recovery actions through the one EmailJS template. Signup builds the
+/verify-email link with the signup email and verification code. Opening the
+link fills the code, verifies it automatically and goes to /home; typing the
+code on /verify-email does the same. Password recovery builds the
+/reset-password link; opening it verifies the recovery code automatically and
+then asks for a new password. POST /api/auth/reset-password updates the
+password and clears must_change_password. Unknown reset addresses always get
+the same generic response. The Supabase Confirm signup and Reset password email
+templates are not used while the hook is enabled. EmailJS's free plan is for
+demo volume.
 
 7. CREATE THE FOUNDER ACCOUNT
 

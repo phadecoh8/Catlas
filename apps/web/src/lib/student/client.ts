@@ -44,11 +44,13 @@ function readPlaces(payload: unknown): StudentPlace[] | null {
   return root.places as StudentPlace[];
 }
 
-export async function fetchStudentPlaces(): Promise<StudentPlacesResult> {
+async function fetchPlacesFromUrl(
+  url: string,
+): Promise<StudentPlacesResult> {
   let response: Response;
 
   try {
-    response = await fetch('/api/student/places', {
+    response = await fetch(url, {
       cache: 'no-store',
     });
   } catch {
@@ -88,4 +90,25 @@ export async function fetchStudentPlaces(): Promise<StudentPlacesResult> {
     ok: true,
     places,
   };
+}
+
+export function fetchStudentPlaces(): Promise<StudentPlacesResult> {
+  return fetchPlacesFromUrl('/api/student/places');
+}
+
+export function fetchGuestPlaces(
+  schoolId: string,
+): Promise<StudentPlacesResult> {
+  const trimmedSchoolId = schoolId.trim();
+
+  if (!trimmedSchoolId) {
+    return Promise.resolve({
+      ok: false,
+      message: 'Choose a school to view visitor places.',
+    });
+  }
+
+  return fetchPlacesFromUrl(
+    `/api/guest/places?school_id=${encodeURIComponent(trimmedSchoolId)}`,
+  );
 }

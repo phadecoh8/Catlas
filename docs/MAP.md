@@ -9,13 +9,13 @@ The landing page hero animation is separate: it is a hand-drawn SVG in
 
 ## Decision
 
-| Layer       | Choice                                                           |
-| ----------- | ---------------------------------------------------------------- |
-| Base map    | OpenStreetMap raster tiles, rendered with Leaflet                |
-| Route trail | OSRM (local dev) or OpenRouteService (production walking routes) |
-| Distance    | Haversine in `apps/web/src/lib/geo.ts` (no key, no dependency)   |
-| View mode   | 2D only, no tilt, no 3D buildings                                |
-| Loading     | Lazy, only on `/navigate/[id]`; never on the home page           |
+| Layer       | Choice                                                                           |
+| ----------- | -------------------------------------------------------------------------------- |
+| Base map    | OpenStreetMap raster tiles, rendered with Leaflet                                |
+| Route trail | OSRM (local dev) or OpenRouteService (production walking routes)                 |
+| Distance    | Haversine in `apps/web/src/lib/geo.ts` (no key, no dependency)                   |
+| View mode   | 2D only, no tilt, no 3D buildings                                                |
+| Loading     | Lazy, only on `/navigate/[id]`, `/map` and the guest map; never on the home page |
 
 Why OpenStreetMap: it is free, it needs no Google billing account, and its
 licence allows the tile display Catlas needs as long as the attribution stays
@@ -96,8 +96,19 @@ The School building and location editors also use Leaflet:
 `coordinate-map-picker.tsx` loads the map only after the user taps
 `Pick on map`, fills latitude and longitude from an OSM click or the device
 location, and keeps the attribution visible. Shared tile URL and attribution
-helpers live in `apps/web/src/lib/osm-map.ts`, and the map is only loaded on the
-navigate page for students.
+helpers live in `apps/web/src/lib/osm-map.ts`. For students, Leaflet is loaded
+only on the navigate page (`/navigate/[id]`) and the standalone campus overview
+(`/map`). The guest page loads the visitor-only map from the same lazy component
+and waits for a tap in low data mode.
+
+The standalone campus map uses `campus-map-view.tsx` with `campus-pin.tsx`,
+`campus-map-screen.tsx` and `campus-location-status.tsx`. Helpers in
+`apps/web/src/lib/student/campus-map.ts` dedupe pins by coordinate (buildings
+win over locations at the same point), validate coordinates, fit the user's
+position into the initial view only when it is within 25 km of a pin, and fall
+back to `CAMPUS_REFERENCE_COORDINATE` when there are no pins. Zoom in, zoom out
+and recenter controls sit on the map; tapping a pin opens the place sheet with
+opening hours, description and a link to `/location/[id]`.
 
 ```tsx
 // apps/web/src/components/map/map-view.tsx
@@ -340,9 +351,16 @@ large app.
 ## Step 10: Tests
 
 - `apps/web/tests/geo.test.ts` covers distance, sorting and missing coordinates.
+- `apps/web/tests/campus-map.test.tsx` covers pin validation, coordinate dedupe,
+  the 25 km user fit rule, pin escaping and location status messages.
+- `apps/web/tests/campus-map-screen.test.tsx` covers empty, missing-coordinate
+  and unavailable states, geolocation permission and retry, low data mode, and
+  the selected place sheet.
+- `apps/web/tests/guest-page.test.tsx` covers visitor place loading, inline
+  details, device-only recent searches, the low data map gate and retry states.
 - Add a test that the routing route handler rejects a missing key.
-- Add a test that the map component loads only after a tap when low data mode is
-  on.
+- Add a test that the navigate map component loads only after a tap when low
+  data mode is on.
 
 ## Step 11: Remove the Google Maps leftovers
 
@@ -356,7 +374,8 @@ large app.
 
 ## Definition of done
 
-- The map loads only on `/navigate/[id]` and only after a tap in low data mode.
+- The map loads only on `/navigate/[id]`, `/map` and the guest visitor map, and
+  only after a tap in low data mode.
 - The blue user dot, red destination pin, red trail and distance are correct.
 - Off-trail, weak GPS, denied location and arrival follow the rules above.
 - The OSM attribution is visible.

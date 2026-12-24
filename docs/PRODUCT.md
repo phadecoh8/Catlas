@@ -30,12 +30,20 @@ it at first login. Later, each role may create the accounts below it.
 
 **Visitors**
 
-- The login page has a separate **Continue as guest** button. It takes the
-  visitor straight to a demo page. No sign-up, no email, no account.
-- The demo page lets a guest search and use the map, but only for the locations
-  the school marked as visitor-accessible.
-- A guest has no classroom, assignments, bookmarks or notifications. Recent
-  searches stay on the device only.
+- The login page has a school selector and a separate **Continue as guest**
+  button. The selector chooses the school, then the button opens
+  `/guest?school=<id>`. No sign-up, no email, no account.
+- The guest page lets a visitor search visitor-accessible places and use a
+  visitor-only 2D campus map, with place details shown inline. It only returns
+  the chosen school's locations marked as visitor-accessible.
+- A guest has no classroom, assignments, bookmarks, notifications, account or
+  map links to protected student pages. Recent guest searches stay on the device
+  only (`catlas:guest-recent-searches`).
+- The guest page does not use the student app shell or bottom navigation. Its
+  header shows the Catlas logo, a Guest badge, the theme control and a sign-in
+  link.
+- The guest map respects low data mode, waiting for a tap before loading map
+  tiles and showing location permission states.
 - Guest endpoints are rate limited.
 
 **Students**
@@ -249,6 +257,14 @@ layout.
   change for temporary passwords, and admin entry at `/meh/login`. Email and
   password fields show their label icon (mail or padlock), and every password
   field has a show/hide eye toggle with an accessible label.
+- **Forgot and reset password:** `/forgot-password` accepts an email address and
+  always shows the same generic confirmation, so it never reveals whether an
+  account exists. The existing EmailJS template sends a code and a
+  `/reset-password?email=...&code=...` link. Opening the link verifies the
+  recovery code automatically, then asks for a new password of at least 12
+  characters. The authenticated reset route updates the password, clears
+  `must_change_password` and writes an audit entry. Rate limiting shows a clear
+  cooldown message.
 - **Admin delete confirmations:** deleting posted content, class updates or
   assignments opens an in-app confirmation dialog instead of a browser confirm
   prompt, showing the same confirmation message and cancel/delete actions.
@@ -279,13 +295,23 @@ layout.
   bookmark icon, the offices and classes inside, and a description of what the
   building is for. There is no like button. "Most bookmarked" is ranked by
   bookmark count.
-- **Map page:** 2D map with the user's current location, a red destination pin,
-  the route drawn as a red trail (the same red as the pin) and the distance in
-  km. The location icon bobs up and down. A compass button and zoom in and zoom
-  out buttons sit on the map, and a bottom sheet shows the building name, its
-  opening hours when set, and a **Go to Details** button that opens the location
-  card. The route and GPS rules are under Navigation behaviour in the routing
-  section.
+- **Campus map (`/map`):** standalone 2D overview of the school's campus
+  buildings and places inside the student app shell. It shows one pin per
+  coordinate (a building takes precedence when a building and place share the
+  same coordinates), lazy-loads Leaflet, places the user's dot when device
+  location succeeds and fits nearby users within 25 km into the view, with clear
+  permission, timeout, unavailable, unsupported and weak GPS states. Zoom in,
+  zoom out and recenter controls sit on the map. Tapping a pin opens a bottom
+  sheet with the place name, details, opening hours and description when set,
+  plus a **Go to Details** button. Low data mode waits for a tap before loading
+  the map.
+- **Navigate page (`/navigate/[id]`):** 2D map with the user's current location,
+  a red destination pin, the route drawn as a red trail (the same red as the
+  pin) and the distance in km. The location icon bobs up and down. A compass
+  button and zoom in and zoom out buttons sit on the map, and a bottom sheet
+  shows the building name, its opening hours when set, and a **Go to Details**
+  button that opens the location card. The route and GPS rules are under
+  Navigation behaviour in the routing section.
   - **Off the trail:** if the user leaves the trail, pause for a moment, show
     "Readjusting and redirecting trail", then draw a new route.
   - **Inside buildings:** the trail ends at the building entrance. There is no

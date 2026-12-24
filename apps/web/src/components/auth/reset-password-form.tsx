@@ -1,0 +1,310 @@
+'use client';
+
+import Link from 'next/link';
+import {
+  useRouter,
+} from 'next/navigation';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
+import {
+  CatlasLogo,
+} from '@/components/layout/logo';
+import {
+  EmailField,
+  PasswordField,
+} from '@/components/auth/password-fields';
+import {
+  verifyPasswordResetCode,
+} from '@/lib/auth/client';
+import {
+  isVerificationCode,
+  isValidEmail,
+  normalizeCode,
+} from '@/lib/auth/verification';
+import {
+  recordImportantActivity,
+} from '@/lib/site-activity';
+
+type ResetPasswordFormProps = {
+  initialEmail: string;
+  initialCode: string;
+};
+
+type Stage = 'verify' | 'verifying' | 'reset';
+type ResetPasswordResponse = {
+  error?: {
+    message?: string;
+  };
+  message?: string;
+  redirectTo?: string;
+};
+
+export function ResetPasswordForm({
+  initialEmail,
+  initialCode,
+}: ResetPasswordFormProps) {
+  const router = useRouter();
+  const autoStarted = useRef(false);
+  const safeInitialEmail = initialEmail.trim();
+  const safeInitialCode = isVerificationCode(initialCode)
+    ? normalizeCode(initialCode)
+    : '';
+  const shouldAutoVerify = Boolean(safeInitialEmail)
+    && Boolean(safeInitialCode);
+  const [email, setEmail] = useState(safeInitialEmail);
+  const [code, setCode] = useState(safeInitialCode);
+  const [stage, setStage] = useState<Stage>(
+    shouldAutoVerify ? 'verifying' : 'verify',
+  );
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  const verify = useCallback(async (
+    emailToVerify: string,
+    codeToVerify: string,
+  ) => {
+    const normalizedEmail = emailToVerify.trim();
+    const normalizedCode = normalizeCode(codeToVerify);
+
+    setError('');
+
+    if (!isValidEmail(normalizedEmail)) {
+      setStage('verify');
+      setError('Enter the email address you requested the reset for.');
+      return;
+    }
+
+    if (!isVerificationCode(normalizedCode)) {
+      setStage('verify');
+      setError('Enter the reset code from your email.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setStage('verifying');
+
+    try {
+      const result = await verifyPasswordResetCode(
+        normalizedEmail,
+        normalizedCode,
+      );
+
+      if (!result.ok) {
+        setStage('verify');
+        setError(result.message);
+        return;
+      }
+
+      setEmail(normalizedEmail);
+      setCode(normalizedCode);
+      setStage('reset');
+    } catch {
+      setStage('verify');
+      setError('Verification is unavailable right now. Try again shortly.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (autoStarted.current || !shouldAutoVerify) {
+      return;
+    }
+
+    autoStarted.current = true;
+    void verify(safeInitialEmail, safeInitialCode);
+  }, [
+    safeInitialCode,
+    safeInitialEmail,
+    shouldAutoVerify,
+    verify,
+  ]);
+
+  async function handleVerifySubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await verify(email, code);
+  }
+
+  async function handlePasswordSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const newPassword = String(formData.get('newPassword') ?? '');
+    const confirmPassword = String(formData.get('confirmPassword') ?? '');
+
+    setError('');
+
+    if (newPassword.length < 12) {
+      setError('Your new password must be at least 12 characters.');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setError('The new passwords do not match.');
+      return;
+    }
+
+    setIsUpdating(true);
+
+    try {
+      const response = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          newPassword,
+        }),
+      });
+      const result = (await response.json()
+        .catch(() => null)) as ResetPasswordResponse | null;
+
+      if (!response.ok) {
+        setError(
+          result?.error?.message
+          ?? 'We could not update your password. Please try again later.',
+        );
+        return;
+      }
+
+      recordImportantActivity('AUTH', 'Password reset succeeded');
+      router.replace(result?.redirectTo || '/home');
+      router.refresh();
+    } catch {
+      setError(
+        'Password reset is unavailable right now. Try again shortly.',
+      );
+    } finally {
+      setIsUpdating(false);
+    }
+  }
+
+  return (
+    <main className="admin-login-page">
+      <section
+        aria-labelledby="reset-password-heading"
+        className="admin-login-card auth-card"
+      >
+        <Link aria-label="Catlas home" className="admin-login-brand" href="/">
+          <CatlasLogo className="admin-login-logo" />
+          <span>Catlas</span>
+        </Link>
+        <p className="admin-login-eyebrow">ACCOUNT SECURITY</p>
+        <h1 id="reset-password-heading">
+          {stage === 'reset' ? 'Choose a new password' : 'Reset your password'}
+        </h1>
+
+        {stage === 'verifying' ? (
+          <p
+            className="admin-login-description"
+            role="status"
+          >
+            Verifying your reset code. Hang on a moment.
+          </p>
+        ) : null}
+
+        {stage === 'verify' ? (
+          <>
+            <p className="admin-login-description">
+              Enter your email address and the reset code we sent you.
+              Opening the link in the email fills in the code automatically.
+            </p>
+            <form className="admin-login-form" onSubmit={handleVerifySubmit}>
+              <EmailField
+                autoComplete="email"
+                id="reset-email"
+                label="Email address"
+                onChange={(event) => setEmail(event.target.value)}
+                required
+                value={email}
+              />
+              <label className="admin-login-field" htmlFor="reset-code">
+                Reset code
+                <input
+                  autoComplete="one-time-code"
+                  className="auth-code-input"
+                  id="reset-code"
+                  inputMode="numeric"
+                  maxLength={10}
+                  onChange={(event) => {
+                    setCode(normalizeCode(event.target.value));
+                  }}
+                  pattern="[0-9]{6,10}"
+                  placeholder="Code from email"
+                  required
+                  value={code}
+                />
+                <span className="auth-field-help">
+                  6 to 10 digits from your password reset email.
+                </span>
+              </label>
+              {error ? (
+                <p className="admin-login-error" role="alert">{error}</p>
+              ) : null}
+              <button
+                className="admin-login-submit"
+                disabled={isSubmitting}
+                type="submit"
+              >
+                {isSubmitting ? 'Verifying...' : 'Verify code'}
+              </button>
+            </form>
+          </>
+        ) : null}
+
+        {stage === 'reset' ? (
+          <>
+            <p className="admin-login-description">
+              Enter a new password of at least 12 characters for{' '}
+              <strong>{email}</strong>.
+            </p>
+            <form className="admin-login-form" onSubmit={handlePasswordSubmit}>
+              <PasswordField
+                autoComplete="new-password"
+                id="reset-new-password"
+                label="New password"
+                minLength={12}
+                name="newPassword"
+                required
+              />
+              <PasswordField
+                autoComplete="new-password"
+                id="reset-confirm-password"
+                label="Confirm new password"
+                minLength={12}
+                name="confirmPassword"
+                required
+              />
+              {error ? (
+                <p className="admin-login-error" role="alert">{error}</p>
+              ) : null}
+              <button
+                className="admin-login-submit"
+                disabled={isUpdating}
+                type="submit"
+              >
+                {isUpdating ? 'Updating...' : 'Update password'}
+              </button>
+            </form>
+          </>
+        ) : null}
+
+        <p className="auth-form-note">
+          {stage === 'reset' ? (
+            <Link href="/login">Back to sign in</Link>
+          ) : (
+            <>
+              Need a new code?{' '}
+              <Link href="/forgot-password">Request another</Link>
+            </>
+          )}
+        </p>
+      </section>
+    </main>
+  );
+}

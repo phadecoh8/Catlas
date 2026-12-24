@@ -401,7 +401,7 @@ create table if not exists public.class_updates (
   course_code text not null,
   course_title text not null,
   venue text not null,
-  location_id uuid references public.locations (id) on delete set null,
+  location_id uuid,
   starts_at timestamptz not null,
   ends_at timestamptz,
   status text not null default 'scheduled'
@@ -409,8 +409,7 @@ create table if not exists public.class_updates (
   previous_starts_at timestamptz,
   previous_ends_at timestamptz,
   previous_venue text,
-  previous_location_id uuid references public.locations (id)
-    on delete set null,
+  previous_location_id uuid,
   notes text,
   posted_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
@@ -430,8 +429,10 @@ create table if not exists public.assignments (
   course_code text not null,
   title text not null,
   deadline_at timestamptz not null,
-  submission_location_id uuid references public.locations (id)
-    on delete set null,
+  submission_mode text not null default 'in_school'
+    check (submission_mode in ('online', 'in_school')),
+  submission_location_id uuid,
+  submission_details text,
   notes text,
   posted_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
@@ -511,6 +512,49 @@ create index if not exists feedback_school_created_idx
 
 create index if not exists feedback_school_scope_idx
   on public.feedback (school_id, faculty_id, department_id);
+
+-- notification_keys hold generated content/reminder keys scoped per user.
+create table if not exists public.notification_reads (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools (id)
+    on delete cascade,
+  user_id uuid not null references public.profiles (id)
+    on delete cascade,
+  notification_key text not null,
+  read_at timestamptz not null default now(),
+  unique (user_id, notification_key)
+);
+
+create index if not exists notification_reads_user_school_idx
+  on public.notification_reads (school_id, user_id);
+
+create table if not exists public.reports (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools (id)
+    on delete cascade,
+  location_id uuid not null,
+  location_name text not null,
+  reporter_id uuid references public.profiles (id)
+    on delete set null,
+  type text not null check (type in (
+    'wrong_location',
+    'wrong_photo',
+    'wrong_details',
+    'app_bug',
+    'other'
+  )),
+  note text,
+  status text not null default 'open'
+    check (status in ('open', 'resolved')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists reports_school_created_idx
+  on public.reports (school_id, created_at desc);
+
+create index if not exists reports_school_status_idx
+  on public.reports (school_id, status);
 
 create or replace function public.create_student_profile()
 returns trigger
@@ -648,6 +692,11 @@ create trigger feedback_updated_at
   before update on public.feedback
   for each row execute function public.touch_updated_at();
 
+drop trigger if exists reports_updated_at on public.reports;
+create trigger reports_updated_at
+  before update on public.reports
+  for each row execute function public.touch_updated_at();
+
 alter table public.schools enable row level security;
 alter table public.faculties enable row level security;
 alter table public.departments enable row level security;
@@ -663,6 +712,8 @@ alter table public.class_updates enable row level security;
 alter table public.assignments enable row level security;
 alter table public.bookmarks enable row level security;
 alter table public.feedback enable row level security;
+alter table public.notification_reads enable row level security;
+alter table public.reports enable row level security;
 
 drop policy if exists "Active schools are visible" on public.schools;
 create policy "Active schools are visible"
@@ -705,6 +756,8 @@ revoke all on public.class_updates from public, anon, authenticated;
 revoke all on public.assignments from public, anon, authenticated;
 revoke all on public.bookmarks from public, anon, authenticated;
 revoke all on public.feedback from public, anon, authenticated;
+revoke all on public.notification_reads from public, anon, authenticated;
+revoke all on public.reports from public, anon, authenticated;
 
 grant select on public.schools to anon, authenticated;
 grant select on public.faculties to anon, authenticated;
@@ -728,3 +781,5 @@ grant all on public.class_updates to service_role;
 grant all on public.assignments to service_role;
 grant all on public.bookmarks to service_role;
 grant all on public.feedback to service_role;
+grant all on public.notification_reads to service_role;
+grant all on public.reports to service_role;

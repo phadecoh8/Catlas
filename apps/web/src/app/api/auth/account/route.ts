@@ -25,9 +25,7 @@ export const dynamic = 'force-dynamic';
 
 const deleteAccountSchema = z.object({
   confirmation: z.literal('delete account'),
-  password: z.string()
-    .min(1)
-    .max(128),
+  confirmed: z.literal(true),
 });
 
 function getSecretKey(): string | null {
@@ -351,7 +349,7 @@ export async function DELETE(request: Request) {
 
   const session = await getSession();
 
-  if (!session?.user.id || !session.user.email) {
+  if (!session?.user.id) {
     return apiError(
       401,
       'UNAUTHENTICATED',
@@ -367,7 +365,7 @@ export async function DELETE(request: Request) {
     return apiError(
       400,
       'INVALID_INPUT',
-      'Type delete account and enter your password.',
+      'Type delete account and confirm all statements.',
     );
   }
 
@@ -377,62 +375,7 @@ export async function DELETE(request: Request) {
     return apiError(
       400,
       'INVALID_INPUT',
-      'Type delete account and enter your password.',
-    );
-  }
-
-  let passwordResponse: Response;
-
-  try {
-    passwordResponse = await fetch(
-      `${config.url}/auth/v1/token?grant_type=password`,
-      {
-        method: 'POST',
-        headers: {
-          apikey: config.key,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: session.user.email,
-          password: parsed.data.password,
-        }),
-        cache: 'no-store',
-        signal: AbortSignal.timeout(12_000),
-      },
-    );
-  } catch {
-    return apiError(
-      503,
-      'ACCOUNT_DELETE_UNAVAILABLE',
-      'Account deletion is unavailable right now. Try again shortly.',
-    );
-  }
-
-  if (passwordResponse.status === 429) {
-    return apiError(
-      429,
-      'RATE_LIMITED',
-      'Too many attempts. Wait a little and try again.',
-    );
-  }
-
-  if (!passwordResponse.ok) {
-    if (
-      passwordResponse.status === 400
-      || passwordResponse.status === 401
-      || passwordResponse.status === 403
-    ) {
-      return apiError(
-        400,
-        'INVALID_PASSWORD',
-        'Check your password and try again.',
-      );
-    }
-
-    return apiError(
-      503,
-      'ACCOUNT_DELETE_UNAVAILABLE',
-      'Account deletion is unavailable right now. Try again shortly.',
+      'Type delete account and confirm all statements.',
     );
   }
 

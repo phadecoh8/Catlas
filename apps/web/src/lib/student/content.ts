@@ -49,7 +49,9 @@ export type StudentAssignment = {
   courseCode: string;
   title: string;
   deadlineAt: string;
+  submissionMode: 'online' | 'in_school';
   submissionLocationId: string | null;
+  submissionDetails: string;
   notes: string;
 };
 
@@ -107,11 +109,13 @@ type AssignmentRow = {
   course_code: string;
   title: string;
   deadline_at: string;
+  submission_mode: string | null;
   submission_location_id: string | null;
+  submission_details: string | null;
   notes: string | null;
 };
 
-function authorLabel(role: string): string {
+export function authorLabel(role: string): string {
   if (role === 'school') {
     return 'School administration';
   }
@@ -131,7 +135,7 @@ function authorLabel(role: string): string {
   return 'School administration';
 }
 
-function matchesAudience(
+export function matchesAudience(
   row: {
     scope: string;
     faculty_id: string | null;
@@ -156,7 +160,7 @@ function matchesAudience(
   return false;
 }
 
-function audienceFilter(user: AuthUser): string {
+export function audienceFilter(user: AuthUser): string {
   const clauses = [
     'scope.eq.school',
   ];
@@ -456,7 +460,8 @@ export async function loadStudentAssignments(
 
   const params = new URLSearchParams({
     select:
-      'id,course_code,title,deadline_at,submission_location_id,notes',
+      'id,course_code,title,deadline_at,submission_mode,' +
+      'submission_location_id,submission_details,notes',
     school_id: `eq.${user.schoolId}`,
     department_id: `eq.${user.departmentId}`,
     level: `eq.${user.level}`,
@@ -481,7 +486,11 @@ export async function loadStudentAssignments(
         courseCode: row.course_code,
         title: row.title,
         deadlineAt: row.deadline_at,
+        submissionMode: row.submission_mode === 'online'
+          ? 'online'
+          : 'in_school',
         submissionLocationId: row.submission_location_id,
+        submissionDetails: row.submission_details?.trim() ?? '',
         notes: row.notes?.trim() ?? '',
       };
     }),

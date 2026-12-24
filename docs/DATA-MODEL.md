@@ -23,16 +23,27 @@ description, photo_url, photo_public_id), `academic_sessions` (school_id, name,
 ends_on, next_starts_on, status), `announcements` and `events` (school_id,
 scope, faculty_id, department_id, author_role, author_id, content, times),
 `class_updates` and `assignments` (school_id, faculty_id, department_id, level,
-course details, times, optional location IDs, status and previous details),
-`bookmarks` (school_id, user_id, location_id), and `feedback` (school_id,
-faculty_id, department_id, user_id, message, status, timestamps). A feedback row
-cascades when its student profile is deleted. Profile rows also keep
-`avatar_public_id` so replaced Cloudinary avatars can be removed. The future app
-PostgreSQL database will contain the same `AcademicSession`, `GraduationBatch`
-and `GraduationBatchStudent` (status, recommended_at, decided_by, decided_at,
-grace_until), `ClassUpdate`, `Assignment`, `Announcement`, `Event`, `Bookmark`,
-`RecentSearch`, `Notification`, `Report` (school_id, type, location_id, note,
-status, reporter_id), `Feedback` (school_id, faculty_id, department_id, user_id,
+course details, times, optional building-or-location IDs, status and previous
+details; assignments also store `submission_mode` (`online` or `in_school`),
+`submission_location_id` and `submission_details`), `notification_reads`
+(school_id, user_id, notification_key, read_at; unique per user and key),
+`reports` (school_id, location_id, location_name snapshot, reporter_id, type,
+note, status, timestamps), `bookmarks` (school_id, user_id, location_id), and
+`feedback` (school_id, faculty_id, department_id, user_id, message, status,
+timestamps). A feedback row cascades when its student profile is deleted; report
+rows keep their snapshotted `location_name` and set `reporter_id` to null when
+the student profile is deleted. Location IDs on class updates and assignments
+may point to either a building or a location in the same school, so those
+columns do not keep a single-table foreign key and the server validates school
+ownership. Profile rows also keep `avatar_public_id` so replaced Cloudinary
+avatars can be removed. These new tables and assignment columns are applied by
+`apps/web/supabase/student-features-migration.sql` (mirrored in
+`apps/web/supabase/schema.sql`). The future app PostgreSQL database will contain
+the same `AcademicSession`, `GraduationBatch` and `GraduationBatchStudent`
+(status, recommended_at, decided_by, decided_at, grace_until), `ClassUpdate`,
+`Assignment`, `Announcement`, `Event`, `Bookmark`, `RecentSearch`,
+`Notification`, `Report` (school_id, type, location_id, note, status,
+reporter_id), `Feedback` (school_id, faculty_id, department_id, user_id,
 message, status), `BulkImport` (school_id, kind, status, row_errors,
 created_by), and `AuditLog`. Supabase also stores `WaitlistEntry` (name, school,
 faculty, department, level, email, consented_at, created_at). Catlas does not

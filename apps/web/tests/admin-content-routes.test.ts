@@ -378,7 +378,7 @@ describe('admin assignments and class updates', () => {
     expect(response.status).toBe(400);
     expect(body.error.code).toBe('INVALID_LOCATION');
     expect(callUrl(1).searchParams.get('school_id')).toBe(`eq.${schoolId}`);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it('creates assignments with the governor department and level', async () => {
@@ -700,7 +700,8 @@ describe('admin content edit and delete', () => {
         courseCode: 'ENG 301',
         title: 'Updated assignment',
         deadlineAt: '2026-12-30T10:00:00+01:00',
-        submissionLocationId: null,
+        submissionMode: 'online',
+        submissionDetails: '  Submit on Google Classroom.  ',
         notes: '  ',
       }, 'PATCH'),
       contextFor(),
@@ -721,8 +722,69 @@ describe('admin content edit and delete', () => {
     expect(callBody(1)).toMatchObject({
       course_code: 'ENG 301',
       title: 'Updated assignment',
+      submission_mode: 'online',
+      submission_location_id: null,
+      submission_details: 'Submit on Google Classroom.',
       notes: null,
     });
+  });
+
+  it('creates online assignments without a campus place', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      level: 300,
+      redirectTo: '/admin/governor',
+    }));
+    fetchMock
+      .mockResolvedValueOnce(mockAcademicSession())
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
+          course_code: 'ENG 301',
+          title: 'Online assignment',
+          deadline_at: '2026-12-24T10:00:00+01:00',
+          submission_mode: 'online',
+          submission_location_id: null,
+          submission_details: 'Use code ABC123.',
+          notes: null,
+          created_at: '2026-12-23T09:00:00Z',
+          updated_at: '2026-12-23T09:00:00Z',
+        },
+      ], {
+        status: 201,
+      }));
+    const response = await createAssignment(jsonRequest({
+      courseCode: 'ENG 301',
+      title: 'Online assignment',
+      deadlineAt: '2026-12-24T10:00:00+01:00',
+      submissionMode: 'online',
+      submissionDetails: 'Use code ABC123.',
+    }));
+
+    expect(response.status).toBe(201);
+    expect(callBody(1)).toMatchObject({
+      submission_mode: 'online',
+      submission_location_id: null,
+      submission_details: 'Use code ABC123.',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects in-school assignments without a submission place', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'class_governor',
+      level: 300,
+      redirectTo: '/admin/governor',
+    }));
+    const response = await createAssignment(jsonRequest({
+      courseCode: 'ENG 301',
+      title: 'In-school assignment',
+      deadlineAt: '2026-12-24T10:00:00+01:00',
+      submissionMode: 'in_school',
+    }));
+
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('deletes an assignment inside scope and audit logs it', async () => {

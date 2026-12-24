@@ -1,51 +1,40 @@
 import Link from 'next/link';
 import {
   ArrowLeft,
-  ChevronRight,
-  ClipboardList,
-  Megaphone,
-  Presentation,
-  type LucideIcon,
 } from 'lucide-react';
+import {
+  NotificationList,
+} from '@/components/notifications/notification-list';
+import {
+  getSession,
+} from '@/lib/auth/session';
+import {
+  loadStudentNotifications,
+} from '@/lib/student/notifications';
+import {
+  getSupabaseAdminConfig,
+} from '@/lib/supabase/config';
 
-const notifications: {
-  title: string;
-  description: string;
-  time: string;
-  href: string;
-  Icon: LucideIcon;
-  unread: boolean;
-}[] = [
-  {
-    title: 'Class moved',
-    description: 'MTE 301 is now in Room B12, Block B.',
-    time: '5 min ago',
-    href: '/classroom/mte-301',
-    Icon: Presentation,
-    unread: true,
-  },
-  {
-    title: 'New announcement',
-    description: 'A message from the Dean of Engineering.',
-    time: '25 min ago',
-    href: '/announcements',
-    Icon: Megaphone,
-    unread: true,
-  },
-  {
-    title: 'Assignment due tomorrow',
-    description: 'MTE 305 · Control Systems',
-    time: 'Yesterday · 4:30 pm',
-    href: '/classroom',
-    Icon: ClipboardList,
-    unread: false,
-  },
-];
+export const dynamic = 'force-dynamic';
 
-export default function NotificationsPage() {
-  const unreadCount = notifications
-    .filter((notification) => notification.unread)
-    .length;
+export default async function NotificationsPage() {
+  const session = await getSession();
+  const config = getSupabaseAdminConfig();
+  const {
+    user,
+  } = session ?? {
+    user: null,
+  };
+  const student = user?.role === 'student' ? user : null;
+  let notifications: Awaited<ReturnType<typeof loadStudentNotifications>> =
+    {
+      ok: false,
+      error: 'missing_scope',
+    };
+
+  if (config && student && student.schoolId) {
+    notifications = await loadStudentNotifications(config, student);
+  }
 
   return (
     <main className="app-screen information-screen notifications-page">
@@ -56,42 +45,44 @@ export default function NotificationsPage() {
         <h1>Notifications</h1>
       </div>
 
-      <section aria-labelledby="notifications-heading">
-        <div className="notifications-section-heading">
-          <h2 id="notifications-heading">Updates for you</h2>
-          <span>{unreadCount} UNREAD</span>
-        </div>
-        <div className="notification-list">
-          {notifications.map((notification) => (
-            <Link
-              className="notification-row"
-              href={notification.href}
-              key={notification.title}
-            >
-              <span className="notification-icon">
-                <notification.Icon aria-hidden="true" />
-              </span>
-              <span className="notification-copy">
-                <strong>{notification.title}</strong>
-                <span>{notification.description}</span>
-              </span>
-              <ChevronRight
-                aria-hidden="true"
-                className="notification-chevron"
-              />
-              <time className="notification-time">
-                {notification.time}
-              </time>
-              {notification.unread ? (
-                <span
-                  aria-label="Unread"
-                  className="notification-unread-dot"
-                />
-              ) : null}
-            </Link>
-          ))}
-        </div>
-      </section>
+      {!student ? (
+        <section className="location-state">
+          <h2>Sign in to see notifications</h2>
+          <p>
+            Use a student account to see updates for your department and level.
+          </p>
+        </section>
+      ) : null}
+
+      {student && !config ? (
+        <section className="location-state">
+          <h2>Notifications are unavailable</h2>
+          <p>Your school has not connected the notification service yet.</p>
+        </section>
+      ) : null}
+
+      {student && config && notifications.ok ? (
+        <NotificationList
+          initialItems={notifications.items}
+          initialUnreadCount={notifications.unreadCount}
+        />
+      ) : null}
+
+      {student && config && !notifications.ok
+        && notifications.error === 'missing_scope' ? (
+          <section className="location-state">
+            <h2>Account scope is incomplete</h2>
+            <p>Your account is missing school details.</p>
+          </section>
+        ) : null}
+
+      {student && config && !notifications.ok
+        && notifications.error !== 'missing_scope' ? (
+          <section className="location-state">
+            <h2>Notifications are unavailable right now</h2>
+            <p>Try again shortly.</p>
+          </section>
+        ) : null}
     </main>
   );
 }

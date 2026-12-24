@@ -4,6 +4,7 @@ import {
 } from 'next/navigation';
 import {
   ArrowLeft,
+  KeyRound,
 } from 'lucide-react';
 import {
   DeleteAccountDialog,
@@ -64,6 +65,13 @@ export default async function AccountPage() {
         school={user.school}
         surname={user.surname}
       />
+      <Link
+        className="outline-action account-password-link"
+        href="/settings/account/password"
+      >
+        <KeyRound aria-hidden="true" />
+        CHANGE PASSWORD
+      </Link>
       <DeleteAccountDialog />
     </main>
   );

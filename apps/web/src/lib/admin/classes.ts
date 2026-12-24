@@ -166,24 +166,33 @@ export async function ensureSchoolLocation(
   });
 
   try {
-    const response = await fetch(
-      `${config.url}/rest/v1/locations?${params.toString()}`,
-      {
-        headers: adminRestHeaders(config),
-        cache: 'no-store',
-        signal: AbortSignal.timeout(10_000),
-      },
-    );
+    for (const table of [
+      'buildings',
+      'locations',
+    ]) {
+      const response = await fetch(
+        `${config.url}/rest/v1/${table}?${params.toString()}`,
+        {
+          headers: adminRestHeaders(config),
+          cache: 'no-store',
+          signal: AbortSignal.timeout(10_000),
+        },
+      );
 
-    if (!response.ok) {
-      return false;
+      if (!response.ok) {
+        return false;
+      }
+
+      const rows = (await response.json()) as Array<{
+        id: string;
+      }>;
+
+      if (rows.length > 0) {
+        return true;
+      }
     }
 
-    const rows = (await response.json()) as Array<{
-      id: string;
-    }>;
-
-    return rows.length > 0;
+    return false;
   } catch {
     return false;
   }

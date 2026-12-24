@@ -330,7 +330,9 @@ catlas/
 │       │   │   │   │   └── page.tsx
 │       │   │   │   ├── settings/
 │       │   │   │   │   ├── account/
-│       │   │   │   │   │   └── page.tsx
+│       │   │   │   │   │   ├── page.tsx
+│       │   │   │   │   │   └── password/
+│       │   │   │   │   │       └── page.tsx
 │       │   │   │   │   ├── feedback/
 │       │   │   │   │   │   └── page.tsx
 │       │   │   │   │   ├── privacy-policy/
@@ -448,6 +450,8 @@ catlas/
 │       │   │   │   ├── founder/
 │       │   │   │   │   ├── console/
 │       │   │   │   │   │   └── route.ts
+│       │   │   │   │   ├── reports/
+│       │   │   │   │   │   └── route.ts
 │       │   │   │   │   └── waitlist/
 │       │   │   │   │       └── route.ts
 │       │   │   │   ├── guest/
@@ -458,9 +462,15 @@ catlas/
 │       │   │   │   ├── route/
 │       │   │   │   │   └── route.ts
 │       │   │   │   ├── student/
-│       │   │   │   │   └── places/
-│       │   │   │   │       ├── [id]/
-│       │   │   │   │       │   └── route.ts
+│       │   │   │   │   ├── notifications/
+│       │   │   │   │   │   ├── read/
+│       │   │   │   │   │   │   └── route.ts
+│       │   │   │   │   │   └── route.ts
+│       │   │   │   │   ├── places/
+│       │   │   │   │   │   ├── [id]/
+│       │   │   │   │   │   │   └── route.ts
+│       │   │   │   │   │   └── route.ts
+│       │   │   │   │   └── reports/
 │       │   │   │   │       └── route.ts
 │       │   │   │   └── waitlist/
 │       │   │   │       └── route.ts
@@ -494,6 +504,7 @@ catlas/
 │       │   │   │   ├── level-section.tsx
 │       │   │   │   ├── location-editor.tsx
 │       │   │   │   ├── reports-table.tsx
+│       │   │   │   ├── report-list.tsx
 │       │   │   │   ├── session-dates-form.tsx
 │       │   │   │   └── student-table.tsx
 │       │   │   ├── assistant/
@@ -632,6 +643,7 @@ catlas/
 │       │   │   │   ├── bookmarks.ts
 │       │   │   │   ├── client.ts
 │       │   │   │   ├── guest-route.ts
+│       │   │   │   ├── notifications.ts
 │       │   │   │   ├── place-data.ts
 │       │   │   │   ├── places.ts
 │       │   │   │   ├── recent-searches.ts
@@ -667,7 +679,10 @@ catlas/
 │       │   ├── verification.test.ts
 │       │   ├── verify-email-form.test.tsx
 │       │   ├── waitlist-form.test.tsx
-│       │   └── waitlist-route.test.ts
+│       │   ├── waitlist-route.test.ts
+│       │   ├── locations-options-route.test.ts
+│       │   ├── report-routes.test.ts
+│       │   └── student-notifications.test.ts
 │       ├── .env.example
 │       ├── components.json
 │       ├── eslint.config.mjs
@@ -756,3 +771,12 @@ Notes:
   forking and reuse, including commercial use, only while the fork credits
   Catlas as the parent project and keeps the Catlas brand out of its own
   identity.
+
+- Notifications use `src/lib/student/notifications.ts`, the
+  `/api/student/notifications` routes and `notification-list.tsx`. Reports use
+  `/api/student/reports`, the School `/api/admin/reports` routes, the founder
+  `/api/founder/reports` route, `src/lib/admin/reports.ts` and
+  `report-list.tsx`. Assignment submission modes live in
+  `class-assignment-manager.tsx`; student change password lives at
+  `/settings/account/password`. The Supabase migration for these features is
+  `apps/web/supabase/student-features-migration.sql`.

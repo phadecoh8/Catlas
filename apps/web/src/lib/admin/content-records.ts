@@ -144,32 +144,70 @@ export const assignmentSchema = z.object({
     .datetime({
       offset: true,
     }),
+  submissionMode: z.enum([
+    'online',
+    'in_school',
+  ])
+    .default('in_school'),
   submissionLocationId: z.string()
     .uuid()
     .optional()
     .nullable()
     .transform((value) => value ?? null),
+  submissionDetails: z.string()
+    .trim()
+    .max(2000)
+    .optional()
+    .nullable(),
   notes: z.string()
     .trim()
     .max(2000)
     .optional()
     .nullable(),
-});
+})
+  .superRefine((value, context) => {
+    if (value.submissionMode === 'online') {
+      if (!value.submissionDetails?.trim()) {
+        context.addIssue({
+          code: 'custom',
+          message: 'Add submission details for online submission.',
+          path: [
+            'submissionDetails',
+          ],
+        });
+      }
+
+      return;
+    }
+
+    if (!value.submissionLocationId) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Choose a campus place for in-school submission.',
+        path: [
+          'submissionLocationId',
+        ],
+      });
+    }
+  });
 
 export type AssignmentRow = {
   id: string;
   course_code: string;
   title: string;
   deadline_at: string;
+  submission_mode: string | null;
   submission_location_id: string | null;
+  submission_details: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
 };
 
 export const ASSIGNMENT_SELECT =
-  'id,course_code,title,deadline_at,submission_location_id,' +
-  'notes,created_at,updated_at';
+  'id,course_code,title,deadline_at,submission_mode,' +
+  'submission_location_id,submission_details,notes,' +
+  'created_at,updated_at';
 
 export function mapAssignment(row: AssignmentRow) {
   return {
@@ -177,7 +215,11 @@ export function mapAssignment(row: AssignmentRow) {
     courseCode: row.course_code,
     title: row.title,
     deadlineAt: row.deadline_at,
+    submissionMode: row.submission_mode === 'online'
+      ? 'online'
+      : 'in_school',
     submissionLocationId: row.submission_location_id,
+    submissionDetails: row.submission_details?.trim() ?? '',
     notes: row.notes?.trim() ?? '',
     createdAt: row.created_at,
     updatedAt: row.updated_at,

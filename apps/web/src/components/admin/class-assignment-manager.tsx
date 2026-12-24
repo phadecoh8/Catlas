@@ -25,7 +25,10 @@ type LocationOption = {
   id: string;
   name: string;
   buildingName: string;
+  kind: 'building' | 'location';
 };
+
+type SubmissionMode = 'online' | 'in_school';
 
 type ClassUpdateItem = {
   id: string;
@@ -47,7 +50,9 @@ type AssignmentItem = {
   courseCode: string;
   title: string;
   deadlineAt: string;
+  submissionMode: SubmissionMode;
   submissionLocationId: string | null;
+  submissionDetails: string;
   notes: string;
 };
 
@@ -70,6 +75,64 @@ const dangerButtonClass =
   'disabled:cursor-not-allowed disabled:opacity-60';
 const cardClass =
   'rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4';
+
+function LocationOptions({
+  locations,
+}: {
+  locations: LocationOption[];
+}) {
+  const buildings = locations.filter((location) => {
+    return location.kind === 'building';
+  });
+  const places = locations.filter((location) => {
+    return location.kind !== 'building';
+  });
+
+  return (
+    <>
+      {buildings.length > 0 ? (
+        <optgroup label="Buildings">
+          {buildings.map((location) => {
+            return (
+              <option key={location.id} value={location.id}>
+                {location.name}
+              </option>
+            );
+          })}
+        </optgroup>
+      ) : null}
+      {places.length > 0 ? (
+        <optgroup label="Campus locations">
+          {places.map((location) => {
+            return (
+              <option key={location.id} value={location.id}>
+                {location.name}
+                {location.buildingName
+                  ? ` · ${location.buildingName}`
+                  : ''}
+              </option>
+            );
+          })}
+        </optgroup>
+      ) : null}
+    </>
+  );
+}
+
+function locationLabel(
+  locations: LocationOption[],
+  locationId: string | null,
+): string {
+  if (!locationId) {
+    return '';
+  }
+
+  const matched = locations.find((location) => {
+    return location.id === locationId;
+  });
+
+  return matched ? matched.name : 'Linked campus place';
+}
 
 async function loadLocationOptions(): Promise<LocationOption[]> {
   try {
@@ -538,17 +601,14 @@ export function ClassManager({
                   value={locationId}
                 >
                   <option value="">No linked location</option>
-                  {locations.map((location) => {
-                    return (
-                      <option key={location.id} value={location.id}>
-                        {location.name}
-                        {location.buildingName
-                          ? ` · ${location.buildingName}`
-                          : ''}
-                      </option>
-                    );
-                  })}
+                  <LocationOptions locations={locations} />
                 </select>
+                {locations.length === 0 ? (
+                  <span className="text-xs font-normal text-[var(--color-muted)]">
+                    No campus buildings or locations are available yet. Ask
+                    your School dashboard to add places first.
+                  </span>
+                ) : null}
               </label>
               <label className={labelClass} htmlFor="class-starts-at">
                 Starts (Africa/Lagos)
@@ -712,7 +772,10 @@ export function AssignmentManager({
   const [courseCode, setCourseCode] = useState('');
   const [title, setTitle] = useState('');
   const [deadlineAt, setDeadlineAt] = useState('');
+  const [submissionMode, setSubmissionMode] =
+    useState<SubmissionMode>('in_school');
   const [submissionLocationId, setSubmissionLocationId] = useState('');
+  const [submissionDetails, setSubmissionDetails] = useState('');
   const [notes, setNotes] = useState('');
 
   const loadItems = useCallback(async () => {
@@ -766,7 +829,9 @@ export function AssignmentManager({
     setCourseCode('');
     setTitle('');
     setDeadlineAt('');
+    setSubmissionMode('in_school');
     setSubmissionLocationId('');
+    setSubmissionDetails('');
     setNotes('');
   }
 
@@ -775,7 +840,11 @@ export function AssignmentManager({
     setCourseCode(item.courseCode);
     setTitle(item.title);
     setDeadlineAt(toLagosLocalInput(item.deadlineAt));
+    setSubmissionMode(
+      item.submissionMode === 'online' ? 'online' : 'in_school',
+    );
     setSubmissionLocationId(item.submissionLocationId ?? '');
+    setSubmissionDetails(item.submissionDetails ?? '');
     setNotes(item.notes);
     setFormError('');
     setActionError('');
@@ -846,6 +915,19 @@ export function AssignmentManager({
       return;
     }
 
+    if (submissionMode === 'online' && !submissionDetails.trim()) {
+      setFormError(
+        'Add submission details for online submission, such as a link, '
+        + 'class code or instructions.',
+      );
+      return;
+    }
+
+    if (submissionMode === 'in_school' && !submissionLocationId) {
+      setFormError('Choose a campus place for in-school submission.');
+      return;
+    }
+
     setIsSaving(true);
 
     try {
@@ -862,7 +944,13 @@ export function AssignmentManager({
             courseCode,
             title,
             deadlineAt: deadlineIso,
-            submissionLocationId: submissionLocationId || null,
+            submissionMode,
+            submissionLocationId: submissionMode === 'in_school'
+              ? submissionLocationId
+              : null,
+            submissionDetails: submissionMode === 'online'
+              ? submissionDetails.trim()
+              : null,
             notes: notes || null,
           }),
         },
@@ -980,6 +1068,22 @@ export function AssignmentManager({
                             <p className="text-sm text-[var(--color-muted)]">
                               Due {formatLagosDateTime(item.deadlineAt)}
                             </p>
+                            <p className="mt-1 text-sm text-[var(--color-muted)]">
+                              {item.submissionMode === 'online'
+                                ? 'Online submission'
+                                : `In-school submission · ${
+                                  locationLabel(
+                                    locations,
+                                    item.submissionLocationId,
+                                  ) || 'No place linked'
+                                }`}
+                            </p>
+                            {item.submissionMode === 'online'
+                              && item.submissionDetails ? (
+                                <p className="mt-2 whitespace-pre-line text-sm">
+                                  {item.submissionDetails}
+                                </p>
+                              ) : null}
                             {item.notes ? (
                               <p className="mt-2 whitespace-pre-line text-sm">
                                 {item.notes}
@@ -1064,32 +1168,75 @@ export function AssignmentManager({
                   value={deadlineAt}
                 />
               </label>
-              <label
-                className={labelClass}
-                htmlFor="assignment-submission-location"
-              >
-                Submission location (optional)
-                <select
-                  className={fieldClass}
-                  id="assignment-submission-location"
-                  onChange={(event) => {
-                    return setSubmissionLocationId(event.target.value);
-                  }}
-                  value={submissionLocationId}
+              <fieldset className="grid gap-2">
+                <legend className="text-sm font-semibold">
+                  How do students submit?
+                </legend>
+                <div className="flex flex-wrap gap-4 text-sm">
+                  <label className="flex items-center gap-2">
+                    <input
+                      checked={submissionMode === 'in_school'}
+                      name="assignment-submission-mode"
+                      onChange={() => setSubmissionMode('in_school')}
+                      type="radio"
+                    />
+                    In school (a campus place)
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input
+                      checked={submissionMode === 'online'}
+                      name="assignment-submission-mode"
+                      onChange={() => setSubmissionMode('online')}
+                      type="radio"
+                    />
+                    Online (link, code or details)
+                  </label>
+                </div>
+              </fieldset>
+              {submissionMode === 'online' ? (
+                <label
+                  className={labelClass}
+                  htmlFor="assignment-submission-details"
                 >
-                  <option value="">No linked location</option>
-                  {locations.map((location) => {
-                    return (
-                      <option key={location.id} value={location.id}>
-                        {location.name}
-                        {location.buildingName
-                          ? ` · ${location.buildingName}`
-                          : ''}
-                      </option>
-                    );
-                  })}
-                </select>
-              </label>
+                  Submission details
+                  <textarea
+                    className={`${fieldClass} min-h-20`}
+                    id="assignment-submission-details"
+                    maxLength={2000}
+                    onChange={(event) => {
+                      return setSubmissionDetails(event.target.value);
+                    }}
+                    placeholder="Paste the link, class code or instructions"
+                    required
+                    value={submissionDetails}
+                  />
+                </label>
+              ) : (
+                <label
+                  className={labelClass}
+                  htmlFor="assignment-submission-location"
+                >
+                  Submission place
+                  <select
+                    className={fieldClass}
+                    id="assignment-submission-location"
+                    onChange={(event) => {
+                      return setSubmissionLocationId(event.target.value);
+                    }}
+                    required
+                    value={submissionLocationId}
+                  >
+                    <option value="">Choose a campus place</option>
+                    <LocationOptions locations={locations} />
+                  </select>
+                  {locations.length === 0 ? (
+                    <span className="text-xs font-normal text-[var(--color-muted)]">
+                      No campus buildings or locations are available yet. Ask
+                      your School dashboard to add places first.
+                    </span>
+                  ) : null}
+                </label>
+              )}
               <label className={labelClass} htmlFor="assignment-notes">
                 Notes
                 <textarea

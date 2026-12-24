@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import {
-  useState, type FormEvent,
+  useState,
+  type FormEvent,
 } from 'react';
 import {
   CatlasLogo,
@@ -16,17 +17,23 @@ type ChangePasswordResponse = {
   redirectTo?: string;
 };
 
-export function ChangePasswordForm() {
+export function ChangePasswordForm({
+  variant = 'required',
+}: {
+  variant?: 'required' | 'account';
+}) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [message, setMessage] = useState('');
+  const isAccount = variant === 'account';
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setErrorMessage('');
     setMessage('');
 
-    const formData = new FormData(event.currentTarget);
+    const formData = new FormData(form);
     const currentPassword = String(formData.get('currentPassword') ?? '');
     const newPassword = String(formData.get('newPassword') ?? '');
     const confirmPassword = String(formData.get('confirmPassword') ?? '');
@@ -66,6 +73,12 @@ export function ChangePasswordForm() {
       }
 
       setMessage(result?.message ?? 'Password updated.');
+
+      if (isAccount) {
+        form.reset();
+        return;
+      }
+
       window.location.assign(result?.redirectTo || '/home');
     } catch {
       setErrorMessage(
@@ -74,6 +87,91 @@ export function ChangePasswordForm() {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  const form = (
+    <form className="admin-login-form" onSubmit={handleSubmit}>
+      <label
+        className="admin-login-field"
+        htmlFor="current-password"
+      >
+        <span>
+          {isAccount ? 'Current password' : 'Current temporary password'}
+        </span>
+        <input
+          autoComplete="current-password"
+          autoFocus
+          id="current-password"
+          name="currentPassword"
+          required
+          type="password"
+        />
+      </label>
+
+      <label
+        className="admin-login-field"
+        htmlFor="new-password"
+      >
+        <span>New password</span>
+        <input
+          autoComplete="new-password"
+          id="new-password"
+          minLength={12}
+          name="newPassword"
+          required
+          type="password"
+        />
+      </label>
+
+      <label
+        className="admin-login-field"
+        htmlFor="confirm-password"
+      >
+        <span>Confirm new password</span>
+        <input
+          autoComplete="new-password"
+          id="confirm-password"
+          minLength={12}
+          name="confirmPassword"
+          required
+          type="password"
+        />
+      </label>
+
+      {errorMessage ? (
+        <p className="admin-login-error" role="alert">
+          {errorMessage}
+        </p>
+      ) : null}
+
+      {message ? (
+        <p className="auth-success-note" role="status">
+          {message}
+        </p>
+      ) : null}
+
+      <button
+        className="admin-login-submit"
+        disabled={isSubmitting}
+        type="submit"
+      >
+        {isSubmitting ? 'Updating...' : 'Update password'}
+      </button>
+    </form>
+  );
+
+  if (isAccount) {
+    return (
+      <section
+        aria-label="Update your password"
+        className="account-password-card"
+      >
+        <p className="admin-login-description">
+          Use at least 12 characters for your new password.
+        </p>
+        {form}
+      </section>
+    );
   }
 
   return (
@@ -93,72 +191,7 @@ export function ChangePasswordForm() {
           Replace the temporary password before continuing to your dashboard.
         </p>
 
-        <form className="admin-login-form" onSubmit={handleSubmit}>
-          <label
-            className="admin-login-field"
-            htmlFor="current-password"
-          >
-            <span>Current temporary password</span>
-            <input
-              autoComplete="current-password"
-              autoFocus
-              id="current-password"
-              name="currentPassword"
-              required
-              type="password"
-            />
-          </label>
-
-          <label
-            className="admin-login-field"
-            htmlFor="new-password"
-          >
-            <span>New password</span>
-            <input
-              autoComplete="new-password"
-              id="new-password"
-              minLength={12}
-              name="newPassword"
-              required
-              type="password"
-            />
-          </label>
-
-          <label
-            className="admin-login-field"
-            htmlFor="confirm-password"
-          >
-            <span>Confirm new password</span>
-            <input
-              autoComplete="new-password"
-              id="confirm-password"
-              minLength={12}
-              name="confirmPassword"
-              required
-              type="password"
-            />
-          </label>
-
-          {errorMessage ? (
-            <p className="admin-login-error" role="alert">
-              {errorMessage}
-            </p>
-          ) : null}
-
-          {message ? (
-            <p className="auth-success-note" role="status">
-              {message}
-            </p>
-          ) : null}
-
-          <button
-            className="admin-login-submit"
-            disabled={isSubmitting}
-            type="submit"
-          >
-            {isSubmitting ? 'Updating...' : 'Update password'}
-          </button>
-        </form>
+        {form}
 
         <p className="admin-login-description">
           Use at least 12 characters for the new password.

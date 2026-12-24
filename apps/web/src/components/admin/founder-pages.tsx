@@ -19,6 +19,9 @@ import {
 import {
   FounderFeedbackList,
 } from '@/components/admin/feedback-list';
+import {
+  FounderReportsList,
+} from '@/components/admin/report-list';
 
 type PreviewProps = {
   previewMode: boolean;
@@ -485,15 +488,7 @@ export function FounderFeedbackPage({
 export function FounderProblemsPage({
   previewMode,
 }: PreviewProps) {
-  return (
-    <CollectionPage
-      columns={['Reported', 'School', 'Problem type', 'Location', 'Status']}
-      description="Review app bug reports and route location reports to the relevant school."
-      emptyMessage="No problem reports are available yet. The reports API is not connected."
-      previewMode={previewMode}
-      title="Reported problems"
-    />
-  );
+  return <FounderReportsList previewMode={previewMode} />;
 }
 
 export function FounderAuditLogPage({

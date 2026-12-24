@@ -120,10 +120,26 @@ export default async function AssignmentsPage() {
                     {formatLagosDateTime(assignment.deadlineAt)}
                     {past ? ' · PAST DUE' : ''}
                   </p>
+                  <p className="assignment-notes">
+                    <strong>Submission:</strong>{' '}
+                    {assignment.submissionMode === 'online'
+                      ? 'Online'
+                      : 'In school'}
+                  </p>
                   {assignment.notes ? (
                     <p className="assignment-notes">{assignment.notes}</p>
                   ) : null}
-                  {assignment.submissionLocationId ? (
+                  {assignment.submissionMode === 'online' ? (
+                    assignment.submissionDetails ? (
+                      <p className="assignment-notes whitespace-pre-line">
+                        {assignment.submissionDetails}
+                      </p>
+                    ) : (
+                      <p className="assignment-notes">
+                        Online submission details are not available yet.
+                      </p>
+                    )
+                  ) : assignment.submissionLocationId ? (
                     <Link
                       className="outline-action"
                       href={`/location/${assignment.submissionLocationId}`}
@@ -133,7 +149,7 @@ export default async function AssignmentsPage() {
                     </Link>
                   ) : (
                     <p className="assignment-notes">
-                      No submission location is linked yet.
+                      No submission place is linked yet.
                     </p>
                   )}
                 </article>

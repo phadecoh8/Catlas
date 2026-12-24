@@ -59,11 +59,17 @@ sessions for students and dashboard accounts. The `profiles` table holds each
 account's role and campus scope, plus `must_change_password` for the forced
 first-login password change. EmailJS delivers auth emails through a server-side
 Send Email Hook: the signup hook route sends a 6 to 10 digit verification code
-and one-click link to the signup address. Notices and password reset emails are
-not built yet.
+and one-click link to the signup address. Email notifications and account
+security emails (password reset and password changed notices) are deferred
+future work.
 
-**Notifications** go both in-app and by email. Keep email volume sensible (batch
-or digest where possible).
+**Notifications** are in-app only for now. The student notification feed
+combines new and updated announcements, events, class updates and assignments
+with upcoming reminders (events and assignments 7 days ahead, classes 24 hours
+ahead; cancelled classes are excluded). Notifications are scoped to the
+student's school, faculty, department and level, and students can mark them as
+read. Email notifications through EmailJS are deferred future work; when added,
+keep email volume sensible (batch or digest where possible).
 
 **Login and session flow (decided)**
 
@@ -127,6 +133,8 @@ Rules:
   them.
 - **Feedback** sent by users from Settings goes to the HOD, Dean and School
   dashboards of the user's school, and to the founder dashboard.
+- **Report a problem** items go to the School dashboard of the student's school.
+  The founder can see reports across all schools.
 - **Audit log:** the founder reads the log for all schools. The School reads
   only their own school's log. No other role can read it.
 
@@ -290,16 +298,21 @@ layout.
   level. Classes are posted one at a time, because lessons can be impromptu.
   There is no recurring timetable.
 - **Class changes:** a class governor can mark a class as cancelled or moved
-  (new time or venue). Students get an in-app notification and an email, and the
-  classroom list shows a "cancelled" or "moved" badge with the old details.
-- **Assignments:** class governors post where and when to submit each assignment
-  (course, title, deadline, submission location tagged from the school's
-  locations, notes). Students see them in the classroom area, with in-app and
-  email reminders.
+  (new time or venue). Students get an in-app notification (email notifications
+  are deferred future work), and the classroom list shows a "cancelled" or
+  "moved" badge with the old details.
+- **Assignments:** class governors post each assignment with course, title,
+  deadline, notes and a submission mode. **In school** links the assignment to a
+  campus building or location where students submit; **online** asks for
+  submission details such as a Google Classroom link, class code or
+  instructions. Students see assignments in the classroom area and on the
+  assignments page, with in-app reminders. Email reminders are deferred future
+  work.
 - **Report a problem:** a button on every location card and in the help centre.
-  The user picks a type (wrong location, wrong photo, wrong office or room
-  details, app bug, other) and may add a note. Location reports go to the School
-  dashboard; app bugs go to the founder dashboard.
+  The user picks the place and a type (wrong location, wrong photo, wrong office
+  or room details, app bug, other) and may add a note. Reports go to the School
+  dashboard for the student's school; the founder can see reports across all
+  schools.
 - **Low data mode:** a toggle in Settings, also suggested when the connection is
   slow. It loads small images (or none until tapped), turns off animations,
   loads the map only after a tap, and avoids prefetching. Use Cloudinary
@@ -313,12 +326,15 @@ layout.
 - **Settings:** Preferences (including Account), Feedback, privacy policy, terms
   of service, low data mode, and Log out.
   - **Account page:** profile photo upload (Cloudinary); surname and first name
-    (editable in case of a mistake); school and department (shown); and **Delete
-    account**. Catlas does not collect or use usernames.
-  - **Delete account:** the user must type "delete account" and re-enter their
-    password. The account and its personal data are then deleted from the
-    database immediately, with no waiting period. This cannot be undone, so the
-    confirmation screen must say so.
+    (editable in case of a mistake); school and department (shown); **Change
+    password**; and **Delete account**. Catlas does not collect or use
+    usernames.
+  - **Delete account:** the user must type "delete account" and tick three
+    confirmation checkboxes (account and profile deletion, bookmark and
+    notification history removal, and that the action cannot be undone). No
+    password re-entry is required. The account and its personal data are then
+    deleted from the database immediately, with no waiting period. This cannot
+    be undone, so the confirmation screen must say so.
   - **Feedback page:** the user sends feedback to their school. It appears in
     the HOD, Dean, School and founder dashboards; the founder can correct the
     student's declared level from the feedback item.
@@ -448,6 +464,10 @@ Electrical, Systems Engineering) come later. Keep the data model general.
 - **Staff role:** a Role field on the login page (Staff or Student), staff ID
   sign-in and verification, staff sign-up fields, a Staff section in the School,
   Dean and department dashboards, and full campus access for staff.
+- **Email notifications and account emails (EmailJS):** send notification
+  digests and deadline reminders by email, and add password reset and password
+  changed notices. In-app notifications and reminders work now; email delivery
+  is deferred until the EmailJS templates are ready.
 - **Dean dashboard:** add and edit departments in the faculty.
 - Floor-plan indoor maps (if schools supply plans).
 - Catlas's own campus path data for fully offline routes.

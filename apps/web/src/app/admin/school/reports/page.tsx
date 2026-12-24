@@ -1,7 +1,16 @@
 import {
-  RoutePlaceholder,
-} from '@/components/layout/route-placeholder';
+  SchoolReportsList,
+} from '@/components/admin/report-list';
+import {
+  requireAdminPage,
+} from '@/lib/auth/guard';
 
-export default function PlaceholderPage() {
-  return <RoutePlaceholder title="Reports" />;
+export const dynamic = 'force-dynamic';
+
+export default async function SchoolReportsPage() {
+  const {
+    previewMode,
+  } = await requireAdminPage(['school']);
+
+  return <SchoolReportsList previewMode={previewMode} />;
 }

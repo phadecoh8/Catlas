@@ -29,21 +29,23 @@ vi.mock('@/lib/supabase/client', () => {
 const fetchMock = vi.fn();
 const assign = vi.fn();
 
+const checkLabels = [
+  'I understand my account and profile will be deleted.',
+  'I understand my bookmarks and notification history will be removed.',
+  'I understand this cannot be undone.',
+];
+
 function fillAndDelete() {
   fireEvent.click(screen.getByRole('button', {
     name: 'Delete account',
   }));
-  fireEvent.change(screen.getByLabelText('Type delete account to confirm', {
-    selector: 'input',
-  }), {
+  fireEvent.change(screen.getByLabelText('Type delete account to confirm'), {
     target: {
       value: 'delete account',
     },
   });
-  fireEvent.change(screen.getByLabelText('Password'), {
-    target: {
-      value: 'a-long-password',
-    },
+  checkLabels.forEach((label) => {
+    fireEvent.click(screen.getByLabelText(label));
   });
   fireEvent.click(screen.getByRole('button', {
     name: 'Delete',
@@ -72,7 +74,7 @@ beforeEach(() => {
 });
 
 describe('delete account dialog', () => {
-  it('keeps delete disabled until the phrase and password are entered', () => {
+  it('keeps delete disabled until the phrase and every check are done', () => {
     render(<DeleteAccountDialog />);
 
     fireEvent.click(screen.getByRole('button', {
@@ -85,9 +87,7 @@ describe('delete account dialog', () => {
 
     expect(deleteButton.disabled).toBe(true);
 
-    fireEvent.change(screen.getByLabelText('Type delete account to confirm', {
-      selector: 'input',
-    }), {
+    fireEvent.change(screen.getByLabelText('Type delete account to confirm'), {
       target: {
         value: 'delete account',
       },
@@ -95,11 +95,12 @@ describe('delete account dialog', () => {
 
     expect(deleteButton.disabled).toBe(true);
 
-    fireEvent.change(screen.getByLabelText('Password'), {
-      target: {
-        value: 'a-long-password',
-      },
-    });
+    fireEvent.click(screen.getByLabelText(checkLabels[0]));
+    fireEvent.click(screen.getByLabelText(checkLabels[1]));
+
+    expect(deleteButton.disabled).toBe(true);
+
+    fireEvent.click(screen.getByLabelText(checkLabels[2]));
 
     expect(deleteButton.disabled).toBe(false);
   });
@@ -122,7 +123,7 @@ describe('delete account dialog', () => {
     expect(options.method).toBe('DELETE');
     expect(JSON.parse(String(options.body))).toEqual({
       confirmation: 'delete account',
-      password: 'a-long-password',
+      confirmed: true,
     });
 
     await waitFor(() => {
@@ -136,11 +137,11 @@ describe('delete account dialog', () => {
   it('shows the server message when deletion is rejected', async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({
       error: {
-        code: 'INVALID_PASSWORD',
-        message: 'Check your password and try again.',
+        code: 'ACCOUNT_DELETE_FAILED',
+        message: 'We could not delete your account. Please try again later.',
       },
     }), {
-      status: 400,
+      status: 502,
     }));
     render(<DeleteAccountDialog />);
 
@@ -148,7 +149,7 @@ describe('delete account dialog', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('alert').textContent).toContain(
-        'Check your password and try again.',
+        'We could not delete your account. Please try again later.',
       );
     });
     expect(mocks.signOut).not.toHaveBeenCalled();

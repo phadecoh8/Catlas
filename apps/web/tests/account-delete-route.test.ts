@@ -33,7 +33,7 @@ function deleteRequest(body: unknown) {
 
 const validBody = {
   confirmation: 'delete account',
-  password: 'a-long-password',
+  confirmed: true,
 };
 
 beforeEach(() => {
@@ -65,60 +65,31 @@ describe('delete account route', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('requires the typed confirmation phrase', async () => {
-    const response = await DELETE(deleteRequest({
+  it('requires the typed confirmation phrase and checklist flag', async () => {
+    const wrongPhrase = await DELETE(deleteRequest({
       confirmation: 'delete',
-      password: 'a-long-password',
+      confirmed: true,
+    }));
+    const unchecked = await DELETE(deleteRequest({
+      confirmation: 'delete account',
+      confirmed: false,
     }));
 
-    expect(response.status).toBe(400);
+    expect(wrongPhrase.status).toBe(400);
+    expect(unchecked.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('checks the password before deleting the user', async () => {
-    fetchMock.mockResolvedValueOnce(new Response('{}', {
-      status: 400,
-    }));
-    const response = await DELETE(deleteRequest({
-      confirmation: 'delete account',
-      password: 'wrong-password',
-    }));
-    const body = (await response.json()) as {
-      error: {
-        code: string;
-        message: string;
-      };
-    };
-
-    expect(response.status).toBe(400);
-    expect(body.error.code).toBe('INVALID_PASSWORD');
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
-  it('deletes the Supabase Auth user after verifying the password', async () => {
+  it('deletes the Supabase Auth user without checking a password', async () => {
     const response = await DELETE(deleteRequest(validBody));
 
     expect(response.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-
-    const [passwordUrl, passwordOptions] = fetchMock.mock.calls[0] as [
-      string,
-      RequestInit,
-    ];
-    const passwordBody = JSON.parse(String(passwordOptions.body)) as {
-      email: string;
-      password: string;
-    };
-
-    expect(passwordUrl).toBe(
-      'https://catlas.supabase.co/auth/v1/token?grant_type=password',
-    );
-    expect(passwordBody).toEqual({
-      email: 'student@example.com',
-      password: 'a-long-password',
+    expect(await response.json()).toEqual({
+      message: 'Account deleted.',
     });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    const [deleteUrl, deleteOptions] = fetchMock.mock.calls[1] as [
+    const [deleteUrl, deleteOptions] = fetchMock.mock.calls[0] as [
       string,
       RequestInit,
     ];
@@ -133,24 +104,10 @@ describe('delete account route', () => {
     });
   });
 
-  it('reports a rate limit from password verification', async () => {
-    fetchMock.mockResolvedValueOnce(new Response('{}', {
-      status: 429,
-    }));
-    const response = await DELETE(deleteRequest(validBody));
-
-    expect(response.status).toBe(429);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
   it('fails clearly when Supabase rejects the admin deletion', async () => {
-    fetchMock
-      .mockResolvedValueOnce(new Response('{}', {
-        status: 200,
-      }))
-      .mockResolvedValueOnce(new Response('{}', {
-        status: 401,
-      }));
+    fetchMock.mockResolvedValueOnce(new Response('{}', {
+      status: 401,
+    }));
     const response = await DELETE(deleteRequest(validBody));
 
     expect(response.status).toBe(502);

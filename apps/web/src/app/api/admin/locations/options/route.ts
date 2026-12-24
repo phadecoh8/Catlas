@@ -23,6 +23,11 @@ const ADMIN_ROLES = new Set([
   'class_governor',
 ]);
 
+type BuildingOptionRow = {
+  id: string;
+  name: string;
+};
+
 type LocationOptionRow = {
   id: string;
   name: string;
@@ -59,23 +64,43 @@ export async function GET() {
     return apiError(403, 'FORBIDDEN_ROLE', 'You cannot view locations.');
   }
 
-  const params = new URLSearchParams({
+  const buildingParams = new URLSearchParams({
+    select: 'id,name',
+    school_id: `eq.${session.user.schoolId}`,
+    order: 'name.asc,id.asc',
+    limit: '500',
+  });
+  const locationParams = new URLSearchParams({
     select: 'id,name,category,buildings(name)',
     school_id: `eq.${session.user.schoolId}`,
     order: 'name.asc,id.asc',
     limit: '500',
   });
-  let response: Response;
+  let buildingsResponse: Response;
+  let locationsResponse: Response;
 
   try {
-    response = await fetch(
-      `${config.url}/rest/v1/locations?${params.toString()}`,
-      {
-        headers: adminRestHeaders(config),
-        cache: 'no-store',
-        signal: AbortSignal.timeout(10_000),
-      },
-    );
+    [
+      buildingsResponse,
+      locationsResponse,
+    ] = await Promise.all([
+      fetch(
+        `${config.url}/rest/v1/buildings?${buildingParams.toString()}`,
+        {
+          headers: adminRestHeaders(config),
+          cache: 'no-store',
+          signal: AbortSignal.timeout(10_000),
+        },
+      ),
+      fetch(
+        `${config.url}/rest/v1/locations?${locationParams.toString()}`,
+        {
+          headers: adminRestHeaders(config),
+          cache: 'no-store',
+          signal: AbortSignal.timeout(10_000),
+        },
+      ),
+    ]);
   } catch {
     return apiError(
       503,
@@ -84,7 +109,7 @@ export async function GET() {
     );
   }
 
-  if (!response.ok) {
+  if (!buildingsResponse.ok || !locationsResponse.ok) {
     return apiError(
       502,
       'LOCATIONS_QUERY_FAILED',
@@ -92,18 +117,31 @@ export async function GET() {
     );
   }
 
-  const rows = (await response.json()) as LocationOptionRow[];
+  const buildings = (await buildingsResponse.json()) as BuildingOptionRow[];
+  const locations = (await locationsResponse.json()) as LocationOptionRow[];
 
   return Response.json(
     {
-      locations: rows.map((row) => {
-        return {
-          id: row.id,
-          name: row.name,
-          category: row.category?.trim() ?? '',
-          buildingName: relationName(row.buildings),
-        };
-      }),
+      locations: [
+        ...buildings.map((row) => {
+          return {
+            id: row.id,
+            name: row.name,
+            category: '',
+            kind: 'building',
+            buildingName: '',
+          };
+        }),
+        ...locations.map((row) => {
+          return {
+            id: row.id,
+            name: row.name,
+            category: row.category?.trim() ?? '',
+            kind: 'location',
+            buildingName: relationName(row.buildings),
+          };
+        }),
+      ],
     },
     {
       headers: {

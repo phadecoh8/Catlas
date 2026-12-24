@@ -4,10 +4,14 @@ import {
 import {
   getSession,
 } from '@/lib/auth/session';
+import type {
+  AuthUser,
+} from '@/lib/auth/types';
 
 export type StudentRouteAccess =
   | {
     ok: true;
+    user: AuthUser;
     schoolId: string;
     facultyId: string | null;
     departmentId: string | null;
@@ -67,6 +71,7 @@ export async function requireStudentApiAccess(): Promise<StudentRouteAccess> {
 
   return {
     ok: true,
+    user: session.user,
     schoolId: session.user.schoolId,
     facultyId: session.user.facultyId,
     departmentId: session.user.departmentId,

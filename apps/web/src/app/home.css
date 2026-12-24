@@ -1167,16 +1167,52 @@
 
 .report-problem-sheet form {
   flex: 1;
-  display: grid;
-  grid-template-rows: 1fr 84px 50px;
+  display: flex;
+  flex-direction: column;
   gap: 20px;
 }
 
 .report-problem-options {
   min-width: 0;
+  flex: 1;
   padding: 0;
   margin: 0;
   border: 0;
+}
+
+.report-problem-error {
+  margin: 0;
+  color: var(--color-error-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.report-problem-success {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.report-problem-success h3 {
+  font-size: 20px;
+}
+
+.report-problem-success p {
+  max-width: 300px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.report-problem-success .primary-action {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 8px;
+  text-transform: none;
 }
 
 .report-problem-option {
@@ -1209,6 +1245,7 @@
 
 .report-problem-sheet textarea {
   width: 100%;
+  height: 84px;
   min-height: 84px;
   padding: 16px;
   border: 1px solid var(--color-border);
@@ -1228,6 +1265,11 @@
   width: 100%;
   min-height: 50px;
   text-transform: none;
+}
+
+.report-problem-sheet .primary-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 [data-theme='sepia'] .report-problem-sheet {
@@ -2331,7 +2373,7 @@
   font-size: 12px;
 }
 
-.delete-account-dialog input {
+.delete-account-dialog input[type='text'] {
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
@@ -2343,8 +2385,35 @@
   font-size: 13px;
 }
 
-.delete-account-dialog input::placeholder {
+.delete-account-dialog input[type='text']::placeholder {
   color: var(--color-muted);
+}
+
+.delete-account-checks {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 2px 0 0;
+  border: 0;
+}
+
+.delete-account-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.delete-account-check input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 1px 0 0;
+  accent-color: #ff646b;
+  cursor: pointer;
 }
 
 .delete-account-dialog form > p {
@@ -2606,6 +2675,73 @@
   margin-bottom: 4px;
   border-radius: 50%;
   background: #328cf2;
+}
+
+.app-notification-link {
+  position: relative;
+}
+
+.app-notification-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #328cf2;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.notifications-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 8px;
+}
+
+.notifications-mark-all {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: transparent;
+  color: #80baff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notifications-mark-all:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.notifications-empty,
+.notifications-error {
+  margin: 16px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.notifications-empty {
+  color: var(--color-muted);
+}
+
+.notifications-error {
+  color: var(--color-error-text);
+}
+
+.notification-row-unread .notification-copy strong {
+  color: #80baff;
+}
+
+[data-theme='sepia'] .notification-row-unread .notification-copy strong {
+  color: #2563eb;
 }
 
 [data-theme='sepia'] .notifications-section-heading > span {
@@ -4885,6 +5021,16 @@
   height: 100%;
   display: block;
   object-fit: cover;
+}
+
+.account-password-card {
+  margin-top: 12px;
+}
+
+.account-password-link {
+  width: 100%;
+  margin: 16px 0 14px;
+  text-decoration: none;
 }
 
 .account-form {

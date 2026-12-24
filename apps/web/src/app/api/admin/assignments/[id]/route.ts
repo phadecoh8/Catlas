@@ -107,9 +107,13 @@ export async function PATCH(
     return sessionLockedResponse();
   }
 
+  const isOnline = parsed.data.submissionMode === 'online';
+  const submissionLocationId = isOnline
+    ? null
+    : parsed.data.submissionLocationId ?? null;
   const locationOk = await ensureSchoolLocation(
     config,
-    parsed.data.submissionLocationId ?? null,
+    submissionLocationId,
     access.scope.schoolId,
   );
 
@@ -140,7 +144,11 @@ export async function PATCH(
           course_code: parsed.data.courseCode,
           title: parsed.data.title,
           deadline_at: parsed.data.deadlineAt,
-          submission_location_id: parsed.data.submissionLocationId ?? null,
+          submission_mode: parsed.data.submissionMode,
+          submission_location_id: submissionLocationId,
+          submission_details: isOnline
+            ? parsed.data.submissionDetails?.trim() || null
+            : null,
           notes: cleanOptional(parsed.data.notes),
         }),
         cache: 'no-store',

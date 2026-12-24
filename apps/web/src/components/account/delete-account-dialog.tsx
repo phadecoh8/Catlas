@@ -1,7 +1,8 @@
 'use client';
 
 import {
-  useState, type FormEvent,
+  useState,
+  type FormEvent,
 } from 'react';
 import {
   createClient,
@@ -13,17 +14,48 @@ type DeleteAccountResponse = {
   };
 };
 
+type CheckKey = 'account' | 'data' | 'irreversible';
+
+const confirmationChecks: {
+  key: CheckKey;
+  label: string;
+}[] = [
+  {
+    key: 'account',
+    label: 'I understand my account and profile will be deleted.',
+  },
+  {
+    key: 'data',
+    label: 'I understand my bookmarks and notification history will be removed.',
+  },
+  {
+    key: 'irreversible',
+    label: 'I understand this cannot be undone.',
+  },
+];
+
+function emptyChecks(): Record<CheckKey, boolean> {
+  return {
+    account: false,
+    data: false,
+    irreversible: false,
+  };
+}
+
 export function DeleteAccountDialog() {
   const [isOpen, setIsOpen] = useState(false);
   const [confirmation, setConfirmation] = useState('');
-  const [password, setPassword] = useState('');
+  const [checks, setChecks] = useState<Record<CheckKey, boolean>>(emptyChecks);
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const allChecked = confirmationChecks.every((check) => {
+    return checks[check.key];
+  });
 
   async function deleteAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (confirmation !== 'delete account' || !password) {
+    if (confirmation !== 'delete account' || !allChecked) {
       return;
     }
 
@@ -38,7 +70,7 @@ export function DeleteAccountDialog() {
         },
         body: JSON.stringify({
           confirmation,
-          password,
+          confirmed: true,
         }),
       });
 
@@ -73,8 +105,17 @@ export function DeleteAccountDialog() {
   function closeDialog() {
     setIsOpen(false);
     setConfirmation('');
-    setPassword('');
+    setChecks(emptyChecks());
     setErrorMessage('');
+  }
+
+  function toggleCheck(key: CheckKey, checked: boolean) {
+    setChecks((current) => {
+      return {
+        ...current,
+        [key]: checked,
+      };
+    });
   }
 
   return (
@@ -102,10 +143,10 @@ export function DeleteAccountDialog() {
             role="dialog"
           >
             <h2 id="delete-account-heading">
-              Type delete account to confirm
+              Confirm account deletion
             </h2>
             <form onSubmit={deleteAccount}>
-              <label className="sr-only" htmlFor="delete-account-confirmation">
+              <label htmlFor="delete-account-confirmation">
                 Type delete account to confirm
               </label>
               <input
@@ -113,17 +154,28 @@ export function DeleteAccountDialog() {
                 id="delete-account-confirmation"
                 onChange={(event) => setConfirmation(event.target.value)}
                 placeholder="delete account"
+                type="text"
                 value={confirmation}
               />
-              <label htmlFor="delete-account-password">Password</label>
-              <input
-                autoComplete="current-password"
-                id="delete-account-password"
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter your password"
-                type="password"
-                value={password}
-              />
+              <fieldset className="delete-account-checks">
+                <legend className="sr-only">
+                  Confirm the effects of deleting your account
+                </legend>
+                {confirmationChecks.map((check) => {
+                  return (
+                    <label className="delete-account-check" key={check.key}>
+                      <input
+                        checked={checks[check.key]}
+                        onChange={(event) => {
+                          return toggleCheck(check.key, event.target.checked);
+                        }}
+                        type="checkbox"
+                      />
+                      <span>{check.label}</span>
+                    </label>
+                  );
+                })}
+              </fieldset>
               <p id="delete-account-warning">
                 This cannot be undone. Your data is removed immediately.
               </p>
@@ -144,7 +196,7 @@ export function DeleteAccountDialog() {
                   className="delete-account-confirm"
                   disabled={
                     confirmation !== 'delete account'
-                    || !password
+                    || !allChecked
                     || isSubmitting
                   }
                   type="submit"

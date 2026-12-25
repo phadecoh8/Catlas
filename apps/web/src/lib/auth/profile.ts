@@ -3,6 +3,7 @@ import type {
 } from '@supabase/supabase-js';
 import {
   normalizeRole,
+  type EnrollmentStatus,
 } from './types';
 
 type RelationRow = {
@@ -20,6 +21,7 @@ type ProfileRow = {
   department_id: string | null;
   level: number | null;
   must_change_password: boolean | null;
+  enrollment_status: string | null;
   schools: RelationRow | RelationRow[] | null;
   faculties: RelationRow | RelationRow[] | null;
   departments: RelationRow | RelationRow[] | null;
@@ -40,6 +42,7 @@ export type AuthProfile = {
   departmentId: string | null;
   level: number | null;
   mustChangePassword: boolean;
+  enrollmentStatus: EnrollmentStatus | null;
 };
 
 function relationName(
@@ -56,6 +59,24 @@ function cleanId(value: string | null): string | null {
   return trimmed ? trimmed : null;
 }
 
+function parseEnrollmentStatus(
+  role: string,
+  value: string | null,
+): EnrollmentStatus | null {
+  if (role !== 'student') {
+    return null;
+  }
+
+  const status = value?.trim()
+    .toLowerCase();
+
+  if (status === 'accepted' || status === 'declined') {
+    return status;
+  }
+
+  return 'pending';
+}
+
 export async function readProfile(
   supabase: SupabaseClient,
   userId: string,
@@ -66,8 +87,8 @@ export async function readProfile(
     .from('profiles')
     .select(
       'role,surname,first_name,phone,avatar_url,level,' +
-      'must_change_password,school_id,faculty_id,department_id,' +
-      'schools(name),faculties(name),departments(name)',
+      'must_change_password,enrollment_status,school_id,faculty_id,' +
+      'department_id,schools(name),faculties(name),departments(name)',
     )
     .eq('id', userId)
     .maybeSingle();
@@ -110,5 +131,9 @@ export async function readProfile(
     departmentId: cleanId(row.department_id),
     level: row.level ?? null,
     mustChangePassword: row.must_change_password === true,
+    enrollmentStatus: parseEnrollmentStatus(
+      role,
+      row.enrollment_status,
+    ),
   };
 }

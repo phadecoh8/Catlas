@@ -10,10 +10,7 @@ export const dynamic = 'force-dynamic';
 export default async function DepartmentAnnouncementsPage() {
   const {
     previewMode,
-  } = await requireAdminPage([
-    'hod',
-    'committee',
-  ]);
+  } = await requireAdminPage(['hod']);
 
   return (
     <ContentManager

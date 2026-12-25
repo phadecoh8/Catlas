@@ -49,6 +49,7 @@ const student: AuthUser = {
   role: 'student',
   provider: 'supabase',
   mustChangePassword: false,
+  enrollmentStatus: 'accepted',
 };
 
 function callUrl(index: number): URL {
@@ -80,7 +81,7 @@ describe('student announcement and event loaders', () => {
         scope: 'faculty',
         title: 'Faculty notice',
         body: 'My faculty.',
-        author_role: 'dean',
+        author_role: 'faculty',
         faculty_id: facultyId,
         department_id: null,
         created_at: '2026-12-23T08:00:00Z',
@@ -100,7 +101,7 @@ describe('student announcement and event loaders', () => {
         scope: 'faculty',
         title: 'Other faculty notice',
         body: 'Not for me.',
-        author_role: 'dean',
+        author_role: 'faculty',
         faculty_id: otherFacultyId,
         department_id: null,
         created_at: '2026-12-23T06:00:00Z',
@@ -110,7 +111,7 @@ describe('student announcement and event loaders', () => {
         scope: 'department',
         title: 'Other department notice',
         body: 'Not for me.',
-        author_role: 'committee',
+        author_role: 'hod',
         faculty_id: facultyId,
         department_id: otherDepartmentId,
         created_at: '2026-12-23T05:00:00Z',
@@ -135,7 +136,7 @@ describe('student announcement and event loaders', () => {
       return item.author;
     })).toEqual([
       'School administration',
-      'Dean',
+      'Faculty administration',
       'Head of Department',
     ]);
     expect(callUrl(0).searchParams.get('school_id')).toBe(`eq.${schoolId}`);
@@ -149,7 +150,7 @@ describe('student announcement and event loaders', () => {
         title: 'Faculty event',
         description: '  Description  ',
         venue: '  Main Hall ',
-        author_role: 'dean',
+        author_role: 'faculty',
         starts_at: '2026-12-24T10:00:00+01:00',
         ends_at: null,
         faculty_id: facultyId,
@@ -178,7 +179,7 @@ describe('student announcement and event loaders', () => {
         title: 'Other event',
         description: 'Hidden',
         venue: 'Elsewhere',
-        author_role: 'committee',
+        author_role: 'hod',
         starts_at: '2026-12-26T10:00:00+01:00',
         ends_at: null,
         faculty_id: facultyId,
@@ -203,7 +204,7 @@ describe('student announcement and event loaders', () => {
         locationType: 'none',
         campusLocationName: '',
         outsideLocation: '',
-        author: 'Dean',
+        author: 'Faculty administration',
         startsAt: '2026-12-24T10:00:00+01:00',
         endsAt: null,
       },

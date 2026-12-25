@@ -29,13 +29,13 @@ export default function AdminPreviewPage() {
               </Link>
             </li>
             <li>
-              <Link className="admin-login-submit" href="/admin/dean">
-                Dean
+              <Link className="admin-login-submit" href="/admin/faculty">
+                Faculty
               </Link>
             </li>
             <li>
               <Link className="admin-login-submit" href="/admin/department">
-                Department HOD / committee
+                Department HOD
               </Link>
             </li>
             <li>

@@ -55,6 +55,7 @@ function sessionFor() {
       level: 300,
       mustChangePassword: false,
       provider: 'supabase',
+      enrollmentStatus: 'accepted',
     },
     redirectTo: '/home',
   };

@@ -143,7 +143,9 @@ export function ForgotPasswordForm() {
           </p>
         ) : null}
         <p className="auth-form-note">
-          Remembered your password? <Link href="/login">Sign in</Link>
+          Remembered your password? <Link href="/login">Student sign in</Link>
+          {' or '}
+          <Link href="/meh/login">admin sign in</Link>
         </p>
       </section>
     </main>

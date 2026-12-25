@@ -1,7 +1,8 @@
 # Auth Email Setup (Supabase Hook + EmailJS)
 
-How verification and password-reset emails are sent, the local template file,
-and the settings that keep them in the primary inbox instead of spam.
+How verification, password-reset and newsletter emails are sent, the local
+template file, and the settings that keep them in the primary inbox instead of
+spam.
 
 ## How the flow works
 
@@ -31,6 +32,7 @@ Set these server-only variables in `apps/web/.env` and on the hosting project:
 ```text
 EMAILJS_SERVICE_ID=
 EMAILJS_TEMPLATE_ID=
+EMAILJS_NEWSLETTER_TEMPLATE_ID=
 EMAILJS_PUBLIC_KEY=
 EMAILJS_PRIVATE_KEY=
 SITE_URL=https://your-production-domain
@@ -49,6 +51,29 @@ SEND_EMAIL_HOOK_SECRET=v1,whsec_...
   preheader: `Use your one-time code or secure link to continue in Catlas.`
 - Set `SITE_URL` to the deployed HTTPS origin. Local development falls back to
   the request origin when it is empty.
+
+## Newsletter template
+
+Newsletter emails use a separate EmailJS template selected by
+`EMAILJS_NEWSLETTER_TEMPLATE_ID` and the same service, public key and private
+key. It is used for double opt-in confirmations from `POST /api/newsletter` and
+for founder sends to confirmed subscribers. Template variables:
+
+- `to_email`
+- `email_title`
+- `email_subject`
+- `email_preview`
+- `email_body`
+- `action_link` (confirmation or unsubscribe URL)
+- `action_label`
+- `footer_text`
+- `cover_image_url` (optional founder-uploaded Cloudinary cover)
+
+Confirmation links open `/api/newsletter/confirm?token=...` and unsubscribe
+links in every newsletter open `/api/newsletter/unsubscribe?token=...`; both
+redirect to `/newsletter/confirmed` or `/newsletter/unsubscribed` result pages.
+Custom sender-domain, SPF, DKIM and DMARC work is deferred; use the EmailJS
+account's sender settings for now.
 
 ## Supabase configuration
 

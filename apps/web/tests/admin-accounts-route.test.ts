@@ -24,26 +24,44 @@ vi.mock('@/lib/audit/server', () => {
 
 import {
   GET, POST,
-} from '@/app/api/founder/accounts/route';
+} from '@/app/api/admin/accounts/route';
 
 const fetchMock = vi.fn();
+const schoolId = '11111111-1111-4111-8111-111111111111';
+const otherSchoolId = '99999999-9999-4999-8999-999999999999';
+const facultyId = '22222222-2222-4222-8222-222222222222';
+const departmentId = '33333333-3333-4333-8333-333333333333';
 
-function founderSession() {
+function sessionFor(overrides: Record<string, unknown> = {
+}) {
   return {
     user: {
-      id: 'founder-1',
-      email: 'founder@example.com',
-      role: 'founder',
+      id: 'parent-1',
+      email: 'parent@example.com',
+      name: 'Parent User',
+      firstName: 'Parent',
+      surname: 'User',
+      phone: '',
+      avatarUrl: '',
+      school: 'Test School',
       schoolId: null,
-      mustChangePassword: false,
+      faculty: '',
+      facultyId: null,
+      department: '',
+      departmentId: null,
+      level: null,
+      role: 'founder',
       provider: 'supabase',
+      mustChangePassword: false,
+      enrollmentStatus: null,
+      ...overrides,
     },
     redirectTo: '/admin/founder',
   };
 }
 
 function createRequest(body: unknown) {
-  return new Request('https://mycatlas.vercel.app/api/founder/accounts', {
+  return new Request('https://mycatlas.vercel.app/api/admin/accounts', {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
@@ -52,16 +70,16 @@ function createRequest(body: unknown) {
   });
 }
 
-const validBody = {
+const schoolAccountBody = {
   firstName: 'Ada',
   surname: 'Obi',
   phone: '+2348000000000',
-  email: 'ada.admin@example.com',
-  role: 'class_governor',
-  schoolId: '11111111-1111-4111-8111-111111111111',
-  facultyId: '22222222-2222-4222-8222-222222222222',
-  departmentId: '33333333-3333-4333-8333-333333333333',
-  level: 300,
+  email: 'ada.school@example.com',
+  role: 'school',
+  schoolId,
+  facultyId: null,
+  departmentId: null,
+  level: null,
 };
 
 function defaultFetch(input: string | URL, init?: RequestInit) {
@@ -71,7 +89,7 @@ function defaultFetch(input: string | URL, init?: RequestInit) {
   if (url.pathname === '/rest/v1/schools') {
     return Promise.resolve(Response.json([
       {
-        id: '11111111-1111-4111-8111-111111111111',
+        id: schoolId,
       },
     ]));
   }
@@ -79,7 +97,7 @@ function defaultFetch(input: string | URL, init?: RequestInit) {
   if (url.pathname === '/rest/v1/faculties') {
     return Promise.resolve(Response.json([
       {
-        id: '22222222-2222-4222-8222-222222222222',
+        id: facultyId,
       },
     ]));
   }
@@ -87,7 +105,7 @@ function defaultFetch(input: string | URL, init?: RequestInit) {
   if (url.pathname === '/rest/v1/departments') {
     return Promise.resolve(Response.json([
       {
-        id: '33333333-3333-4333-8333-333333333333',
+        id: departmentId,
       },
     ]));
   }
@@ -104,7 +122,10 @@ function defaultFetch(input: string | URL, init?: RequestInit) {
     }));
   }
 
-  if (url.pathname.startsWith('/auth/v1/admin/users/') && method === 'DELETE') {
+  if (
+    url.pathname.startsWith('/auth/v1/admin/users/')
+    && method === 'DELETE'
+  ) {
     return Promise.resolve(new Response(null, {
       status: 200,
     }));
@@ -117,7 +138,7 @@ function defaultFetch(input: string | URL, init?: RequestInit) {
 
 beforeEach(() => {
   mocks.getSession.mockReset();
-  mocks.getSession.mockResolvedValue(founderSession());
+  mocks.getSession.mockResolvedValue(sessionFor());
   mocks.writeAuditEntry.mockReset();
   mocks.writeAuditEntry.mockResolvedValue(true);
   fetchMock.mockReset();
@@ -129,43 +150,43 @@ beforeEach(() => {
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 });
 
-describe('founder accounts route', () => {
-  it('rejects listing for a non-founder', async () => {
-    mocks.getSession.mockResolvedValue({
-      user: {
-        id: 'school-1',
-        role: 'school',
-        mustChangePassword: false,
-        provider: 'supabase',
-      },
-      redirectTo: '/admin/school',
-    });
+describe('admin accounts route', () => {
+  it('rejects accounts whose role cannot manage dashboard accounts', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      id: 'student-1',
+      role: 'student',
+      schoolId,
+    }));
     const response = await GET();
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
 
     expect(response.status).toBe(403);
+    expect(body.error.code).toBe('FORBIDDEN');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('lists dashboard accounts without students', async () => {
+  it('lists only School accounts for the founder', async () => {
     fetchMock.mockResolvedValueOnce(Response.json([
       {
         id: 'account-1',
-        role: 'dean',
+        role: 'school',
         first_name: 'Ada',
         surname: 'Obi',
         phone: '+2348000000000',
         level: null,
-        school_id: '11111111-1111-4111-8111-111111111111',
-        faculty_id: '22222222-2222-4222-8222-222222222222',
+        school_id: schoolId,
+        faculty_id: null,
         department_id: null,
         must_change_password: false,
         created_at: '2026-01-01T00:00:00.000Z',
         schools: {
           name: 'Demo University',
         },
-        faculties: {
-          name: 'Engineering',
-        },
+        faculties: null,
         departments: null,
       },
     ]));
@@ -174,7 +195,9 @@ describe('founder accounts route', () => {
       accounts: Array<{
         name: string;
         role: string;
+        school: string;
         faculty: string;
+        department: string;
       }>;
     };
     const [url] = fetchMock.mock.calls[0] as [string];
@@ -183,74 +206,65 @@ describe('founder accounts route', () => {
     expect(body.accounts).toEqual([
       {
         id: 'account-1',
-        role: 'dean',
+        role: 'school',
         firstName: 'Ada',
         surname: 'Obi',
         name: 'Ada Obi',
         phone: '+2348000000000',
         level: null,
-        schoolId: '11111111-1111-4111-8111-111111111111',
+        schoolId,
         school: 'Demo University',
-        facultyId: '22222222-2222-4222-8222-222222222222',
-        faculty: 'Engineering',
+        facultyId: null,
+        faculty: '',
         departmentId: null,
         department: '',
         mustChangePassword: false,
         createdAt: '2026-01-01T00:00:00.000Z',
       },
     ]);
-    expect(new URL(url).searchParams.get('role')).toBe('neq.student');
+    expect(new URL(url).searchParams.get('role')).toBe('eq.school');
+    expect(new URL(url).searchParams.has('school_id')).toBe(false);
   });
 
-  it('rejects a role with invalid scope details', async () => {
-    const response = await POST(createRequest({
-      ...validBody,
+  it('lists Faculty accounts scoped to the School school', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      id: 'school-admin-1',
       role: 'school',
+      schoolId,
     }));
+    fetchMock.mockResolvedValueOnce(Response.json([]));
+    const response = await GET();
+    const [url] = fetchMock.mock.calls[0] as [string];
+    const params = new URL(url).searchParams;
 
-    expect(response.status).toBe(400);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(params.get('role')).toBe('eq.faculty');
+    expect(params.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(params.has('faculty_id')).toBe(false);
   });
 
-  it('rejects a department account without a department', async () => {
+  it('rejects a dashboard account role the parent cannot create', async () => {
     const response = await POST(createRequest({
-      ...validBody,
-      role: 'hod',
-      departmentId: null,
-      level: null,
+      ...schoolAccountBody,
+      role: 'faculty',
+      facultyId,
     }));
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(403);
+    expect(body.error.code).toBe('FORBIDDEN_ROLE');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('rejects a department that is not inside the chosen school', async () => {
-    fetchMock.mockImplementation((input: string | URL, init?: RequestInit) => {
-      const url = new URL(String(input));
-
-      if (url.pathname === '/rest/v1/schools') {
-        return Promise.resolve(Response.json([
-          {
-            id: '11111111-1111-4111-8111-111111111111',
-          },
-        ]));
-      }
-
-      if (url.pathname === '/rest/v1/faculties') {
-        return Promise.resolve(Response.json([
-          {
-            id: '22222222-2222-4222-8222-222222222222',
-          },
-        ]));
-      }
-
-      if (url.pathname === '/rest/v1/departments') {
-        return Promise.resolve(Response.json([]));
-      }
-
-      return defaultFetch(input, init);
-    });
-    const response = await POST(createRequest(validBody));
+  it('rejects extra scope details for a School account', async () => {
+    const response = await POST(createRequest({
+      ...schoolAccountBody,
+      facultyId,
+    }));
     const body = (await response.json()) as {
       error: {
         code: string;
@@ -259,11 +273,67 @@ describe('founder accounts route', () => {
 
     expect(response.status).toBe(400);
     expect(body.error.code).toBe('INVALID_SCOPE');
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('creates the account with a one-time temporary password', async () => {
-    const response = await POST(createRequest(validBody));
+  it('rejects a School trying to create accounts in another school', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      id: 'school-admin-1',
+      role: 'school',
+      schoolId,
+    }));
+    const response = await POST(createRequest({
+      ...schoolAccountBody,
+      role: 'faculty',
+      email: 'ada.faculty@example.com',
+      schoolId: otherSchoolId,
+      facultyId,
+    }));
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+
+    expect(response.status).toBe(403);
+    expect(body.error.code).toBe('FORBIDDEN_SCOPE');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects a Faculty account in an unavailable faculty', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      id: 'school-admin-1',
+      role: 'school',
+      schoolId,
+    }));
+    fetchMock.mockImplementation((input: string | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+
+      if (url.pathname === '/rest/v1/faculties') {
+        return Promise.resolve(Response.json([]));
+      }
+
+      return defaultFetch(input, init);
+    });
+    const response = await POST(createRequest({
+      ...schoolAccountBody,
+      role: 'faculty',
+      email: 'ada.faculty@example.com',
+      facultyId,
+    }));
+    const body = (await response.json()) as {
+      error: {
+        code: string;
+      };
+    };
+
+    expect(response.status).toBe(400);
+    expect(body.error.code).toBe('INVALID_SCOPE');
+    expect(mocks.writeAuditEntry).not.toHaveBeenCalled();
+  });
+
+  it('creates a School account with a one-time temporary password', async () => {
+    const response = await POST(createRequest(schoolAccountBody));
     const body = (await response.json()) as {
       temporaryPassword: string;
       account: {
@@ -275,7 +345,7 @@ describe('founder accounts route', () => {
 
     expect(response.status).toBe(201);
     expect(body.account.id).toBe('new-user-1');
-    expect(body.account.role).toBe('class_governor');
+    expect(body.account.role).toBe('school');
     expect(body.account.mustChangePassword).toBe(true);
     expect(body.temporaryPassword.length).toBeGreaterThanOrEqual(16);
 
@@ -295,7 +365,7 @@ describe('founder accounts route', () => {
       };
     };
 
-    expect(createBody.email).toBe('ada.admin@example.com');
+    expect(createBody.email).toBe('ada.school@example.com');
     expect(createBody.password).toBe(body.temporaryPassword);
     expect(createBody.email_confirm).toBe(true);
     expect(createBody.user_metadata.account_type).toBe('admin');
@@ -314,25 +384,65 @@ describe('founder accounts route', () => {
 
     expect(profileBody).toEqual({
       id: 'new-user-1',
-      school_id: '11111111-1111-4111-8111-111111111111',
-      faculty_id: '22222222-2222-4222-8222-222222222222',
-      department_id: '33333333-3333-4333-8333-333333333333',
-      role: 'class_governor',
+      school_id: schoolId,
+      faculty_id: null,
+      department_id: null,
+      role: 'school',
       surname: 'Obi',
       first_name: 'Ada',
       phone: '+2348000000000',
-      level: 300,
+      level: null,
       must_change_password: true,
+      enrollment_status: 'accepted',
     });
     expect(profileBody).not.toHaveProperty('password');
 
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
       category: 'admin_action',
-      schoolId: '11111111-1111-4111-8111-111111111111',
+      schoolId,
       actorRole: 'founder',
-      actorId: 'founder-1',
+      actorId: 'parent-1',
       action: 'account.created',
-      summary: 'Created dashboard account with role class_governor',
+      summary: 'Created dashboard account with role school',
+    });
+  });
+
+  it('lets an HOD create a class governor at a level', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      id: 'hod-1',
+      role: 'hod',
+      schoolId,
+      facultyId,
+      departmentId,
+    }));
+    const response = await POST(createRequest({
+      ...schoolAccountBody,
+      role: 'class_governor',
+      email: 'governor@example.com',
+      schoolId: null,
+      facultyId: null,
+      departmentId: null,
+      level: 300,
+    }));
+
+    expect(response.status).toBe(201);
+
+    const profileCall = fetchMock.mock.calls.find(([input]) => {
+      return new URL(String(input)).pathname === '/rest/v1/profiles';
+    });
+    const profileBody = JSON.parse(
+      (profileCall?.[1] as {
+        body: string
+      }).body,
+    ) as Record<string, unknown>;
+
+    expect(profileBody).toMatchObject({
+      school_id: schoolId,
+      faculty_id: facultyId,
+      department_id: departmentId,
+      role: 'class_governor',
+      level: 300,
+      enrollment_status: 'accepted',
     });
   });
 
@@ -351,7 +461,7 @@ describe('founder accounts route', () => {
 
       return defaultFetch(input, init);
     });
-    const response = await POST(createRequest(validBody));
+    const response = await POST(createRequest(schoolAccountBody));
     const body = (await response.json()) as {
       error: {
         code: string;
@@ -378,7 +488,7 @@ describe('founder accounts route', () => {
 
       return defaultFetch(input, init);
     });
-    const response = await POST(createRequest(validBody));
+    const response = await POST(createRequest(schoolAccountBody));
 
     expect(response.status).toBe(502);
 

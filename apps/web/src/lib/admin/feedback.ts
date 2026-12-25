@@ -93,9 +93,8 @@ export function resolveFeedbackScope(
 ): ScopeResult<FeedbackScope> {
   const allowedRoles = [
     'school',
-    'dean',
+    'faculty',
     'hod',
-    'committee',
   ];
 
   if (!allowedRoles.includes(user.role)) {
@@ -136,7 +135,7 @@ export function resolveFeedbackScope(
     };
   }
 
-  if (user.role === 'dean') {
+  if (user.role === 'faculty') {
     return {
       ok: true,
       scope: {

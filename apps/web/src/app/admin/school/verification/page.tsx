@@ -1,7 +1,16 @@
 import {
-  RoutePlaceholder,
-} from '@/components/layout/route-placeholder';
+  EnrollmentReview,
+} from '@/components/admin/enrollment-review';
+import {
+  requireAdminPage,
+} from '@/lib/auth/guard';
 
-export default function PlaceholderPage() {
-  return <RoutePlaceholder title="Verification" />;
+export const dynamic = 'force-dynamic';
+
+export default async function SchoolEnrollmentReviewPage() {
+  const {
+    previewMode,
+  } = await requireAdminPage(['school']);
+
+  return <EnrollmentReview previewMode={previewMode} />;
 }

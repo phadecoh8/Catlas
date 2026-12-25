@@ -1,23 +1,21 @@
 const DASHBOARD_BY_ROLE: Record<string, string> = {
   founder: '/admin/founder',
   school: '/admin/school',
-  dean: '/admin/dean',
+  faculty: '/admin/faculty',
   hod: '/admin/department',
-  committee: '/admin/department',
-  department_committee: '/admin/department',
-  governor: '/admin/governor',
   class_governor: '/admin/governor',
   student: '/home',
 };
 
 export const DEPARTMENT_ROLES = [
   'hod',
-  'committee',
 ] as const;
 
 export const GOVERNOR_ROLES = [
   'class_governor',
 ] as const;
+
+export type EnrollmentStatus = 'pending' | 'accepted' | 'declined';
 
 export type AuthUser = {
   id: string;
@@ -37,6 +35,7 @@ export type AuthUser = {
   role: string;
   provider: 'supabase';
   mustChangePassword: boolean;
+  enrollmentStatus: EnrollmentStatus | null;
 };
 
 export type ActiveSession = {
@@ -58,8 +57,12 @@ export function normalizeRole(role: string): string {
     return 'class_governor';
   }
 
-  if (value === 'department_committee') {
-    return 'committee';
+  if (value === 'dean') {
+    return 'faculty';
+  }
+
+  if (value === 'committee' || value === 'department_committee') {
+    return 'hod';
   }
 
   return value;

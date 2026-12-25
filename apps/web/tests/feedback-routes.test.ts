@@ -75,6 +75,7 @@ function studentSession(overrides: Record<string, unknown> = {
       role: 'student',
       provider: 'supabase',
       mustChangePassword: false,
+      enrollmentStatus: 'accepted',
       ...overrides,
     },
     redirectTo: '/home',
@@ -333,11 +334,11 @@ describe('dashboard feedback lists', () => {
     expect(query.get('select')).not.toContain('matric_no');
   });
 
-  it('scopes Dean feedback to the faculty without a department filter', async () => {
+  it('scopes Faculty feedback to the faculty without a department filter', async () => {
     mocks.getSession.mockResolvedValue(staffSession({
-      role: 'dean',
+      role: 'faculty',
       departmentId: null,
-      redirectTo: '/admin/dean',
+      redirectTo: '/admin/faculty',
     }));
     fetchMock.mockResolvedValueOnce(Response.json([]));
     const response = await getAdminFeedback();

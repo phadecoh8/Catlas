@@ -26,50 +26,58 @@ get guided there on a live 2D map.
 - **Inside buildings.** Offices and rooms are mapped by hand, first as a
   directory (building, floor, rooms), later as floor plans if schools provide
   them.
-- **Class updates and assignments.** Class governors post class time and
-  venue(which will have the map direction pinned to the class details), and
-  where and when to submit assignments. Students see only what matches their
-  department and level and students are also notified of class updates in-app
-  and by email.
+- **Class updates and assignments.** Class governors post class time and venue
+  (which will have the map direction pinned to the class details), and where and
+  when to submit assignments. Students see only what matches their department
+  and level and are notified of class updates in-app.
 - **Next class button.** The homepage shows your next class with a button that
   opens the map to its venue.
 - **Class changes.** Governors mark classes cancelled or moved, and students are
-  notified in-app and by email.
-- **Announcements and events.** Posted by committees, HODs, Deans and the School
-  Admin for their own scope.
+  notified in-app.
+- **Announcements and events.** Posted by HODs, Faculty and the School Admin for
+  their own scope.
 - **Report a problem and feedback.** Flag a wrong location, photo or office
   detail, or an app bug. Send feedback to your school.
+- **Enrollment review.** The School dashboard uploads a student-list CSV and
+  reviews pending, accepted or declined signups. Matching student-list details
+  auto-accept students on signup or upload.
+- **Newsletter.** Visitors subscribe from the landing footer with double opt-in
+  through EmailJS and Supabase; the founder writes, previews and sends
+  newsletters to confirmed subscribers with unsubscribe links.
 - **Low data mode.** Small images, no animations and the map loads on tap, for
   slow connections.
 - **Catlas AI assistant.** Answers questions, teaches new users how to use the
   site, and knows what Catlas is.
 - **Cat messages.** A crying cat for errors, a happy cat for arrival, account
   created and email verified, and a cat on the 404 and empty screens.
-- **Extras:** bookmarks ("most bookmarked" ranking), in-app and email
-  notifications, dark mode.
+- **Extras:** bookmarks ("most bookmarked" ranking), in-app notifications, dark
+  mode.
 
 ## Who uses it
 
-| User              | Login              | Access                                                                                                                                                         |
-| ----------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fresher           | Email and password | Full campus. Green "not fully verified" badge until a matric number is added                                                                                   |
-| Student           | Email and password | Full campus. Blue "fully verified" badge                                                                                                                       |
-| Class governor    | Personal login     | Posts classes and assignments; sees students in own department and level                                                                                       |
-| HOD and committee | Personal login     | Sees students in own department, one section per level; posts department announcements and events; cannot post classes                                         |
-| Dean              | Personal login     | Sees students of every department in the faculty; posts faculty announcements and events                                                                       |
-| School Admin      | Personal login     | Sees the whole school; sets session dates; manages the school's locations and buildings; bulk CSV uploads; posts school-wide announcements and events          |
-| Founder           | Personal login     | Sees all schools and user counts per school; creates dashboard accounts; adds faculties and departments during the demo; corrects a student's level when asked |
+| User           | Login              | Access                                                                                                                                                                                                            |
+| -------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fresher        | Email and password | Full campus. Green "not fully verified" badge until a matric number is added                                                                                                                                      |
+| Student        | Email and password | Full campus. Blue "fully verified" badge                                                                                                                                                                          |
+| Class governor | Personal login     | Created by HOD. Posts classes and assignments; sees students in own department and level                                                                                                                          |
+| HOD            | Personal login     | Created by Faculty. Sees students in own department, one section per level; posts department announcements and events; cannot post classes; creates governors                                                     |
+| Faculty        | Personal login     | Created by School. Sees students of every department in the faculty; posts faculty announcements and events; creates HOD accounts                                                                                 |
+| School Admin   | Personal login     | Created by Founder. Sees the whole school; reviews enrollment; sets session dates; manages school locations and buildings; bulk CSV uploads; posts school-wide announcements and events; creates Faculty accounts |
+| Founder        | Personal login     | Sees all schools and user counts per school; creates School accounts; adds faculties and departments during the demo; corrects a student's level when asked                                                       |
 
 Every user picks their **school** at login and lands in that school's own space.
 New users verify their email with a 6 to 10 digit code and a one-click link sent
-through EmailJS (Supabase Send Email Hook). Auth emails use EmailJS for now;
-notices are not built yet. Dashboard accounts (School Admin, Dean, HOD,
-committee, governor) are created by the founder and handed over with a one-time
-temporary password that must be changed at first login.
+through EmailJS (Supabase Send Email Hook). Dashboard accounts follow the
+hierarchy Founder, School, Faculty, HOD, class governor: each parent dashboard
+creates only accounts below it and hands over a one-time temporary password that
+must be changed at first login. Dashboard roles can change their password from
+their account page and use forgot password from `/meh/login`.
 
-**Student enrollment verification:** deferred for now. Email verification
-confirms control of the email address, and a verified student goes straight to
-their student home page. School review of signups can be added back later.
+**Student enrollment review:** email verification confirms control of the email
+address. The School dashboard uploads a student-list CSV; matching signups or
+pending profiles are auto-accepted. Other students stay pending and are held at
+`/enrollment-status` until the School accepts or declines them. Pending and
+declined students cannot enter the student app.
 
 ## Academic session
 
@@ -88,19 +96,23 @@ their student home page. School review of signups can be added back later.
 
 - **Landing page:** a white and blue, map-centered introduction with an animated
   2D walking route, place-search preview, Search/See inside/Find your way steps,
-  building details, class updates, visitor access, FAQ, and waitlist links at
-  `/join`.
-- **Login:** email address and password, email verification, password reset and
-  admin entry at `/meh/login`. School selection, JAMB Reg. No and matric number
-  are sign-up and enrollment details, not login names
+  building details, class updates, visitor access, FAQ, waitlist links at
+  `/join`, and newsletter signup in the footer.
+- **Legal pages:** `/privacy-policy` and `/terms-of-service`, plus
+  `/settings/privacy-policy` and `/settings/terms-of-service`, render the shared
+  privacy policy and terms content.
+- **Login:** email address and password, email verification, forgot password,
+  forced password change, and admin entry at `/meh/login`. School selection,
+  JAMB Reg. No and matric number are sign-up and enrollment details, not login
+  names.
 - **App pages:** a shared Catlas logo header with a time-of-day greeting and the
   signed-in user's surname, notifications, theme control and an Account profile
   button; a shared footer with Home, Search, Classroom, Settings and Catline.
   Home shows real events, announcements, saved places and the session school
   name beside the location pin.
-- **Admin content:** School, Dean, Department/HOD/Committee and Class Governor
+- **Admin content:** School, Faculty, Department/HOD and Class Governor
   dashboards post persisted announcements, events, class updates and assignments
-  within their own scope. Announced items respect the school session lock and
+  within their own scope. Posted items respect the school session lock, and
   Cloudinary-backed account photos are editable from Account.
 - **Homepage:** Near me, Central Library, Labs by faculty and Saved shortcuts;
   Events and Announcements sections. Near me searches nearby campus buildings
@@ -109,51 +121,56 @@ their student home page. School review of signups can be added back later.
   Gemini API connection will be added later
 - **Search:** category filter chips (most bookmarked, mini mart, and so on), in
   the style of Spotify's search page
-- **Classroom:** classe details and assignments for the user's department and
+- **Classroom:** class details and assignments for the user's department and
   level
 - **Settings:** Account (photo, surname and first name, school, department,
-  delete account), Feedback (to the founder dashboard), privacy policy, terms of
-  service, low data mode, Log out. Catlas does not use usernames.
-- **Admin dashboards:** Supabase Auth sign-in for every role at `/meh/login`;
-  the founder creates dashboard accounts with a one-time temporary password that
-  must be changed at first login, and reviews waitlist entries, school counts
-  and accounts from the founder dashboard. Scoped student lists are available to
-  class governors, HODs and committees, Deans and the School.
+  password change, delete account), Feedback (to the dashboard scopes), privacy
+  policy, terms of service, low data mode, Log out. Catlas does not use
+  usernames.
+- **Admin dashboards:** Supabase Auth sign-in for every role at `/meh/login`,
+  forgot-password access and a dedicated admin password page. The Founder
+  creates School accounts; School creates Faculty accounts; Faculty creates HOD
+  accounts; HOD creates class governor accounts. Each new account gets a
+  one-time temporary password that must be changed at first login. Scoped
+  student lists are available to class governors, HODs, Faculty and School. The
+  School dashboard also reviews enrollment and uploads student-list CSVs; the
+  Founder dashboard lists subscribers and sends newsletters to confirmed
+  subscribers.
 
 ## Pilot scope
 
 - **Faculty of Engineering:** Mechanical Engineering, Material Engineering
 - **Faculty of CIESA:** Mechatronics Engineering, Computer Engineering
 
-The founder adds faculties and departments during the demo; later deans do it.
-More departments (Civil, Agriculture and Bio material, Electrical, Systems
-Engineering) come later.
+The founder adds faculties and departments during the demo; later Faculty
+dashboards add departments to their faculty. More departments (Civil,
+Agriculture and Bio material, Electrical, Systems Engineering) come later.
 
 **Demo and test run:** the founder's own department is the demo, with fake demo
 accounts for every role. The founder supplies the building names, photos and
 information. Demo accounts are deleted before launch.
 
-**Future versions:** a Staff role, dean-managed departments, floor-plan indoor
-maps, offline campus paths, and payments.
+**Future versions:** Faculty-managed departments, floor-plan indoor maps,
+offline campus paths, email notifications (EmailJS limits), and payments.
 
 ## Tech stack
 
-| Layer               | Choice                                                                                          |
-| ------------------- | ----------------------------------------------------------------------------------------------- |
-| Language            | TypeScript, python                                                                              |
-| Frontend            | Next.js, Tailwind CSS, shadcn/ui                                                                |
-| Icons and animation | lucide-react, Motion                                                                            |
-| Backend             | Node.js + Express                                                                               |
-| Database            | PostgreSQL with Drizzle ORM for the app; Supabase PostgreSQL for the separate waitlist database |
-| Auth                | Supabase Auth for students and all admin roles; Express owns business rules and scope checks    |
-| Email               | EmailJS (free plan for now; auth emails via Supabase Send Email Hook)                           |
-| Images              | Cloudinary                                                                                      |
-| AI assistant        | Gemini API, free tier to start (graduation advice, customer service, onboarding)                |
-| Maps and routing    | OpenStreetMap tiles (Leaflet) with OSRM or OpenRouteService walking routes (2D only)            |
-| Package manager     | pnpm                                                                                            |
-| Quality             | ESLint with Stylistic rules (formats code), Prettier (non-code files), Conventional Commits     |
-| CI and security     | GitHub Actions (secret scanning, dependency checks, CodeQL, ZAP)                                |
-| Hosting             | Phase 1: Vercel (frontend and backend) with a managed Postgres; move up later when funded       |
+| Layer               | Choice                                                                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Language            | TypeScript, python                                                                                                                 |
+| Frontend            | Next.js, Tailwind CSS, shadcn/ui                                                                                                   |
+| Icons and animation | lucide-react, Motion                                                                                                               |
+| Backend             | Node.js + Express                                                                                                                  |
+| Database            | PostgreSQL with Drizzle ORM for the app; Supabase PostgreSQL for the separate waitlist database                                    |
+| Auth                | Supabase Auth for students and all admin roles; Next.js route handlers own business rules and scope checks until Express is set up |
+| Email               | EmailJS (free plan for now; auth emails via Supabase Send Email Hook and newsletter template)                                      |
+| Images              | Cloudinary                                                                                                                         |
+| AI assistant        | Gemini API, free tier to start (graduation advice, customer service, onboarding)                                                   |
+| Maps and routing    | OpenStreetMap tiles (Leaflet) with OSRM or OpenRouteService walking routes (2D only)                                               |
+| Package manager     | pnpm                                                                                                                               |
+| Quality             | ESLint with Stylistic rules (formats code), Prettier (non-code files), Conventional Commits                                        |
+| CI and security     | GitHub Actions (secret scanning, dependency checks, CodeQL, ZAP)                                                                   |
+| Hosting             | Phase 1: Vercel (frontend and backend) with a managed Postgres; move up later when funded                                          |
 
 ## Design
 
@@ -224,20 +241,24 @@ pnpm --filter @catlas/api db:migrate
 pnpm dev
 ```
 
-Create a Supabase project for auth, profiles and the waitlist, then run
-`apps/web/supabase/schema.sql` in its SQL editor. Existing projects run
-`apps/web/supabase/school-content-migration.sql` to rename the School role and
-add the content/bookmark tables. Create demo accounts in Supabase Auth for the
-founder and every admin role, then add a matching `profiles` row for each one
-with its role, surname and first name. Set `FOUNDER_EMAIL` to the founder
-account's email. Add the Supabase project URL, publishable key and secret key to
-`apps/web/.env`. Keep the secret key private. The legacy anon and service-role
-keys are supported as fallbacks. All passwords are managed by Supabase Auth and
-must not be committed to the repository.
+Create a Supabase project for auth, profiles, enrollment, newsletter and the
+waitlist, then run `apps/web/supabase/schema.sql` in its SQL editor. Existing
+projects run `apps/web/supabase/school-content-migration.sql`,
+`feedback-migration.sql`, `student-features-migration.sql`,
+`notification-dismissals-migration.sql`,
+`role-hierarchy-enrollment-migration.sql` and `newsletter-migration.sql` as
+needed. Create the founder Auth user in Supabase Auth and add its founder
+`profiles` row, then sign in at `/meh/login`; the founder creates School
+accounts from `/admin/founder/accounts`, School creates Faculty accounts,
+Faculty creates HOD accounts, and HOD creates class governor accounts. Set
+`FOUNDER_EMAIL` to the founder account's email. Add the Supabase project URL,
+publishable key and secret key to `apps/web/.env`. Keep the secret key private.
+The legacy anon and service-role keys are supported as fallbacks. All passwords
+are managed by Supabase Auth and must not be committed to the repository.
 
 The waitlist form includes name, school, faculty, department, level, email, and
-required privacy consent. Keep it off a public deployment until the privacy
-policy is written and live.
+required privacy consent. The privacy policy and terms of service pages are
+live; owner and legal review is still recommended before launch.
 
 ## Environment variables
 
@@ -276,6 +297,7 @@ SUPABASE_SERVICE_ROLE_KEY=
 FOUNDER_EMAIL=
 EMAILJS_SERVICE_ID=
 EMAILJS_TEMPLATE_ID=
+EMAILJS_NEWSLETTER_TEMPLATE_ID=
 EMAILJS_PUBLIC_KEY=
 EMAILJS_PRIVATE_KEY=
 SEND_EMAIL_HOOK_SECRET=
@@ -284,7 +306,9 @@ SEND_EMAIL_HOOK_SECRET=
 The base OpenStreetMap tiles need no key. Set `NEXT_PUBLIC_OSM_TILE_URL` only
 when you move to a tile provider or self-host. The routing key
 (`OPENROUTE_SERVICE_API_KEY`) stays server-side. Restrict any tile-provider key
-to the Catlas domains.
+to the Catlas domains. EmailJS uses `EMAILJS_TEMPLATE_ID` for auth emails and
+`EMAILJS_NEWSLETTER_TEMPLATE_ID` for newsletter confirmation and founder sends;
+custom sender-domain, SPF, DKIM and DMARC work is deferred.
 
 ## Security
 

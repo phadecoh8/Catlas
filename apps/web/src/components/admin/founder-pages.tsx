@@ -20,6 +20,9 @@ import {
   FounderFeedbackList,
 } from '@/components/admin/feedback-list';
 import {
+  NewsletterSubscribers,
+} from '@/components/admin/newsletter-subscribers';
+import {
   FounderReportsList,
 } from '@/components/admin/report-list';
 
@@ -508,15 +511,7 @@ export function FounderAuditLogPage({
 export function FounderNewsletterPage({
   previewMode,
 }: PreviewProps) {
-  return (
-    <CollectionPage
-      columns={['Email', 'Status', 'Subscribed', 'Confirmed']}
-      description="View newsletter subscribers and their double opt-in status."
-      emptyMessage="Newsletter subscribers will appear here when the subscriber data source is connected."
-      previewMode={previewMode}
-      title="Newsletter subscribers"
-    />
-  );
+  return <NewsletterSubscribers previewMode={previewMode} />;
 }
 
 function CollectionPage({

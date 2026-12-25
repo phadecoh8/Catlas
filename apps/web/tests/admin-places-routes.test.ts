@@ -231,7 +231,7 @@ describe('admin buildings and locations access', () => {
 
   it('rejects roles other than the School', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
-      role: 'dean',
+      role: 'faculty',
     }));
     const response = await getBuildings();
     const body = (await response.json()) as {
@@ -1019,7 +1019,7 @@ describe('admin upload signing route', () => {
   it('rejects roles other than the School', async () => {
     enableCloudinary();
     mocks.getSession.mockResolvedValue(sessionFor({
-      role: 'dean',
+      role: 'faculty',
     }));
     const response = await signUpload(jsonRequest(
       'https://mycatlas.vercel.app/api/admin/uploads/sign',
@@ -1082,7 +1082,7 @@ describe('admin upload signing route', () => {
   it('signs event banners for content posters in the school folder', async () => {
     enableCloudinary();
     mocks.getSession.mockResolvedValue(sessionFor({
-      role: 'dean',
+      role: 'faculty',
       facultyId: buildingId,
     }));
     fetchMock.mockResolvedValueOnce(Response.json([

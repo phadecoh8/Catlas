@@ -7,7 +7,7 @@ export default async function DepartmentAdminLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  await requireAdminPage(['hod', 'committee']);
+  await requireAdminPage(['hod']);
 
   return children;
 }

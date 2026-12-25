@@ -7,16 +7,16 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-export default async function DeanEventsPage() {
+export default async function FacultyAnnouncementsPage() {
   const {
     previewMode,
-  } = await requireAdminPage(['dean']);
+  } = await requireAdminPage(['faculty']);
 
   return (
     <ContentManager
-      kind="events"
+      kind="announcements"
       previewMode={previewMode}
-      role="dean"
+      role="faculty"
     />
   );
 }

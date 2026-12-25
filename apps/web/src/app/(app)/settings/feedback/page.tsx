@@ -17,7 +17,7 @@ export default function FeedbackPage() {
       </div>
 
       <p className="feedback-recipient">
-        Your feedback goes to your HOD, Dean, School and the Catlas founder
+        Your feedback goes to your HOD, Faculty, School and the Catlas founder
       </p>
       <p className="feedback-description">
         Help make campus life better. Tell us what is working and what could

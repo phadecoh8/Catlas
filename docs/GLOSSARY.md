@@ -9,7 +9,6 @@ Terms used across the project, so people and AI tools read them the same way.
 | JAMB          | Joint Admissions and Matriculation Board, the body that runs university admission exams in Nigeria |
 | JAMB Reg. No  | The registration number a new candidate gets from JAMB. Freshers supply it at sign-up              |
 | Matric number | The matriculation number a school gives a student once admitted. Students supply it for enrollment |
-| Staff ID      | The identifier a staff member would sign in with. Planned for a future version                     |
 | Fresher       | A first-year student who has not yet provided a matric number                                      |
 | Staylite      | The owner's word for a returning student who already has a matric number                           |
 | Level         | A student's year of study: 100, 200, 300, 400, 500. It rises by one at each new session            |
@@ -21,17 +20,15 @@ Terms used across the project, so people and AI tools read them the same way.
 
 ## Roles
 
-| Term                 | Meaning                                                                                                                                                                |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| School               | School administration dashboard: students, session dates, locations, bulk upload, graduation approval and school-wide announcements/events (route `/admin/school`)     |
-| Dean                 | Head of a faculty. Sees every department in the faculty                                                                                                                |
-| HOD                  | Head of Department. Sees all levels in the department                                                                                                                  |
-| Department committee | Works with the HOD on the department dashboard. Cannot post classes                                                                                                    |
-| Class governor       | Student representative for one department and level. The only role that posts classes and assignments. Not reassigned: their level rises with their class each session |
-| Founder              | The owner of Catlas. Sees school-level counts only, and can correct a student's level from a feedback item                                                             |
-| Student              | A signed-in user: fresher or returning student                                                                                                                         |
-| Staff                | A university staff member. Planned for a future version                                                                                                                |
-| Guest access         | Planned for a future version. Schools can still mark locations visitor-accessible now                                                                                  |
+| Term           | Meaning                                                                                                                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| School         | School administration dashboard: students, enrollment review, session dates, locations, bulk upload, graduation approval and school-wide announcements/events (route `/admin/school`); creates Faculty accounts |
+| Faculty        | Head of a faculty. Sees every department in the faculty; creates HOD accounts (route `/admin/faculty`)                                                                                                          |
+| HOD            | Head of Department. Sees all levels in the department; creates class governor accounts (route `/admin/department`)                                                                                              |
+| Class governor | Student representative for one department and level. The only role that posts classes and assignments. Not reassigned: their level rises with their class each session                                          |
+| Founder        | The owner of Catlas. Sees school-level counts only, creates School accounts, and can correct a student's level from a feedback item                                                                             |
+| Student        | A signed-in user: fresher or returning student; pending or declined enrollment is held at `/enrollment-status`                                                                                                  |
+| Guest access   | Planned for a future version. Schools can still mark locations visitor-accessible now                                                                                                                           |
 
 ## Product terms
 
@@ -49,7 +46,8 @@ Terms used across the project, so people and AI tools read them the same way.
 | Splash screen       | A short screen with the logo and name when the app first loads                                                                         |
 | Landing page        | The public page at `/`, built first, with header, hero, animation, about, FAQ, newsletter and footer                                   |
 | Waitlist            | A form in the landing page. Sign-ups are saved in a separate Supabase project so people can be signed in at launch                     |
-| Newsletter          | An email signup on the landing page for product updates                                                                                |
+| Newsletter          | An email signup on the landing page for product updates, confirmed by double opt-in and sent by the founder                            |
+| Enrollment review   | School review of student signups; matching student-list uploads auto-accept accounts                                                   |
 | Catlas AI assistant | The Gemini-powered helper: customer service, new-user teaching, product knowledge and graduation advice                                |
 | Trail               | The red route line between the user and the destination on the map                                                                     |
 | Double opt-in       | A newsletter signup that is confirmed by clicking a link in an email before the address is added                                       |

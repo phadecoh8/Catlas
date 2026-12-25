@@ -57,7 +57,7 @@ and Faculty of CIESA, with departments listed in `README.md`.
    one department and one level. Students see only what matches their own
    department and level.
 7. **Only class governors post classes and assignments.** Announcements and
-   events come from committee, HOD, Dean and School for their own scope.
+   events come from HOD, Faculty and School for their own scope.
 8. **Visitors** see only the locations their school marked as
    visitor-accessible.
 9. **2D maps only.** No 3D buildings, tilt or heavy map layers. Many users are
@@ -71,9 +71,9 @@ and Faculty of CIESA, with departments listed in `README.md`.
     below, ask the owner. If you have a suggestion for the product or these
     docs, ask before adding it.
 13. **Ask before adding dependencies** that are not in the approved stack.
-14. **Copy provided designs exactly.** Do not redesign them. Do not write the
-    privacy policy or terms text; those pages show 404 until the owner writes
-    them.
+14. **Copy provided designs exactly.** Do not redesign them. The privacy policy
+    and terms of service pages are live; do not rewrite their legal text without
+    owner approval.
 
 - Design screenshots show mobile app screens. Do not add a simulated phone
   status bar or operating-system chrome to the page; those details only indicate
@@ -150,8 +150,8 @@ business logic) so moving to Railway or a VPS later is simple.
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
 `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
 `SUPABASE_SERVICE_ROLE_KEY`, `FOUNDER_EMAIL`, `EMAILJS_SERVICE_ID`,
-`EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY`,
-`SEND_EMAIL_HOOK_SECRET`
+`EMAILJS_TEMPLATE_ID`, `EMAILJS_NEWSLETTER_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`,
+`EMAILJS_PRIVATE_KEY`, `SEND_EMAIL_HOOK_SECRET`
 
 Only the OSM tile URL, the Cloudinary cloud name, and the Supabase project URL
 and publishable key may use the `NEXT_PUBLIC_` prefix. The routing key
@@ -262,8 +262,8 @@ docs.
 - Social media URLs for the footer (Instagram, Threads, LinkedIn, GitHub, X)
 - A domain name (needed to send email to anyone other than the owner, and for a
   proper web address)
-- Privacy policy and terms text (the pages show 404 until written; the public
-  waitlist must not go live before the privacy policy page does)
+- Owner and legal review of the privacy policy and terms of service text (pages
+  are live; review against the Nigeria Data Protection Act 2023 before launch)
 - The owner's review of the draft landing page copy and FAQ in
   `docs/LANDING-PAGE-PLAN.md`
 

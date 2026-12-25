@@ -2,12 +2,12 @@ import {
   requireAdminPage,
 } from '@/lib/auth/guard';
 
-export default async function DeanAdminLayout({
+export default async function FacultyAdminLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  await requireAdminPage(['dean']);
+  await requireAdminPage(['faculty']);
 
   return children;
 }

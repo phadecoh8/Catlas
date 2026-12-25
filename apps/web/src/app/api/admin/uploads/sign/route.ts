@@ -11,6 +11,9 @@ import {
   requireContentPosterApi,
 } from '@/lib/admin/content-route';
 import {
+  requireFounderApi,
+} from '@/lib/founder/route';
+import {
   readSessionLock,
   sessionLockedResponse,
 } from '@/lib/admin/content';
@@ -33,6 +36,7 @@ const signRequestSchema = z.object({
     'locations',
     'indoor-places',
     'event-banners',
+    'newsletter-covers',
     'avatars',
   ]),
 });
@@ -84,6 +88,24 @@ export async function POST(request: Request) {
     const signature = createUploadSignature(cloudinary, {
       kind: 'avatars',
       userId: session.user.id,
+    });
+
+    return Response.json(signature, {
+      headers: {
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
+  if (parsed.data.kind === 'newsletter-covers') {
+    const access = await requireFounderApi();
+
+    if (!access.ok) {
+      return access.response;
+    }
+
+    const signature = createUploadSignature(cloudinary, {
+      kind: 'newsletter-covers',
     });
 
     return Response.json(signature, {

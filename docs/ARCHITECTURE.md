@@ -11,10 +11,10 @@ Browser (phone)
     v
 Next.js frontend (Vercel)  <-- Supabase session cookie (httpOnly)
     |                           |
-    |                           +--> Supabase Auth, profiles and waitlist
-    |                                (separate project)
-    |                                | Send Email Hook (signed)
-    |                                v
+    |                           +--> Supabase Auth, profiles, enrollment,
+    |                           |    waitlist and newsletter (separate project)
+    |                           |    Send Email Hook + newsletter EmailJS
+    |                           v
     |                           /api/auth/email-hook --> EmailJS
     |
     | server calls with access token
@@ -48,16 +48,21 @@ navigate page only, with the OSM attribution kept visible.
 - **Database (PostgreSQL):** one database for all schools; every school-scoped
   row carries `school_id`. `pg_trgm` powers fuzzy search.
 - **Supabase:** provides Auth for all roles and a separate PostgreSQL project
-  for profiles, school enrollment options and waitlist entries. The profile
-  trigger always assigns the student role; admin profiles are seeded with their
-  role. Enrollment review is deferred for now: a verified student can enter the
-  student app straight away. Row-level security limits profile reads and
-  updates. `@supabase/ssr` stores session cookies and refreshes them in the
-  Next.js proxy. Supabase's Send Email Hook calls `/api/auth/email-hook`, which
-  verifies the hook signature and sends auth verification emails through EmailJS
-  using server-only keys. Next.js reads waitlist entries with server-side
-  `fetch` and a server-only Supabase secret key. Legacy anon and service-role
-  keys are supported as fallbacks. The project also holds the interim buildings,
+  for profiles, school enrollment options, student list entries, newsletter
+  subscribers and waitlist entries. The profile trigger always assigns the
+  student role and sets `enrollment_status` to `accepted` for details matching a
+  student-list entry or `pending` otherwise; admin profiles are created by their
+  parent role's dashboard. Pending and declined students are held at
+  `/enrollment-status` until the School reviews them. Row-level security limits
+  profile reads and updates. `@supabase/ssr` stores session cookies and
+  refreshes them in the Next.js proxy. Supabase's Send Email Hook calls
+  `/api/auth/email-hook`, which verifies the hook signature and sends auth
+  verification and recovery emails through EmailJS using server-only keys. The
+  newsletter routes use the same Supabase project and a separate EmailJS
+  template (`EMAILJS_NEWSLETTER_TEMPLATE_ID`) for double opt-in confirmations
+  and founder sends. Next.js reads waitlist entries with server-side `fetch` and
+  a server-only Supabase secret key. Legacy anon and service-role keys are
+  supported as fallbacks. The project also holds the interim buildings,
   locations, indoor places, announcements, events, class updates, assignments
   and bookmarks used by the School dashboard and student app until the Express
   API is set up. Next.js route handlers read and write those tables: student
@@ -67,14 +72,21 @@ navigate page only, with the OSM attribution kept visible.
   retention cleanup. All are safe to run twice.
 - **Images:** stored on Cloudinary. The database keeps the `public_id` and URL.
   Until the Express API is set up, `POST /api/admin/uploads/sign` signs School
-  building, location and indoor place photo uploads, and signed-in user avatar
-  uploads, from a Next.js route handler; the Cloudinary API secret stays
-  server-side.
+  building, location and indoor place photo uploads, content event-banner
+  uploads, founder newsletter-cover uploads and signed-in user avatar uploads
+  from a Next.js route handler; the Cloudinary API secret stays server-side.
 - **Admin place editors:** the School dashboard at `/admin/school/buildings`,
   `/admin/school/locations` and `/admin/school/indoor-places` manages campus
   buildings, locations and indoor places. The building and location editors
   share a map-click coordinate picker that loads OpenStreetMap tiles only after
   a tap and can also use the device location.
+- **Dashboards and accounts:** Founder creates School accounts, School creates
+  Faculty accounts, Faculty creates HOD accounts and HOD creates class governor
+  accounts from their Accounts pages. Each new account gets a one-time temporary
+  password shown once and must change it at `/change-password`. Admin roles can
+  also change their password at `/admin/account/password` and use forgot
+  password from `/meh/login`. School's Verification page handles student-list
+  CSV uploads and enrollment review.
 - **Catlas AI assistant:** answers from the knowledge files in
   `apps/api/src/modules/assistant/knowledge/`. It never sees personal data and
   cannot perform actions.
@@ -120,21 +132,26 @@ searches stay on the device.
 
 Summarised from `docs/PRODUCT.md` (Login and session flow): Supabase Auth
 verifies email addresses, manages passwords and rotates refresh tokens for
-students and dashboard accounts. It sends signup emails through the Send Email
-Hook route, which delivers a 6 to 10 digit verification code and one-click link
-with EmailJS. The link opens `/verify-email` with the code filled in and
-verifies automatically, then sends the student to `/home`; typing the code on
-the page does the same. Enrollment review by the school is deferred for now, so
-a verified student goes straight to the student home page. `@supabase/ssr` keeps
-the session in httpOnly cookies and refreshes it in the proxy (skipping the
-refresh call when no Supabase auth cookie is present). `getSession()` is
-memoized per request with React `cache()`, and `(app)` and `admin` routes have
-loading skeleton boundaries so navigation renders immediately while server data
-loads. Dashboard roles sign in at `/meh/login`; student accounts are rejected
-and pointed to `/login`. Dashboard accounts with a temporary password must
-change it at `/change-password` before continuing. Server route handlers check
-role and scope on business requests. Student routes require a signed-in student
-session. Guest access is deferred to a future version.
+students and dashboard accounts. It sends signup and recovery emails through the
+Send Email Hook route, which delivers a 6 to 10 digit code and one-click link
+with EmailJS. The signup link opens `/verify-email` with the code filled in and
+verifies automatically, then sends accepted students to `/home`; typing the code
+on the page does the same. Pending or declined students are held at
+`/enrollment-status`. Student signups are auto-accepted when their details match
+an uploaded student-list entry, or when the School later uploads a matching
+list; the School reviews other signups. `@supabase/ssr` keeps the session in
+httpOnly cookies and refreshes it in the proxy (skipping the refresh call when
+no Supabase auth cookie is present). `getSession()` is memoized per request with
+React `cache()`, and `(app)` and `admin` routes have loading skeleton boundaries
+so navigation renders immediately while server data loads. Dashboard roles sign
+in at `/meh/login`, which links to forgot password; student accounts are
+rejected and pointed to `/login`. Dashboard accounts created with a temporary
+password must change it at `/change-password` before continuing, and admins can
+change their password from `/admin/account/password`. Dashboard accounts follow
+the creation hierarchy Founder, School, Faculty, HOD, class governor. Server
+route handlers check role and scope on business requests. Student routes require
+a signed-in student session and accepted enrollment. Guest access is deferred to
+a future version.
 
 ## Academic session lifecycle
 

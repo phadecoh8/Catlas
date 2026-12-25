@@ -1,6 +1,6 @@
 // @vitest-environment node
 import {
-  beforeEach, describe, expect, it, vi,
+  afterEach, beforeEach, describe, expect, it, vi,
 } from 'vitest';
 
 const mocks = vi.hoisted(() => {
@@ -66,6 +66,7 @@ const student = {
   role: 'student' as const,
   provider: 'supabase' as const,
   mustChangePassword: false,
+  enrollmentStatus: 'accepted' as const,
 };
 
 function tableOf(input: string): string {
@@ -107,7 +108,7 @@ function contentFixture() {
         id: 'a3',
         scope: 'faculty',
         title: 'Edited faculty notice',
-        author_role: 'dean',
+        author_role: 'faculty',
         faculty_id: facultyId,
         department_id: null,
         created_at: '2026-12-24T05:00:00+01:00',
@@ -123,7 +124,7 @@ function contentFixture() {
         location_type: 'campus',
         campus_location_name: 'Main Hall',
         outside_location: null,
-        author_role: 'dean',
+        author_role: 'faculty',
         faculty_id: facultyId,
         department_id: null,
         starts_at: '2026-12-26T10:00:00+01:00',
@@ -252,6 +253,10 @@ beforeEach(() => {
   process.env.SUPABASE_SECRET_KEY = 'sb_secret_test';
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe('student notifications', () => {
   it('derives scoped content, upcoming reminders and read state', async () => {
     mockContentTables();
@@ -282,7 +287,7 @@ describe('student notifications', () => {
     expect(result.items[0].unread).toBe(false);
     expect(result.items[1]).toMatchObject({
       title: 'Announcement updated',
-      description: 'Edited faculty notice · Dean',
+      description: 'Edited faculty notice · Faculty administration',
       unread: true,
     });
     expect(result.items[2]).toMatchObject({
@@ -426,6 +431,9 @@ describe('student notifications', () => {
   });
 
   it('clears the current notification feed for the signed-in student', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(
+      Date.parse('2026-12-24T09:00:00+01:00'),
+    );
     mockContentTables();
     const response = await clearNotifications();
     const body = (await response.json()) as {

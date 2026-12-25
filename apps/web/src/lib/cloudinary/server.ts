@@ -15,7 +15,13 @@ export type PlaceUploadKind =
 
 export type EventUploadKind = 'event-banners';
 
-export type UploadKind = PlaceUploadKind | EventUploadKind | 'avatars';
+export type NewsletterUploadKind = 'newsletter-covers';
+
+export type UploadKind =
+  | PlaceUploadKind
+  | EventUploadKind
+  | NewsletterUploadKind
+  | 'avatars';
 
 export type UploadSignature = {
   cloudName: string;
@@ -75,7 +81,9 @@ export function createUploadSignature(
   const timestamp = Math.floor(Date.now() / 1000);
   const folder = input.kind === 'avatars'
     ? `catlas/avatars/${input.userId}`
-    : `catlas/${input.schoolId}/${input.kind}`;
+    : input.kind === 'newsletter-covers'
+      ? 'catlas/newsletter/covers'
+      : `catlas/${input.schoolId}/${input.kind}`;
   const signature = signCloudinaryParams(
     {
       folder,

@@ -124,8 +124,8 @@ describe('requireRole', () => {
   it('accepts any of the listed roles', () => {
     const captured = captureNext();
 
-    requireRole('hod', 'committee')(
-      requestWithRole('committee'),
+    requireRole('hod', 'faculty')(
+      requestWithRole('faculty'),
       createResponse(),
       captured.next,
     );
@@ -136,7 +136,7 @@ describe('requireRole', () => {
   it('refuses a role that is not listed', () => {
     const captured = captureNext();
 
-    requireRole('founder', 'vc')(
+    requireRole('founder', 'school')(
       requestWithRole('student'),
       createResponse(),
       captured.next,

@@ -7,15 +7,15 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-export default async function DeanFeedbackPage() {
+export default async function FacultyFeedbackPage() {
   const {
     previewMode,
-  } = await requireAdminPage(['dean']);
+  } = await requireAdminPage(['faculty']);
 
   return (
     <FeedbackList
       previewMode={previewMode}
-      role="dean"
+      role="faculty"
     />
   );
 }

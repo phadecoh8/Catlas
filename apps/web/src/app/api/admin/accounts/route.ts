@@ -23,11 +23,19 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+const CHILD_ROLE_BY_PARENT = {
+  founder: 'school',
+  school: 'faculty',
+  faculty: 'hod',
+  hod: 'class_governor',
+} as const;
+
+type ParentRole = keyof typeof CHILD_ROLE_BY_PARENT;
+
 const accountRoleSchema = z.enum([
   'school',
-  'dean',
+  'faculty',
   'hod',
-  'committee',
   'class_governor',
 ]);
 
@@ -50,7 +58,9 @@ const createAccountSchema = z.object({
     .max(254),
   role: accountRoleSchema,
   schoolId: z.string()
-    .uuid(),
+    .uuid()
+    .nullable()
+    .optional(),
   facultyId: z.string()
     .uuid()
     .nullable()
@@ -96,6 +106,14 @@ type ScopeIds = {
   level: number | null;
 };
 
+type ParentAccess = {
+  role: ParentRole;
+  childRole: typeof CHILD_ROLE_BY_PARENT[ParentRole];
+  schoolId: string | null;
+  facultyId: string | null;
+  departmentId: string | null;
+};
+
 function relationName(
   relation: RelationRow | RelationRow[] | null,
 ): string {
@@ -104,40 +122,104 @@ function relationName(
   return row?.name?.trim() ?? '';
 }
 
-function isFounder(session: AuthSession): session is ActiveSession {
-  return (
-    session?.user.role === 'founder'
-    && session.user.provider === 'supabase'
-    && Boolean(session.user.id)
-  );
+function isKnownParentRole(role: string): role is ParentRole {
+  return role in CHILD_ROLE_BY_PARENT;
 }
 
-function resolveAccountScope(data: {
-  role: z.infer<typeof accountRoleSchema>;
-  schoolId: string;
-  facultyId?: string | null;
-  departmentId?: string | null;
-  level?: number | null;
-}):
+function getParentAccess(
+  session: AuthSession,
+): ParentAccess | null {
+  if (
+    !session?.user.id
+    || session.user.provider !== 'supabase'
+    || !isKnownParentRole(session.user.role)
+  ) {
+    return null;
+  }
+
+  return {
+    role: session.user.role,
+    childRole: CHILD_ROLE_BY_PARENT[session.user.role],
+    schoolId: session.user.schoolId,
+    facultyId: session.user.facultyId,
+    departmentId: session.user.departmentId,
+  };
+}
+
+function parentScopeError(
+  parent: ParentAccess,
+): string | null {
+  if (parent.role === 'founder') {
+    return null;
+  }
+
+  if (!parent.schoolId) {
+    return 'Your account is missing a school scope.';
+  }
+
+  if (parent.role === 'school') {
+    return null;
+  }
+
+  if (!parent.facultyId) {
+    return 'Your account is missing a faculty scope.';
+  }
+
+  if (parent.role === 'faculty') {
+    return null;
+  }
+
+  if (!parent.departmentId) {
+    return 'Your account is missing a department scope.';
+  }
+
+  return null;
+}
+
+function resolveAccountScope(
+  parent: ParentAccess,
+  data: z.infer<typeof createAccountSchema>,
+):
   | {
     ok: true;
     scope: ScopeIds;
   }
   | {
     ok: false;
+    status: number;
+    code: string;
     message: string;
   } {
-  const {
-    role, schoolId,
-  } = data;
-  const facultyId = data.facultyId ?? null;
-  const departmentId = data.departmentId ?? null;
-  const level = data.level ?? null;
+  if (data.role !== parent.childRole) {
+    return {
+      ok: false,
+      status: 403,
+      code: 'FORBIDDEN_ROLE',
+      message:
+        `Your dashboard can only create ${parent.childRole} accounts.`,
+    };
+  }
 
-  if (role === 'school') {
-    if (facultyId || departmentId || level !== null) {
+  const requestedSchoolId = data.schoolId ?? null;
+  const requestedFacultyId = data.facultyId ?? null;
+  const requestedDepartmentId = data.departmentId ?? null;
+  const requestedLevel = data.level ?? null;
+
+  if (parent.role === 'founder') {
+    if (!requestedSchoolId) {
       return {
         ok: false,
+        status: 400,
+        code: 'INVALID_SCOPE',
+        message: 'Choose the school for this account.',
+      };
+    }
+
+    if (requestedFacultyId || requestedDepartmentId || requestedLevel) {
+      return {
+        ok: false,
+        status: 400,
+        code: 'INVALID_SCOPE',
         message: 'A School account only needs a school.',
       };
     }
@@ -145,7 +227,7 @@ function resolveAccountScope(data: {
     return {
       ok: true,
       scope: {
-        schoolId,
+        schoolId: requestedSchoolId,
         facultyId: null,
         departmentId: null,
         level: null,
@@ -153,58 +235,100 @@ function resolveAccountScope(data: {
     };
   }
 
-  if (role === 'dean') {
-    if (!facultyId || departmentId || level !== null) {
+  if (
+    requestedSchoolId
+    && requestedSchoolId !== parent.schoolId
+  ) {
+    return {
+      ok: false,
+      status: 403,
+      code: 'FORBIDDEN_SCOPE',
+      message: 'You can only create accounts in your own school.',
+    };
+  }
+
+  if (parent.role === 'school') {
+    if (!requestedFacultyId || requestedDepartmentId || requestedLevel) {
       return {
         ok: false,
-        message: 'A Dean account needs a school and faculty only.',
+        status: 400,
+        code: 'INVALID_SCOPE',
+        message: 'A Faculty account needs a school and faculty only.',
       };
     }
 
     return {
       ok: true,
       scope: {
-        schoolId,
-        facultyId,
+        schoolId: parent.schoolId as string,
+        facultyId: requestedFacultyId,
         departmentId: null,
         level: null,
       },
     };
   }
 
-  if (role === 'hod' || role === 'committee') {
-    if (!facultyId || !departmentId || level !== null) {
+  if (
+    requestedFacultyId
+    && requestedFacultyId !== parent.facultyId
+  ) {
+    return {
+      ok: false,
+      status: 403,
+      code: 'FORBIDDEN_SCOPE',
+      message: 'You can only create accounts in your own faculty.',
+    };
+  }
+
+  if (parent.role === 'faculty') {
+    if (!requestedDepartmentId || requestedLevel) {
       return {
         ok: false,
-        message: 'A department account needs a school, faculty and department.',
+        status: 400,
+        code: 'INVALID_SCOPE',
+        message: 'An HOD account needs a department only.',
       };
     }
 
     return {
       ok: true,
       scope: {
-        schoolId,
-        facultyId,
-        departmentId,
+        schoolId: parent.schoolId as string,
+        facultyId: parent.facultyId as string,
+        departmentId: requestedDepartmentId,
         level: null,
       },
     };
   }
 
-  if (!facultyId || !departmentId || level === null) {
+  if (
+    requestedDepartmentId
+    && requestedDepartmentId !== parent.departmentId
+  ) {
     return {
       ok: false,
-      message: 'A class governor account needs a school, faculty, department and level.',
+      status: 403,
+      code: 'FORBIDDEN_SCOPE',
+      message: 'You can only create accounts in your own department.',
+    };
+  }
+
+  if (requestedLevel === null) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'INVALID_SCOPE',
+      message: 'A class governor account needs a level.',
     };
   }
 
   return {
     ok: true,
     scope: {
-      schoolId,
-      facultyId,
-      departmentId,
-      level,
+      schoolId: parent.schoolId as string,
+      facultyId: parent.facultyId as string,
+      departmentId: parent.departmentId as string,
+      level: requestedLevel,
     },
   };
 }
@@ -372,6 +496,69 @@ function mapAccount(row: AccountRow) {
   };
 }
 
+function getAccountAccess(session: AuthSession):
+  | {
+    ok: true;
+    parent: ParentAccess;
+  }
+  | {
+    ok: false;
+    response: Response;
+  } {
+  if (!session?.user.id || session.user.provider !== 'supabase') {
+    return {
+      ok: false,
+      response: apiError(
+        401,
+        'UNAUTHENTICATED',
+        'Sign in to manage dashboard accounts.',
+      ),
+    };
+  }
+
+  const parent = getParentAccess(session);
+
+  if (!parent) {
+    return {
+      ok: false,
+      response: apiError(
+        403,
+        'FORBIDDEN',
+        'Your role cannot manage dashboard accounts.',
+      ),
+    };
+  }
+
+  if (session.user.mustChangePassword) {
+    return {
+      ok: false,
+      response: apiError(
+        403,
+        'PASSWORD_CHANGE_REQUIRED',
+        'Change your temporary password before managing accounts.',
+      ),
+    };
+  }
+
+  const scopeError = parentScopeError(parent);
+
+  if (scopeError) {
+    return {
+      ok: false,
+      response: apiError(
+        403,
+        'FORBIDDEN_SCOPE',
+        scopeError,
+      ),
+    };
+  }
+
+  return {
+    ok: true,
+    parent,
+  };
+}
+
 export async function GET() {
   const config = getSupabaseAdminConfig();
 
@@ -384,32 +571,36 @@ export async function GET() {
   }
 
   const session = await getSession();
+  const access = getAccountAccess(session);
 
-  if (!isFounder(session)) {
-    return apiError(
-      403,
-      'FORBIDDEN',
-      'Founder sign-in is required.',
-    );
+  if (!access.ok) {
+    return access.response;
   }
 
-  if (session.user.mustChangePassword) {
-    return apiError(
-      403,
-      'PASSWORD_CHANGE_REQUIRED',
-      'Change your temporary password before managing accounts.',
-    );
-  }
-
+  const {
+    parent,
+  } = access;
   const params = new URLSearchParams({
     select:
       'id,role,first_name,surname,phone,level,school_id,faculty_id,' +
       'department_id,must_change_password,created_at,' +
       'schools(name),faculties(name),departments(name)',
-    role: 'neq.student',
+    role: `eq.${parent.childRole}`,
     order: 'created_at.desc',
     limit: '200',
   });
+
+  if (parent.schoolId) {
+    params.set('school_id', `eq.${parent.schoolId}`);
+  }
+
+  if (parent.facultyId) {
+    params.set('faculty_id', `eq.${parent.facultyId}`);
+  }
+
+  if (parent.departmentId) {
+    params.set('department_id', `eq.${parent.departmentId}`);
+  }
 
   let response: Response;
 
@@ -467,22 +658,15 @@ export async function POST(request: Request) {
   }
 
   const session = await getSession();
+  const access = getAccountAccess(session);
 
-  if (!isFounder(session)) {
-    return apiError(
-      403,
-      'FORBIDDEN',
-      'Founder sign-in is required.',
-    );
+  if (!access.ok) {
+    return access.response;
   }
 
-  if (session.user.mustChangePassword) {
-    return apiError(
-      403,
-      'PASSWORD_CHANGE_REQUIRED',
-      'Change your temporary password before managing accounts.',
-    );
-  }
+  const {
+    parent,
+  } = access;
 
   let payload: unknown;
 
@@ -509,12 +693,12 @@ export async function POST(request: Request) {
   const {
     data,
   } = parsed;
-  const resolved = resolveAccountScope(data);
+  const resolved = resolveAccountScope(parent, data);
 
   if (!resolved.ok) {
     return apiError(
-      400,
-      'INVALID_SCOPE',
+      resolved.status,
+      resolved.code,
       resolved.message,
     );
   }
@@ -622,6 +806,7 @@ export async function POST(request: Request) {
           phone: data.phone,
           level: scope.level,
           must_change_password: true,
+          enrollment_status: 'accepted',
         }),
         cache: 'no-store',
         signal: AbortSignal.timeout(12_000),
@@ -661,8 +846,8 @@ export async function POST(request: Request) {
   const logged = await writeAuditEntry({
     category: 'admin_action',
     schoolId: scope.schoolId,
-    actorRole: session.user.role,
-    actorId: session.user.id,
+    actorRole: session!.user.role,
+    actorId: (session as ActiveSession).user.id,
     action: 'account.created',
     summary: `Created dashboard account with role ${data.role}`,
   });

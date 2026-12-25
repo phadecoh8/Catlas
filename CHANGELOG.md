@@ -7,6 +7,28 @@ Changelog, and versions follow Semantic Versioning.
 
 ### Added
 
+- Role hierarchy and parent-created dashboard accounts: Founder creates School
+  accounts, School creates Faculty accounts, Faculty creates HOD accounts and
+  HOD creates class governor accounts from their Accounts pages via
+  `/api/admin/accounts`, with one-time temporary passwords shown once and forced
+  password change at first login; removed the Staff role and department
+  committee, and renamed Dean to Faculty
+- Admin password access: forgot-password link on `/meh/login` and a dedicated
+  `/admin/account/password` page
+- Enrollment review: optional matric number at signup, student-list CSV upload
+  and School review (pending, accepted, declined) via `/api/admin/enrollment`
+  and `/api/admin/enrollment/upload`; matching student-list entries auto-accept
+  signups and pending profiles, and pending or declined students are held at
+  `/enrollment-status`
+- Newsletter: footer signup with double opt-in, Supabase
+  `newsletter_subscribers`, confirmation and unsubscribe result pages, founder
+  subscriber list and composer, Cloudinary newsletter covers and EmailJS
+  newsletter template delivery with per-subscriber unsubscribe links
+- Privacy policy and terms of service content on the marketing and Settings
+  routes
+- Supabase migrations `role-hierarchy-enrollment-migration.sql` and
+  `newsletter-migration.sql`; tests for enrollment matching, newsletter forms
+  and parent-created accounts
 - Supabase Auth for every login, with small session, profile and cookie modules
   replacing the single Auth.js file; Auth.js and `next-auth` removed
 - Switched maps and routing from Google Maps to OpenStreetMap: Leaflet raster
@@ -27,8 +49,8 @@ Changelog, and versions follow Semantic Versioning.
 - Supabase migration for buildings, locations and indoor places, with school
   isolation, coordinate checks, indexes, update timestamps and service-role-only
   access
-- VC building and location editors at `/admin/vc/buildings` and
-  `/admin/vc/locations`, backed by school-scoped Next.js routes with audit
+- School building and location editors at `/admin/school/buildings` and
+  `/admin/school/locations`, backed by school-scoped Next.js routes with audit
   logging, cascade deletes and signed Cloudinary photo uploads
 - Student place read side wired to the interim Supabase tables: school-scoped
   student routes at `/api/student/places` and `/api/student/places/:id`,
@@ -41,8 +63,8 @@ Changelog, and versions follow Semantic Versioning.
   routes, search page, Near me, location card and indoor list, bookmark button
   and Home location label
 - The navigate page at `/navigate/[id]` lazy-loads a 2D Leaflet map on demand
-  (after a tap in low data mode), shows the destination pin, user location,
-  red route trail and distance, handles denied or unavailable GPS with a nearby
+  (after a tap in low data mode), shows the destination pin, user location, red
+  route trail and distance, handles denied or unavailable GPS with a nearby
   start picker, follows the off-trail, reroute, arrival and weak-GPS rules, and
   falls back to straight-line distance and compass direction when routing is
   unavailable
@@ -54,13 +76,14 @@ Changelog, and versions follow Semantic Versioning.
   limiting
 - Tests for the map components, route proxy, off-trail and arrival state
   machine, offline place cache, polyline helpers and verification code lengths
-- VC indoor places editor at `/admin/vc/indoor-places` with school-scoped
-  Next.js CRUD routes at `/api/admin/indoor-places`, audit logging, signed
-  Cloudinary uploads under the new `indoor-places` kind, and building deletes
-  that also clean up indoor place photos
-- Map-click coordinate picker in the VC building and location editors: it loads
-  OpenStreetMap tiles only after a tap, fills latitude and longitude from a map
-  click or the device location, and shares tile helpers in `lib/osm-map.ts`
+- School indoor places editor at `/admin/school/indoor-places` with
+  school-scoped Next.js CRUD routes at `/api/admin/indoor-places`, audit
+  logging, signed Cloudinary uploads under the new `indoor-places` kind, and
+  building deletes that also clean up indoor place photos
+- Map-click coordinate picker in the School building and location editors: it
+  loads OpenStreetMap tiles only after a tap, fills latitude and longitude from
+  a map click or the device location, and shares tile helpers in
+  `lib/osm-map.ts`
 - Tests for the indoor places routes and editor, map picker and OSM helpers
 - Tests for the code that exists: token signing and verification, password
   hashing, the error and pagination contracts, the role and auth middleware, the
@@ -102,16 +125,15 @@ Changelog, and versions follow Semantic Versioning.
 - Documentation split so coding agents can read it: `AGENTS.md` (core rules)
   plus `docs/PRODUCT.md`, `DESIGN.md`, `DATA-MODEL.md`, `FILE-STRUCTURE.md` and
   `DEVSECOPS.md`; `CLAUDE.md`, `GEMINI.md` and `CODEX.md` point to `AGENTS.md`
-- Decided: Staff role moved to a future version; class governors keep their
-  class as levels rise; classes are posted one at a time; waitlist fields;
-  walking routes with GPS fallbacks; self-hosted look-alike fonts; public
-  repository for now; demo faculties and departments
+- Decided: class governors keep their class as levels rise; classes are posted
+  one at a time; waitlist fields; walking routes with GPS fallbacks; self-hosted
+  look-alike fonts; public repository for now; demo faculties and departments
 - Design prompts for the app, landing page and images in
   `docs/DESIGN-PROMPTS.md`
 - Decided: hover blue `#2563eb` and accessible text colours; Neon Postgres for
-  the waitlist database; newsletter subscribers stored with the waitlist; double
+  the waitlist database; newsletter subscribers stored in Supabase; double
   opt-in and spam protection on the landing forms; 12-month audit log retention;
-  the founder and each VC read the audit log; home screen shows Legend and
+  the founder and School read the audit log; home screen shows Legend and
   Category cards; optional building opening hours; move off Vercel when the
   first school pays
 - Added `docs/LANDING-PAGE-PLAN.md` with owner inputs, build order and draft
@@ -128,7 +150,7 @@ Changelog, and versions follow Semantic Versioning.
 
 ### Decided
 
-- Stack: Next.js, Express, PostgreSQL with Drizzle, Supabase Auth, Resend,
+- Stack: Next.js, Express, PostgreSQL with Drizzle, Supabase Auth, EmailJS,
   Cloudinary, OpenStreetMap (Leaflet, 2D)
 - First hosting on Vercel, moving up later
 - Licence: Catlas Parent-Project Attribution License 1.0, which allows forks and

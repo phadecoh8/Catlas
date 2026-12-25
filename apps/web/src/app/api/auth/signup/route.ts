@@ -27,6 +27,9 @@ const signupSchema = z.object({
   jambRegNo: z.string().trim()
     .max(32)
     .optional(),
+  matricNo: z.string().trim()
+    .max(32)
+    .optional(),
   consent: z.literal(true),
 });
 
@@ -107,6 +110,7 @@ export async function POST(request: Request) {
             department_id: data.departmentId,
             level: data.level,
             jamb_reg_no: data.jambRegNo || null,
+            matric_no: data.matricNo || null,
             consented_at: new Date().toISOString(),
           },
         }),

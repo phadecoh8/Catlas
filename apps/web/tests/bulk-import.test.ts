@@ -278,7 +278,7 @@ describe('bulk import validation', () => {
 describe('bulk import routes', () => {
   it('returns a downloadable template only to the School role', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
-      role: 'dean',
+      role: 'faculty',
     }));
     const denied = await getTemplate(
       new Request('https://mycatlas.vercel.app/api/template'),

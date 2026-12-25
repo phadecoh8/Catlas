@@ -17,9 +17,8 @@ export const dynamic = 'force-dynamic';
 
 const ADMIN_ROLES = new Set([
   'school',
-  'dean',
+  'faculty',
   'hod',
-  'committee',
   'class_governor',
 ]);
 

@@ -1,7 +1,28 @@
+import type {
+  Metadata,
+} from 'next';
 import {
-  notFound,
-} from 'next/navigation';
+  PrivacyPolicyContent,
+} from '@/components/legal/legal-content';
+import {
+  MarketingLegalShell,
+} from '@/components/legal/marketing-legal-shell';
 
-export default function LegalPage() {
-  notFound();
+export const metadata: Metadata = {
+  title: 'Privacy Policy | Catlas',
+  description:
+    'How Catlas collects, uses, stores and protects personal information.',
+};
+
+export default function PrivacyPolicyPage() {
+  return (
+    <MarketingLegalShell
+      eyebrow="LEGAL"
+      title="Privacy Policy"
+    >
+      <div className="legal-page-body">
+        <PrivacyPolicyContent />
+      </div>
+    </MarketingLegalShell>
+  );
 }

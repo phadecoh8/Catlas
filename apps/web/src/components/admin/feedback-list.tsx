@@ -338,7 +338,7 @@ function feedbackSubtitle(role: AdminRoleKey): string {
     return 'Feedback from students across your school.';
   }
 
-  if (role === 'dean') {
+  if (role === 'faculty') {
     return 'Feedback from students in your faculty.';
   }
 

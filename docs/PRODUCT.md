@@ -8,24 +8,26 @@ feature.
 
 Every dashboard role has a **personal login** (no shared school password).
 
-| Role                         | Created by (for now)       | Signs in with      | Lands on             |
-| ---------------------------- | -------------------------- | ------------------ | -------------------- |
-| Founder                      | The owner in Supabase Auth | Email and password | Founder dashboard    |
-| School                       | Founder dashboard or seed  | Email and password | School dashboard     |
-| Dean (one per faculty)       | Founder dashboard or seed  | Email and password | Dean dashboard       |
-| HOD and department committee | Founder dashboard or seed  | Email and password | Department dashboard |
-| Class governor               | Founder dashboard or seed  | Email and password | Governor dashboard   |
-| Student                      | Self sign-up               | Email and password | Student app          |
-
-The **Staff** role is planned for a future version (see Future versions).
+| Role                      | Created by                 | Signs in with      | Lands on             |
+| ------------------------- | -------------------------- | ------------------ | -------------------- |
+| Founder                   | The owner in Supabase Auth | Email and password | Founder dashboard    |
+| School                    | Founder dashboard          | Email and password | School dashboard     |
+| Faculty (one per faculty) | School dashboard           | Email and password | Faculty dashboard    |
+| HOD                       | Faculty dashboard          | Email and password | Department dashboard |
+| Class governor            | HOD dashboard              | Email and password | Governor dashboard   |
+| Student                   | Self sign-up               | Email and password | Student app          |
 
 **Account handover.** The owner creates the founder Auth user in Supabase and
 hands the login over when the person is ready. Do not store per-user passwords
-in `.env`; that file is only for app secrets. Dashboard accounts are created
-from the founder dashboard (or a seed script) with a one-time temporary password
-shown once, plus a matching profile row with its role and campus scope. The
-temporary password is never stored or logged in plain text. The user must change
-it at first login. Later, each role may create the accounts below it.
+in `.env`; that file is only for app secrets. Dashboard accounts follow a strict
+hierarchy: the Founder creates School accounts, School creates Faculty accounts,
+Faculty creates HOD accounts, and HOD creates class governor accounts. Each
+creator enters the account details and scope in their dashboard and receives a
+one-time temporary password shown once, plus a matching profile row with its
+role and campus scope. The temporary password is never stored or logged in plain
+text. The user must change it at first login. Every admin role can change their
+password from their account page and use the forgot-password flow from the admin
+login page.
 
 **Guest access is deferred for now.** The visitor-accessible flag stays on
 locations so the School dashboard keeps that data ready, and the login page does
@@ -36,25 +38,28 @@ not offer guest entry. Guest access returns in a future version.
 - Students sign in with their verified email address and password. JAMB and
   matric numbers identify enrollment; they are not login names.
 - At sign-up the user gives surname, first name, phone number, school, faculty,
-  department, level, email and password. JAMB Reg. No is optional for freshers.
-  Catlas does not use usernames.
+  department, level, email and password. JAMB Reg. No and matric number are
+  optional for freshers. Catlas does not use usernames.
 - Before the account is created, show a consent line that links to the privacy
   policy and terms of service, as data protection law requires.
 - **Level is self-declared.** If a student's level is wrong, they send feedback
   and it reaches the founder dashboard, where the owner corrects it.
-- **Enrollment review is deferred for now.** Email verification confirms control
-  of the email address, and the new student can enter the student app straight
-  away. The school review that accepts or declines signups can be added back
-  later without changing the signup choices.
+- **Enrollment review.** Email verification confirms control of the email
+  address. The School dashboard uploads a student list CSV and reviews student
+  signups. Signup details that match an uploaded student-list entry (email, JAMB
+  registration number, matric number, or department, level, surname and first
+  name) are accepted automatically; uploading a list also auto-accepts matching
+  pending profiles. Students that do not match stay pending for the School to
+  accept or decline. Pending and declined students cannot enter the student app;
+  they see `/enrollment-status` with a status check and sign-out.
 
 **Supabase Auth** verifies email addresses and manages passwords and refresh
 sessions for students and dashboard accounts. The `profiles` table holds each
 account's role and campus scope, plus `must_change_password` for the forced
 first-login password change. EmailJS delivers auth emails through a server-side
-Send Email Hook: the signup hook route sends a 6 to 10 digit verification code
-and one-click link to the signup address. Email notifications and account
-security emails (password reset and password changed notices) are deferred
-future work.
+Send Email Hook: the hook route sends a 6 to 10 digit verification or password
+recovery code and one-click link to the account address. Password changed
+notices and notification emails are deferred future work.
 
 **Notifications** are in-app only for now. The student notification feed
 combines new and updated announcements, events, class updates and assignments
@@ -83,23 +88,26 @@ level scope; Express will take over when it is set up.
    and level. Dashboard roles use email and password at `/meh/login`, which
    rejects student accounts and points them to `/login`.
 2. The Next.js signup route sends validated details to Supabase Auth. A database
-   trigger creates a student profile with the `student` role; user metadata
-   cannot assign an admin role.
+   trigger creates a student profile with the `student` role and an enrollment
+   status of `accepted` when the details match a student-list entry for the
+   school, otherwise `pending`; user metadata cannot assign an admin role.
 3. Supabase calls its Send Email Hook (`/api/auth/email-hook`), which sends the
    verification email through EmailJS to the signup address. The email carries a
    verification code and a one-click link. Opening the link fills the code on
    `/verify-email` and verifies automatically; the student can also type the
-   code. On success the student goes straight to `/home`.
-4. After verification or sign-in, the student lands on the student home page.
-   Enrollment review by the school is deferred for now.
+   code. Accepted students go straight to `/home`.
+4. After verification or sign-in, accepted students land on the student home
+   page. Pending or declined students are sent to `/enrollment-status` until the
+   School reviews their record.
 5. Supabase SSR reads and refreshes the session on the server. Row-level
    security limits profile reads to the signed-in user, and logout revokes the
    Supabase session.
-6. Dashboard roles sign in through Supabase Auth at `/meh/login`. A dashboard
-   account created with a temporary password must change it at
-   `/change-password` before continuing. The profile role chooses the
-   role-specific dashboard, and the server checks scope on every business
-   request.
+6. Dashboard roles sign in through Supabase Auth at `/meh/login`, which also
+   links to forgot password. Members of every admin role can change their
+   password at their account page. A dashboard account created with a temporary
+   password must change it at `/change-password` before continuing. The profile
+   role chooses the role-specific dashboard, and the server checks scope on
+   every business request.
 
 The Supabase project URL and publishable key are browser-safe. Keep the Supabase
 secret key on the server for waitlist reads, and keep `JWT_ACCESS_SECRET` on the
@@ -107,13 +115,13 @@ backend for access tokens signed by Express.
 
 ## Who sees what
 
-| Role              | Student info visible (name, matric number, phone number)                                                                                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Class governor    | Students in their own department and level only                                                                                                                                                                                 |
-| HOD and committee | Students in their own department, shown as a section per level (100 to 500)                                                                                                                                                     |
-| Dean              | Students of every department in their faculty                                                                                                                                                                                   |
-| School            | All students in the school                                                                                                                                                                                                      |
-| Founder           | School-level counts only (registered users per school). One exception: from a feedback item the founder can see that student's name and declared level and correct the level. Every such correction is written to the audit log |
+| Role           | Student info visible (name, matric number, phone number)                                                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Class governor | Students in their own department and level only                                                                                                                                                                                 |
+| HOD            | Students in their own department, shown as a section per level (100 to 500)                                                                                                                                                     |
+| Faculty        | Students of every department in their faculty                                                                                                                                                                                   |
+| School         | All students in the school, including enrollment review                                                                                                                                                                         |
+| Founder        | School-level counts only (registered users per school). One exception: from a feedback item the founder can see that student's name and declared level and correct the level. Every such correction is written to the audit log |
 
 Rules:
 
@@ -121,18 +129,18 @@ Rules:
   data.
 - Log every dashboard access to student lists in the audit log.
 - Only class governors post class updates and assignments, and only for their
-  own department and level. HODs, committees, Deans and the School can view but
-  cannot post them.
-- **Announcements and events** are posted by every dashboard role except class
-  governors, each for their own scope: HOD and committee for their department,
-  Dean for their faculty, School for the whole school. The founder sends
-  platform notices only (for example maintenance). Class governors cannot post
-  them. Event forms include a banner image and a choice of no location, an
-  on-campus building or location, or an outside-campus location with address or
-  directions. Dashboard forms guide admins to explain content clearly for
-  students. Student Events and Home show event banners and locations;
-  notifications fall back to campus, outside or venue text.
-- **Feedback** sent by users from Settings goes to the HOD, Dean and School
+  own department and level. HODs, Faculty and School can view but cannot post
+  them.
+- **Announcements and events** are posted by HOD, Faculty and School for their
+  own scope: HOD for their department, Faculty for their faculty, School for the
+  whole school. The founder sends platform notices only (for example
+  maintenance). Class governors cannot post them. Event forms include a banner
+  image and a choice of no location, an on-campus building or location, or an
+  outside-campus location with address or directions. Dashboard forms guide
+  admins to explain content clearly for students. Student Events and Home show
+  event banners and locations; notifications fall back to campus, outside or
+  venue text.
+- **Feedback** sent by users from Settings goes to the HOD, Faculty and School
   dashboards of the user's school, and to the founder dashboard.
 - **Report a problem** items go to the School dashboard of the student's school.
   The founder can see reports across all schools.
@@ -188,10 +196,13 @@ layout.
 - **FAQ section:** the agent writes the questions people are most likely to ask
   about the product. The same text feeds the Catlas AI assistant (see the Catlas
   AI assistant section).
-- **Newsletter:** a signup box where people subscribe with their email to get
-  updates. Use double opt-in: send a confirmation email and add the address only
-  after the link is clicked. Every newsletter email has an unsubscribe link.
-  Subscribers are stored in the separate Supabase project.
+- **Newsletter:** a signup box in the landing footer where people subscribe with
+  their email to get updates. It uses double opt-in through EmailJS and
+  Supabase: a confirmation email is sent and the address is added only after the
+  link is clicked. Every newsletter email has an unsubscribe link. The founder
+  writes and sends newsletters to confirmed subscribers from the Founder
+  dashboard, with an optional Cloudinary cover image; sending is audit logged
+  without logging subscriber emails.
 - **Footer** (follow the footer layout of fildtek.com): name, description,
   social icons (Instagram, Threads, LinkedIn, GitHub, X), and links to the
   privacy policy, feedback and other necessary pages. If the icon package has no
@@ -215,11 +226,11 @@ layout.
 - **Privacy by design:** no tracking cookies, no third-party analytics or ad
   scripts, and system fonts, so no cookie banner is needed. Add one only if that
   changes.
-- **Legal pages:** create the routes for the privacy policy and terms of
-  service, but do not write their text. They show the normal 404 "not found"
-  page until the owner writes them. The owner writes them to follow the law (the
-  Nigeria Data Protection Act 2023 and any other applicable law); a lawyer's
-  review is recommended.
+- **Legal pages:** the privacy policy and terms of service routes are live at
+  `/privacy-policy` and `/terms-of-service` and from Settings at
+  `/settings/privacy-policy` and `/settings/terms-of-service`. The owner and a
+  legal reviewer should review the text against the Nigeria Data Protection Act
+  2023 before launch. A lawyer's review is recommended.
 
 **Waitlist**
 
@@ -264,10 +275,9 @@ layout.
 - **Homepage:** the Go somewhere shortcuts open Near me, Central Library
   details, Labs by faculty, and Saved places. It also includes Events and
   Announcements sections, alongside recent searches, the Next class card, a
-  Legend row of faculty tiles, and Category cards of building types. HODs and
-  department committees post for their department, Deans for their faculty, and
-  the School for the whole school. Students see items scoped to their school and
-  academic scope.
+  Legend row of faculty tiles, and Category cards of building types. HODs post
+  for their department, Faculty for their faculty, and the School for the whole
+  school. Students see items scoped to their school and academic scope.
 - **Near me:** the home shortcut opens nearby search. It uses the user's
   location to find and show nearby campus buildings, ordered by distance. Ask
   for location permission when needed and explain when location is unavailable.
@@ -360,7 +370,7 @@ layout.
     deleted from the database immediately, with no waiting period. This cannot
     be undone, so the confirmation screen must say so.
   - **Feedback page:** the user sends feedback to their school. It appears in
-    the HOD, Dean, School and founder dashboards; the founder can correct the
+    the HOD, Faculty, School and founder dashboards; the founder can correct the
     student's declared level from the feedback item.
 - **Extras:** bookmarks, campus events, class reminders, and Dark, Sepia, AMOLED
   and Midnight themes.
@@ -433,27 +443,31 @@ Rules:
 ## Dashboards
 
 The Founder dashboard sidebar includes Dashboard, Waitlist, Schools, Feedback,
-Reported problems, Audit log and Newsletter subscribers. Account creation and
-faculty/department setup are not separate Founder sidebar sections. In local
-development, `/admin/preview` links to the Founder, School, Dean, Department and
-Class governor dashboard previews. Preview pages do not load or change real
-records. Newsletter updates has a separate composer for writing or uploading
-HTML/text content and previewing an email. Delivery to confirmed subscribers
-requires the newsletter email endpoint, which is not implemented yet.
+Reported problems, Audit log and Newsletter subscribers. The newsletter composer
+writes or uploads HTML/text content, previews the email, supports an optional
+Cloudinary cover upload, and sends to confirmed subscribers, showing sent and
+failed counts. Account creation lives in each parent role's Accounts section:
+Founder creates School accounts, School creates Faculty accounts, Faculty
+creates HOD accounts, and HOD creates class governor accounts. In local
+development, `/admin/preview` links to the Founder, School, Faculty, Department
+and Class governor dashboard previews. Preview pages do not load or change real
+records.
 
 1. **Founder:** all schools and registered-user counts per school, creation of
-   dashboard accounts, adding faculties and departments for a school (during the
+   School accounts, adding faculties and departments for a school (during the
    demo), app-bug reports, the waitlist list, feedback (including requests to
-   correct a student's level), the audit log for all schools, and the newsletter
-   subscribers.
-2. **School:** school-wide student section, user feedback, session dates, a
+   correct a student's level), the audit log for all schools, and newsletter
+   subscribers and sending.
+2. **School:** school-wide student section, enrollment review and student-list
+   CSV upload, creation of Faculty accounts, user feedback, session dates, a
    location and building editor (add, edit, photos, visitor access), bulk CSV
    upload, reports about locations, graduation approvals, school-wide
    announcements and events, and the school's audit log.
-3. **Dean:** student section for the faculty, user feedback; faculty
-   announcements and events.
-4. **Department (HOD and committee):** each level 100 to 500 as a section, user
-   feedback; department announcements and events. Cannot post classes.
+3. **Faculty:** student section for the faculty, creation of HOD accounts, user
+   feedback; faculty announcements and events.
+4. **Department (HOD):** each level 100 to 500 as a section, creation of class
+   governor accounts, user feedback; department announcements and events. Cannot
+   post classes.
 5. **Class governor:** own department and level; post class updates and
    assignments, one at a time.
 
@@ -464,8 +478,8 @@ Faculties and departments for now:
 - **Faculty of Engineering:** Mechanical Engineering, Material Engineering
 - **Faculty of CIESA:** Mechatronics Engineering, Computer Engineering
 
-During the demo the owner adds faculties and departments. Later, deans add
-departments to their faculty from the Dean dashboard (future version). The other
+During the demo the owner adds faculties and departments. Later, Faculty
+dashboards add departments to their faculty (future version). The other
 departments from the first plan (Civil, Agriculture and Bio material,
 Electrical, Systems Engineering) come later. Keep the data model general.
 
@@ -478,7 +492,7 @@ Electrical, Systems Engineering) come later. Keep the data model general.
   buildings. The seed uses clearly marked placeholders until the owner supplies
   the real data.
 - Seed a demo school with demo accounts for each role (class governor, HOD,
-  Dean, School, student). Demo data is clearly fake, the school is flagged
+  Faculty, School, student). Demo data is clearly fake, the school is flagged
   `is_demo`, and all demo accounts are deleted before launch.
 - The seed lives in `apps/api/src/db/seed.ts` with data in
   `apps/api/src/db/seed-data/`.
@@ -487,14 +501,12 @@ Electrical, Systems Engineering) come later. Keep the data model general.
 
 - **Guest access:** public visitor page with a visitor-only map and search of
   locations marked visitor-accessible, with no account.
-- **Staff role:** a Role field on the login page (Staff or Student), staff ID
-  sign-in and verification, staff sign-up fields, a Staff section in the School,
-  Dean and department dashboards, and full campus access for staff.
 - **Email notifications and account emails (EmailJS):** send notification
   digests and deadline reminders by email, and add password reset and password
   changed notices. In-app notifications and reminders work now; email delivery
-  is deferred until the EmailJS templates are ready.
-- **Dean dashboard:** add and edit departments in the faculty.
+  is deferred because of the EmailJS free-tier 200-request limit and until the
+  EmailJS templates are ready.
+- **Faculty dashboard:** add and edit departments in the faculty.
 - Floor-plan indoor maps (if schools supply plans).
 - Catlas's own campus path data for fully offline routes.
 - Other departments, faculties and schools.

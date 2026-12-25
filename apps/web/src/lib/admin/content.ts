@@ -10,9 +10,8 @@ import type {
 
 export const CONTENT_POSTER_ROLES = [
   'school',
-  'dean',
+  'faculty',
   'hod',
-  'committee',
 ] as const;
 
 export const CLASS_POSTER_ROLES = [
@@ -87,7 +86,7 @@ export function resolvePosterScope(
     };
   }
 
-  if (user.role === 'dean') {
+  if (user.role === 'faculty') {
     if (!user.facultyId) {
       return {
         ok: false,
@@ -100,7 +99,7 @@ export function resolvePosterScope(
     return {
       ok: true,
       scope: {
-        role: 'dean',
+        role: 'faculty',
         schoolId: user.schoolId,
         facultyId: user.facultyId,
         departmentId: null,

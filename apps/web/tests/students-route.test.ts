@@ -170,7 +170,7 @@ describe('admin students route', () => {
 
   it('allows a department account to filter its own levels', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
-      role: 'committee',
+      role: 'hod',
       facultyId: '22222222-2222-4222-8222-222222222222',
       departmentId: '33333333-3333-4333-8333-333333333333',
       level: null,
@@ -197,9 +197,9 @@ describe('admin students route', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('limits a dean to their faculty across departments', async () => {
+  it('limits a faculty account to their faculty across departments', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
-      role: 'dean',
+      role: 'faculty',
       facultyId: '22222222-2222-4222-8222-222222222222',
       departmentId: null,
       level: null,

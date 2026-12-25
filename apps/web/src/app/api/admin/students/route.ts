@@ -77,9 +77,8 @@ type ScopeResult =
 
 const STUDENT_ROLES = new Set([
   'class_governor',
-  'committee',
   'hod',
-  'dean',
+  'faculty',
   'school',
 ]);
 
@@ -208,7 +207,7 @@ function resolveScope(
     };
   }
 
-  if (role === 'hod' || role === 'committee') {
+  if (role === 'hod') {
     if (!user.facultyId || !user.departmentId) {
       return {
         ok: false,
@@ -241,7 +240,7 @@ function resolveScope(
     };
   }
 
-  if (role === 'dean') {
+  if (role === 'faculty') {
     if (!user.facultyId) {
       return {
         ok: false,

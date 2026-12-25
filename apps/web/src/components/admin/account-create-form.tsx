@@ -1,7 +1,11 @@
 'use client';
 
 import {
-  useCallback, useEffect, useMemo, useState, type FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
 } from 'react';
 import {
   Copy, KeyRound, UserPlus,
@@ -10,14 +14,23 @@ import {
   FounderPageLayout,
 } from '@/components/admin/founder-page-layout';
 import {
+  RoleAdminPageLayout,
+  type AdminRoleKey,
+} from '@/components/admin/role-admin-shell';
+import {
   EmailField,
 } from '@/components/auth/password-fields';
 
+export type AccountParentRole =
+  | 'founder'
+  | 'school'
+  | 'faculty'
+  | 'hod';
+
 type AccountRole =
   | 'school'
-  | 'dean'
+  | 'faculty'
   | 'hod'
-  | 'committee'
   | 'class_governor';
 
 type Account = {
@@ -55,13 +68,41 @@ type CreatedCredential = {
   role: string;
 };
 
+type AccountScope = {
+  schoolId?: string | null;
+  facultyId?: string | null;
+  departmentId?: string | null;
+};
+
+const CHILD_ROLE_BY_PARENT: Record<AccountParentRole, AccountRole> = {
+  founder: 'school',
+  school: 'faculty',
+  faculty: 'hod',
+  hod: 'class_governor',
+};
+
+const SHELL_ROLE_BY_PARENT: Record<
+  Exclude<AccountParentRole, 'founder'>,
+  AdminRoleKey
+> = {
+  school: 'school',
+  faculty: 'faculty',
+  hod: 'department',
+};
+
 const ROLE_LABELS: Record<string, string> = {
   founder: 'Founder',
   school: 'School',
-  dean: 'Dean',
+  faculty: 'Faculty',
   hod: 'HOD',
-  committee: 'Department committee',
   class_governor: 'Class governor',
+};
+
+const SUBTITLES: Record<AccountParentRole, string> = {
+  founder: 'Create School dashboard accounts and share their one-time temporary password.',
+  school: 'Create Faculty dashboard accounts and share their one-time temporary password.',
+  faculty: 'Create HOD dashboard accounts and share their one-time temporary password.',
+  hod: 'Create class governor accounts and share their one-time temporary password.',
 };
 
 const LEVELS = [
@@ -75,18 +116,6 @@ const LEVELS = [
   800,
 ];
 
-function roleNeedsFaculty(role: AccountRole): boolean {
-  return role !== 'school';
-}
-
-function roleNeedsDepartment(role: AccountRole): boolean {
-  return (
-    role === 'hod'
-    || role === 'committee'
-    || role === 'class_governor'
-  );
-}
-
 function formatDate(value: string) {
   return new Intl.DateTimeFormat('en-NG', {
     dateStyle: 'medium',
@@ -96,10 +125,19 @@ function formatDate(value: string) {
 }
 
 export function AccountCreateForm({
+  parentRole,
   previewMode = false,
+  scope = {
+  },
 }: {
+  parentRole: AccountParentRole;
   previewMode?: boolean;
+  scope?: AccountScope;
 }) {
+  const role = CHILD_ROLE_BY_PARENT[parentRole];
+  const fixedSchoolId = scope.schoolId ?? '';
+  const fixedFacultyId = scope.facultyId ?? '';
+  const fixedDepartmentId = scope.departmentId ?? '';
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [schools, setSchools] = useState<School[]>([]);
   const [faculties, setFaculties] = useState<Faculty[]>([]);
@@ -108,10 +146,9 @@ export function AccountCreateForm({
   const [surname, setSurname] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<AccountRole>('school');
-  const [schoolId, setSchoolId] = useState('');
-  const [facultyId, setFacultyId] = useState('');
-  const [departmentId, setDepartmentId] = useState('');
+  const [schoolId, setSchoolId] = useState(fixedSchoolId);
+  const [facultyId, setFacultyId] = useState(fixedFacultyId);
+  const [departmentId, setDepartmentId] = useState(fixedDepartmentId);
   const [level, setLevel] = useState('');
   const [loadError, setLoadError] = useState('');
   const [formError, setFormError] = useState('');
@@ -123,7 +160,7 @@ export function AccountCreateForm({
 
   const loadAccounts = useCallback(async () => {
     try {
-      const response = await fetch('/api/founder/accounts', {
+      const response = await fetch('/api/admin/accounts', {
         cache: 'no-store',
       });
       const result = (await response.json()
@@ -209,11 +246,18 @@ export function AccountCreateForm({
     setSurname('');
     setPhone('');
     setEmail('');
-    setRole('school');
-    setSchoolId('');
-    setFacultyId('');
-    setDepartmentId('');
     setLevel('');
+    setSchoolId(fixedSchoolId);
+    setFacultyId(fixedFacultyId);
+    setDepartmentId(fixedDepartmentId);
+
+    if (parentRole === 'founder') {
+      setSchoolId('');
+    } else if (parentRole === 'school') {
+      setFacultyId('');
+    } else if (parentRole === 'faculty') {
+      setDepartmentId('');
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -222,11 +266,8 @@ export function AccountCreateForm({
     setCopied(false);
     setIsSubmitting(true);
 
-    const needsFaculty = roleNeedsFaculty(role);
-    const needsDepartment = roleNeedsDepartment(role);
-
     try {
-      const response = await fetch('/api/founder/accounts', {
+      const response = await fetch('/api/admin/accounts', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -237,9 +278,9 @@ export function AccountCreateForm({
           phone,
           email,
           role,
-          schoolId,
-          facultyId: needsFaculty ? facultyId : null,
-          departmentId: needsDepartment ? departmentId : null,
+          schoolId: schoolId || null,
+          facultyId: facultyId || null,
+          departmentId: departmentId || null,
           level: role === 'class_governor' ? Number(level) : null,
         }),
       });
@@ -301,12 +342,8 @@ export function AccountCreateForm({
     }
   }
 
-  return (
-    <FounderPageLayout
-      previewMode={previewMode}
-      subtitle="Create dashboard accounts and share their one-time temporary password."
-      title="Admin accounts"
-    >
+  const content = (
+    <>
       {createdCredential ? (
         <section
           aria-labelledby="temporary-password-heading"
@@ -510,52 +547,34 @@ export function AccountCreateForm({
                 required
                 value={email}
               />
-              <label
-                className="admin-login-field"
-                htmlFor="account-role"
-              >
-                Role
-                <select
-                  id="account-role"
-                  onChange={(event) => {
-                    setRole(event.target.value as AccountRole);
-                    setFacultyId('');
-                    setDepartmentId('');
-                    setLevel('');
-                  }}
-                  value={role}
+              <div className="rounded-md border border-[var(--color-border)] px-3 py-2 text-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+                  Role
+                </p>
+                <p className="mt-1 font-semibold">{ROLE_LABELS[role]}</p>
+              </div>
+              {parentRole === 'founder' ? (
+                <label
+                  className="admin-login-field"
+                  htmlFor="account-school"
                 >
-                  <option value="school">School</option>
-                  <option value="dean">Dean</option>
-                  <option value="hod">HOD</option>
-                  <option value="committee">Department committee</option>
-                  <option value="class_governor">Class governor</option>
-                </select>
-              </label>
-              <label
-                className="admin-login-field"
-                htmlFor="account-school"
-              >
-                School
-                <select
-                  id="account-school"
-                  onChange={(event) => {
-                    setSchoolId(event.target.value);
-                    setFacultyId('');
-                    setDepartmentId('');
-                  }}
-                  required
-                  value={schoolId}
-                >
-                  <option value="">Choose a school</option>
-                  {schools.map((school) => (
-                    <option key={school.id} value={school.id}>
-                      {school.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {roleNeedsFaculty(role) ? (
+                  School
+                  <select
+                    id="account-school"
+                    onChange={(event) => setSchoolId(event.target.value)}
+                    required
+                    value={schoolId}
+                  >
+                    <option value="">Choose a school</option>
+                    {schools.map((school) => (
+                      <option key={school.id} value={school.id}>
+                        {school.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              {parentRole === 'school' ? (
                 <label
                   className="admin-login-field"
                   htmlFor="account-faculty"
@@ -563,10 +582,7 @@ export function AccountCreateForm({
                   Faculty
                   <select
                     id="account-faculty"
-                    onChange={(event) => {
-                      setFacultyId(event.target.value);
-                      setDepartmentId('');
-                    }}
+                    onChange={(event) => setFacultyId(event.target.value)}
                     required
                     value={facultyId}
                   >
@@ -579,7 +595,7 @@ export function AccountCreateForm({
                   </select>
                 </label>
               ) : null}
-              {roleNeedsDepartment(role) ? (
+              {parentRole === 'faculty' ? (
                 <label
                   className="admin-login-field"
                   htmlFor="account-department"
@@ -600,7 +616,7 @@ export function AccountCreateForm({
                   </select>
                 </label>
               ) : null}
-              {role === 'class_governor' ? (
+              {parentRole === 'hod' ? (
                 <label
                   className="admin-login-field"
                   htmlFor="account-level"
@@ -639,6 +655,29 @@ export function AccountCreateForm({
           </section>
         </div>
       )}
-    </FounderPageLayout>
+    </>
+  );
+
+  if (parentRole === 'founder') {
+    return (
+      <FounderPageLayout
+        previewMode={previewMode}
+        subtitle={SUBTITLES[parentRole]}
+        title="Admin accounts"
+      >
+        {content}
+      </FounderPageLayout>
+    );
+  }
+
+  return (
+    <RoleAdminPageLayout
+      previewMode={previewMode}
+      role={SHELL_ROLE_BY_PARENT[parentRole]}
+      subtitle={SUBTITLES[parentRole]}
+      title="Admin accounts"
+    >
+      {content}
+    </RoleAdminPageLayout>
   );
 }

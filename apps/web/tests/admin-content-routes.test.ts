@@ -266,11 +266,11 @@ describe('admin announcements', () => {
     expect(mocks.writeAuditEntry).not.toHaveBeenCalled();
   });
 
-  it('scopes Dean announcement lists to their own faculty', async () => {
+  it('scopes Faculty announcement lists to their own faculty', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
-      role: 'dean',
+      role: 'faculty',
       departmentId: null,
-      redirectTo: '/admin/dean',
+      redirectTo: '/admin/faculty',
     }));
     fetchMock.mockResolvedValueOnce(Response.json([]));
     const response = await getAnnouncements();
@@ -296,11 +296,11 @@ describe('admin events', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('posts Dean events as faculty announcements and events', async () => {
+  it('posts Faculty events as faculty announcements and events', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
-      role: 'dean',
+      role: 'faculty',
       departmentId: null,
-      redirectTo: '/admin/dean',
+      redirectTo: '/admin/faculty',
     }));
     fetchMock
       .mockResolvedValueOnce(mockAcademicSession())
@@ -313,7 +313,7 @@ describe('admin events', () => {
           venue: 'Main Hall',
           starts_at: '2026-12-24T10:00:00+01:00',
           ends_at: null,
-          author_role: 'dean',
+          author_role: 'faculty',
           created_at: '2026-12-23T09:00:00Z',
           updated_at: '2026-12-23T09:00:00Z',
         },
@@ -334,7 +334,7 @@ describe('admin events', () => {
       faculty_id: facultyId,
       department_id: null,
       scope: 'faculty',
-      author_role: 'dean',
+      author_role: 'faculty',
       venue: 'Main Hall',
     });
   });
@@ -592,9 +592,9 @@ describe('admin content edit and delete', () => {
 
   it('edits an event and clears empty optional fields', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
-      role: 'dean',
+      role: 'faculty',
       departmentId: null,
-      redirectTo: '/admin/dean',
+      redirectTo: '/admin/faculty',
     }));
     fetchMock
       .mockResolvedValueOnce(mockAcademicSession())
@@ -613,7 +613,7 @@ describe('admin content edit and delete', () => {
           venue: null,
           starts_at: '2026-12-24T10:00:00+01:00',
           ends_at: null,
-          author_role: 'dean',
+          author_role: 'faculty',
           created_at: '2026-12-23T09:00:00Z',
           updated_at: '2026-12-23T10:00:00Z',
         },

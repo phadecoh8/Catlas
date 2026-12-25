@@ -12,5 +12,10 @@ export default async function FounderAccountsPage() {
     previewMode,
   } = await requireAdminPage(['founder']);
 
-  return <AccountCreateForm previewMode={previewMode} />;
+  return (
+    <AccountCreateForm
+      parentRole="founder"
+      previewMode={previewMode}
+    />
+  );
 }

@@ -54,5 +54,12 @@ export async function requireSignedInPage(): Promise<ActiveSession> {
     redirect('/change-password');
   }
 
+  if (
+    session.user.role === 'student'
+    && session.user.enrollmentStatus !== 'accepted'
+  ) {
+    redirect('/enrollment-status');
+  }
+
   return session;
 }

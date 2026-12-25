@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import {
   signOut,
 } from '@/lib/auth/client';
@@ -46,13 +47,21 @@ export function FounderPageLayout({
               Preview data
             </span>
           ) : (
-            <button
-              className="min-h-10 rounded-md border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:bg-[var(--color-surface)]"
-              onClick={handleSignOut}
-              type="button"
-            >
-              Sign out
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                className="inline-flex min-h-10 items-center rounded-md border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:bg-[var(--color-surface)]"
+                href="/admin/account/password"
+              >
+                Change password
+              </Link>
+              <button
+                className="min-h-10 rounded-md border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:bg-[var(--color-surface)]"
+                onClick={handleSignOut}
+                type="button"
+              >
+                Sign out
+              </button>
+            </div>
           )}
         </header>
         {children}

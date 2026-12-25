@@ -136,6 +136,15 @@ export function AdminLoginForm() {
             required
           />
 
+          <p className="text-right text-sm">
+            <Link
+              className="font-semibold text-[var(--color-primary)]"
+              href="/forgot-password"
+            >
+              Forgot password?
+            </Link>
+          </p>
+
           {errorMessage ? (
             <p className="admin-login-error" role="alert">
               {errorMessage}

@@ -7,15 +7,15 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-export default async function DeanStudentsPage() {
+export default async function FacultyStudentsPage() {
   const {
     previewMode, session,
-  } = await requireAdminPage(['dean']);
+  } = await requireAdminPage(['faculty']);
 
   return (
     <StudentDirectory
       previewMode={previewMode}
-      role="dean"
+      role="faculty"
       scopeDescription={
         previewMode
           ? 'Preview: all students in the faculty.'

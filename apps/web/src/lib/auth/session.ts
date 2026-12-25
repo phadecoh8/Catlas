@@ -45,9 +45,16 @@ export const getSession = cache(async (): Promise<AuthSession> => {
     return null;
   }
 
-  const redirectTo = profile.mustChangePassword
-    ? '/change-password'
-    : dashboardPath;
+  let redirectTo = dashboardPath;
+
+  if (profile.mustChangePassword) {
+    redirectTo = '/change-password';
+  } else if (
+    profile.role === 'student'
+    && profile.enrollmentStatus !== 'accepted'
+  ) {
+    redirectTo = '/enrollment-status';
+  }
 
   return {
     user: {
@@ -68,6 +75,7 @@ export const getSession = cache(async (): Promise<AuthSession> => {
       role: profile.role,
       provider: 'supabase',
       mustChangePassword: profile.mustChangePassword,
+      enrollmentStatus: profile.enrollmentStatus,
     },
     redirectTo,
   };

@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export default async function DepartmentStudentsPage() {
   const {
     previewMode, session,
-  } = await requireAdminPage(['hod', 'committee']);
+  } = await requireAdminPage(['hod']);
 
   return (
     <StudentDirectory

@@ -79,6 +79,7 @@ function sessionFor(
       role,
       provider: 'supabase',
       mustChangePassword: false,
+      enrollmentStatus: role === 'student' ? 'accepted' : null,
       ...overrides,
     },
     redirectTo: '/',

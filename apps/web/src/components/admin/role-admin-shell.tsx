@@ -26,6 +26,7 @@ import {
   Menu,
   MessageSquare,
   Upload,
+  UserRoundPlus,
   Users,
   X,
   type LucideIcon,
@@ -33,7 +34,7 @@ import {
 
 export type AdminRoleKey =
   | 'school'
-  | 'dean'
+  | 'faculty'
   | 'department'
   | 'governor';
 
@@ -105,7 +106,7 @@ const ROLE_CONFIG: Record<AdminRoleKey, RoleConfig> = {
         Icon: Upload,
       },
       {
-        label: 'Verification lists',
+        label: 'Enrollment review',
         href: '/admin/school/verification',
         Icon: ClipboardList,
       },
@@ -119,36 +120,46 @@ const ROLE_CONFIG: Record<AdminRoleKey, RoleConfig> = {
         href: '/admin/school/graduation',
         Icon: GraduationCap,
       },
+      {
+        label: 'Accounts',
+        href: '/admin/school/accounts',
+        Icon: UserRoundPlus,
+      },
     ],
   },
-  dean: {
-    eyebrow: 'Dean administration',
-    homeHref: '/admin/dean',
+  faculty: {
+    eyebrow: 'Faculty administration',
+    homeHref: '/admin/faculty',
     navigation: [
       {
         label: 'Dashboard',
-        href: '/admin/dean',
+        href: '/admin/faculty',
         Icon: LayoutDashboard,
       },
       {
         label: 'Students',
-        href: '/admin/dean/students',
+        href: '/admin/faculty/students',
         Icon: Users,
       },
       {
         label: 'Announcements',
-        href: '/admin/dean/announcements',
+        href: '/admin/faculty/announcements',
         Icon: Megaphone,
       },
       {
         label: 'Events',
-        href: '/admin/dean/events',
+        href: '/admin/faculty/events',
         Icon: CalendarDays,
       },
       {
         label: 'Feedback',
-        href: '/admin/dean/feedback',
+        href: '/admin/faculty/feedback',
         Icon: MessageSquare,
+      },
+      {
+        label: 'Accounts',
+        href: '/admin/faculty/accounts',
+        Icon: UserRoundPlus,
       },
     ],
   },
@@ -180,6 +191,11 @@ const ROLE_CONFIG: Record<AdminRoleKey, RoleConfig> = {
         label: 'Feedback',
         href: '/admin/department/feedback',
         Icon: MessageSquare,
+      },
+      {
+        label: 'Accounts',
+        href: '/admin/department/accounts',
+        Icon: UserRoundPlus,
       },
     ],
   },
@@ -350,13 +366,21 @@ export function RoleAdminPageLayout({
               Preview data
             </span>
           ) : (
-            <button
-              className="min-h-10 rounded-md border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:bg-[var(--color-surface)]"
-              onClick={handleSignOut}
-              type="button"
-            >
-              Sign out
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                className="inline-flex min-h-10 items-center rounded-md border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:bg-[var(--color-surface)]"
+                href="/admin/account/password"
+              >
+                Change password
+              </Link>
+              <button
+                className="min-h-10 rounded-md border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:bg-[var(--color-surface)]"
+                onClick={handleSignOut}
+                type="button"
+              >
+                Sign out
+              </button>
+            </div>
           )}
         </header>
         {children}

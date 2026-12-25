@@ -47,6 +47,7 @@ function sessionFor(overrides: Record<string, unknown> = {
       schoolId,
       mustChangePassword: false,
       provider: 'supabase',
+      enrollmentStatus: 'accepted',
       ...overrides,
     },
     redirectTo: '/home',
@@ -93,7 +94,7 @@ beforeEach(() => {
 describe('student bookmark routes', () => {
   it('rejects non-student users and invalid place ids', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
-      role: 'dean',
+      role: 'faculty',
     }));
     const forbidden = await getBookmark(
       new Request('https://mycatlas.vercel.app/api/bookmarks'),

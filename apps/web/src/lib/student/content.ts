@@ -149,16 +149,12 @@ export function authorLabel(role: string): string {
     return 'School administration';
   }
 
-  if (role === 'dean') {
-    return 'Dean';
+  if (role === 'faculty') {
+    return 'Faculty administration';
   }
 
   if (role === 'hod') {
     return 'Head of Department';
-  }
-
-  if (role === 'committee') {
-    return 'Department committee';
   }
 
   return 'School administration';

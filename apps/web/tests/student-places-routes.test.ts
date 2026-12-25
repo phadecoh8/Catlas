@@ -103,6 +103,7 @@ function sessionFor(overrides: Record<string, unknown> = {
       level: 300,
       mustChangePassword: false,
       provider: 'supabase',
+      enrollmentStatus: 'accepted',
       ...overrides,
     },
     redirectTo: '/home',

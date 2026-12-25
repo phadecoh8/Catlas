@@ -58,6 +58,28 @@ export async function requireStudentApiAccess(): Promise<StudentRouteAccess> {
     };
   }
 
+  if (session.user.enrollmentStatus !== 'accepted') {
+    if (session.user.enrollmentStatus === 'declined') {
+      return {
+        ok: false,
+        response: apiError(
+          403,
+          'ENROLLMENT_DECLINED',
+          'Your student enrollment was declined. Contact your school.',
+        ),
+      };
+    }
+
+    return {
+      ok: false,
+      response: apiError(
+        403,
+        'ENROLLMENT_PENDING',
+        'Your student enrollment is waiting for school review.',
+      ),
+    };
+  }
+
   if (!session.user.schoolId) {
     return {
       ok: false,

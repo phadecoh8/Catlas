@@ -108,9 +108,8 @@ create table if not exists public.profiles (
     check (role in (
       'student',
       'class_governor',
-      'committee',
       'hod',
-      'dean',
+      'faculty',
       'school',
       'founder'
     )),
@@ -126,6 +125,10 @@ create table if not exists public.profiles (
   avatar_public_id text,
   consented_at timestamptz,
   must_change_password boolean not null default false,
+  enrollment_status text not null default 'accepted'
+    check (enrollment_status in ('pending', 'accepted', 'declined')),
+  reviewed_by uuid references public.profiles (id) on delete set null,
+  reviewed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (faculty_id, school_id)
@@ -148,14 +151,14 @@ create table if not exists public.profiles (
       and level is null
     )
     or (
-      role = 'dean'
+      role = 'faculty'
       and school_id is not null
       and faculty_id is not null
       and department_id is null
       and level is null
     )
     or (
-      role in ('hod', 'committee')
+      role = 'hod'
       and school_id is not null
       and faculty_id is not null
       and department_id is not null
@@ -187,6 +190,61 @@ create unique index if not exists profiles_jamb_number_unique
 create unique index if not exists profiles_matric_number_unique
   on public.profiles (school_id, lower(matric_no))
   where matric_no is not null;
+
+create table if not exists public.student_list_entries (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools (id) on delete cascade,
+  faculty_id uuid not null,
+  department_id uuid not null,
+  level smallint not null
+    check (level between 100 and 800 and level % 100 = 0),
+  surname text not null,
+  first_name text not null,
+  email text,
+  jamb_reg_no text,
+  matric_no text,
+  uploaded_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  foreign key (faculty_id, school_id)
+    references public.faculties (id, school_id),
+  foreign key (department_id, school_id, faculty_id)
+    references public.departments (id, school_id, faculty_id)
+);
+
+create index if not exists student_list_entries_school_idx
+  on public.student_list_entries (school_id, department_id, level);
+
+create unique index if not exists student_list_entries_email_unique
+  on public.student_list_entries (school_id, lower(email))
+  where email is not null;
+
+create unique index if not exists student_list_entries_jamb_unique
+  on public.student_list_entries (school_id, lower(jamb_reg_no))
+  where jamb_reg_no is not null;
+
+create unique index if not exists student_list_entries_matric_unique
+  on public.student_list_entries (school_id, lower(matric_no))
+  where matric_no is not null;
+
+create table if not exists public.newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  status text not null default 'pending'
+    check (status in ('pending', 'confirmed', 'unsubscribed')),
+  confirm_token text not null unique,
+  unsubscribe_token text not null unique,
+  consented_at timestamptz not null default now(),
+  confirmed_at timestamptz,
+  unsubscribed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create unique index if not exists newsletter_subscribers_email_unique
+  on public.newsletter_subscribers (lower(email));
+
+create index if not exists newsletter_subscribers_status_idx
+  on public.newsletter_subscribers (status, created_at desc);
 
 create table if not exists public.audit_log (
   id uuid primary key default gen_random_uuid(),
@@ -591,6 +649,21 @@ declare
     (new.raw_user_meta_data ->> 'faculty_id')::uuid;
   selected_department_id uuid :=
     (new.raw_user_meta_data ->> 'department_id')::uuid;
+  student_surname text :=
+    trim(coalesce(new.raw_user_meta_data ->> 'surname', ''));
+  student_first_name text :=
+    trim(coalesce(new.raw_user_meta_data ->> 'first_name', ''));
+  student_level smallint :=
+    (new.raw_user_meta_data ->> 'level')::smallint;
+  student_jamb text := nullif(
+    lower(trim(coalesce(new.raw_user_meta_data ->> 'jamb_reg_no', ''))),
+    ''
+  );
+  student_matric text := nullif(
+    lower(trim(coalesce(new.raw_user_meta_data ->> 'matric_no', ''))),
+    ''
+  );
+  is_preapproved boolean := false;
 begin
   if coalesce(
     new.raw_user_meta_data ->> 'account_type',
@@ -617,6 +690,34 @@ begin
     raise exception 'The selected campus details are unavailable';
   end if;
 
+  select exists (
+    select 1
+    from public.student_list_entries as entry
+    where entry.school_id = selected_school_id
+      and (
+        (
+          entry.email is not null
+          and lower(trim(entry.email)) = lower(coalesce(new.email, ''))
+        )
+        or (
+          student_jamb is not null
+          and entry.jamb_reg_no is not null
+          and lower(trim(entry.jamb_reg_no)) = student_jamb
+        )
+        or (
+          student_matric is not null
+          and entry.matric_no is not null
+          and lower(trim(entry.matric_no)) = student_matric
+        )
+        or (
+          entry.department_id = selected_department_id
+          and entry.level = student_level
+          and lower(trim(entry.surname)) = lower(student_surname)
+          and lower(trim(entry.first_name)) = lower(student_first_name)
+        )
+      )
+  ) into is_preapproved;
+
   insert into public.profiles (
     id,
     school_id,
@@ -628,7 +729,10 @@ begin
     phone,
     level,
     jamb_reg_no,
-    consented_at
+    matric_no,
+    consented_at,
+    enrollment_status,
+    reviewed_at
   )
   values (
     new.id,
@@ -636,12 +740,15 @@ begin
     selected_faculty_id,
     selected_department_id,
     'student',
-    trim(new.raw_user_meta_data ->> 'surname'),
-    trim(new.raw_user_meta_data ->> 'first_name'),
+    student_surname,
+    student_first_name,
     trim(new.raw_user_meta_data ->> 'phone'),
-    (new.raw_user_meta_data ->> 'level')::smallint,
+    student_level,
     nullif(trim(new.raw_user_meta_data ->> 'jamb_reg_no'), ''),
-    now()
+    nullif(trim(new.raw_user_meta_data ->> 'matric_no'), ''),
+    now(),
+    case when is_preapproved then 'accepted' else 'pending' end,
+    case when is_preapproved then now() else null end
   );
 
   return new;
@@ -719,10 +826,18 @@ create trigger reports_updated_at
   before update on public.reports
   for each row execute function public.touch_updated_at();
 
+drop trigger if exists newsletter_subscribers_updated_at
+  on public.newsletter_subscribers;
+create trigger newsletter_subscribers_updated_at
+  before update on public.newsletter_subscribers
+  for each row execute function public.touch_updated_at();
+
 alter table public.schools enable row level security;
 alter table public.faculties enable row level security;
 alter table public.departments enable row level security;
 alter table public.profiles enable row level security;
+alter table public.student_list_entries enable row level security;
+alter table public.newsletter_subscribers enable row level security;
 alter table public.audit_log enable row level security;
 alter table public.buildings enable row level security;
 alter table public.locations enable row level security;
@@ -768,6 +883,8 @@ revoke all on public.schools from public, anon, authenticated;
 revoke all on public.faculties from public, anon, authenticated;
 revoke all on public.departments from public, anon, authenticated;
 revoke all on public.profiles from public, anon, authenticated;
+revoke all on public.student_list_entries from public, anon, authenticated;
+revoke all on public.newsletter_subscribers from public, anon, authenticated;
 revoke all on public.audit_log from public, anon, authenticated;
 revoke all on public.buildings from public, anon, authenticated;
 revoke all on public.locations from public, anon, authenticated;
@@ -794,6 +911,9 @@ grant all on public.schools to service_role;
 grant all on public.faculties to service_role;
 grant all on public.departments to service_role;
 grant all on public.profiles to service_role;
+grant select, insert, update, delete
+  on public.student_list_entries to service_role;
+grant all on public.newsletter_subscribers to service_role;
 grant select, insert on public.audit_log to service_role;
 grant all on public.buildings to service_role;
 grant all on public.locations to service_role;

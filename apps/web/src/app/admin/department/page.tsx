@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 export default async function DepartmentDashboardPage() {
   const {
     previewMode, session,
-  } = await requireAdminPage(['hod', 'committee']);
+  } = await requireAdminPage(['hod']);
   const department = previewMode
     ? 'Preview department'
     : session?.user.department || 'Your department';
@@ -66,7 +66,6 @@ export default async function DepartmentDashboardPage() {
         </h2>
         <p className="mt-2 text-sm text-[var(--color-muted)]">
           Post announcements and events for students in your department.
-          Feedback management is still to come.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
@@ -80,6 +79,12 @@ export default async function DepartmentDashboardPage() {
             href="/admin/department/events"
           >
             Events
+          </Link>
+          <Link
+            className="inline-flex min-h-11 items-center rounded-md border border-[var(--color-border)] px-4 text-sm font-semibold hover:border-[var(--color-primary)]"
+            href="/admin/department/accounts"
+          >
+            Class governor accounts
           </Link>
         </div>
       </section>

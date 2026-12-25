@@ -5,6 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import {
+  NewsletterForm,
+} from '@/components/landing/newsletter-form';
+import {
   ScrollLink,
 } from '@/components/landing/scroll-link';
 
@@ -90,11 +93,13 @@ export function LandingFooter() {
         </nav>
 
         <div className="footer-column">
-          <span className="footer-column-title">Early access</span>
+          <span className="footer-column-title">Stay updated</span>
           <Link href="/join">Join the waitlist</Link>
           <small>
-            Get updates as Catlas gets ready to guide you around campus.
+            Get newsletter updates as Catlas gets ready to guide you around
+            campus.
           </small>
+          <NewsletterForm />
         </div>
       </div>
 
@@ -102,6 +107,13 @@ export function LandingFooter() {
         <span className="footer-copy">
           &copy; 2026 Catlas. Made for campus life.
         </span>
+        <nav
+          aria-label="Legal"
+          className="footer-legal"
+        >
+          <Link href="/privacy-policy">Privacy Policy</Link>
+          <Link href="/terms-of-service">Terms of Service</Link>
+        </nav>
         <a
           className="footer-portfolio"
           href={portfolioUrl}

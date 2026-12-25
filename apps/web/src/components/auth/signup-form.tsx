@@ -33,6 +33,7 @@ export function SignupForm() {
   const [departmentId, setDepartmentId] = useState('');
   const [level, setLevel] = useState('');
   const [jambRegNo, setJambRegNo] = useState('');
+  const [matricNo, setMatricNo] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [consent, setConsent] = useState(false);
@@ -59,6 +60,7 @@ export function SignupForm() {
           departmentId,
           level: Number(level),
           jambRegNo: jambRegNo || undefined,
+          matricNo: matricNo || undefined,
           email,
           password,
           consent,
@@ -161,6 +163,15 @@ export function SignupForm() {
               id="signup-jamb"
               onChange={(event) => setJambRegNo(event.target.value)}
               value={jambRegNo}
+            />
+          </label>
+          <label className="admin-login-field" htmlFor="signup-matric">
+            Matric number (optional)
+            <input
+              autoComplete="off"
+              id="signup-matric"
+              onChange={(event) => setMatricNo(event.target.value)}
+              value={matricNo}
             />
           </label>
           <EmailField

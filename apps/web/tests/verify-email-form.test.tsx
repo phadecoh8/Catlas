@@ -1,5 +1,9 @@
 import {
-  fireEvent, render, screen, waitFor,
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
 } from '@testing-library/react';
 import {
   beforeEach, describe, expect, it, vi,
@@ -50,8 +54,7 @@ vi.mock('@/lib/auth/client', () => {
 
       return {
         ok: false,
-        message:
-          'That code is invalid or has expired. Send a new code and try again.',
+        message: 'That code is invalid or has expired. Send a new code and try again.',
       };
     },
   };
@@ -118,7 +121,7 @@ describe('verify email form', () => {
     render(
       <VerifyEmailForm
         initialCode=""
-        initialEmail="student@example.com"
+        initialEmail=""
         initialTokenHash="signup-hash"
       />,
     );
@@ -134,35 +137,22 @@ describe('verify email form', () => {
     });
   });
 
-  it('shows the form with the link code after an expired code', async () => {
-    mocks.verifyOtp.mockResolvedValue({
-      data: {
-        user: null,
-        session: null,
-      },
-      error: {
-        code: 'otp_expired',
-        status: 403,
-        message: 'Token has expired or is invalid',
-      },
-    });
-    render(
-      <VerifyEmailForm
-        initialCode="123456"
-        initialEmail="student@example.com"
-      />,
-    );
+  it('shows the masked email and six OTP boxes', async () => {
+    render(<VerifyEmailForm initialCode="" initialEmail="" />);
 
-    await waitFor(() => {
-      expect(screen.getByRole('alert').textContent).toContain(
-        'invalid or has expired',
-      );
+    fireEvent.change(screen.getByLabelText('Email address'), {
+      target: {
+        value: 'student@example.com',
+      },
     });
+
+    expect(screen.getByText(/stu\u2022\u2022\u2022@example\.com/)).toBeTruthy();
 
     expect(
-      (screen.getByLabelText(/Verification code/) as HTMLInputElement).value,
-    ).toBe('123456');
-    expect(mocks.replace).not.toHaveBeenCalled();
+      screen.getAllByRole('textbox', {
+        name: /Verification code digit [1-6] of 6/,
+      }).length,
+    ).toBe(6);
   });
 
   it('verifies a manually typed code and opens home', async () => {
@@ -173,9 +163,11 @@ describe('verify email form', () => {
         value: 'student@example.com',
       },
     });
-    fireEvent.change(screen.getByLabelText(/Verification code/), {
+    fireEvent.change(screen.getByRole('textbox', {
+      name: 'Verification code digit 1 of 6',
+    }), {
       target: {
-        value: '12a34-56-78',
+        value: '123456',
       },
     });
     fireEvent.click(screen.getByRole('button', {
@@ -185,7 +177,7 @@ describe('verify email form', () => {
     await waitFor(() => {
       expect(mocks.verifyOtp).toHaveBeenCalledWith({
         email: 'student@example.com',
-        token: '12345678',
+        token: '123456',
         type: 'signup',
       });
     });
@@ -202,7 +194,9 @@ describe('verify email form', () => {
         value: 'student@example.com',
       },
     });
-    fireEvent.change(screen.getByLabelText(/Verification code/), {
+    fireEvent.change(screen.getByRole('textbox', {
+      name: 'Verification code digit 1 of 6',
+    }), {
       target: {
         value: '123',
       },
@@ -222,33 +216,53 @@ describe('verify email form', () => {
   });
 
   it('sends a new code and starts a cooldown', async () => {
-    render(
-      <VerifyEmailForm
-        initialCode=""
-        initialEmail="student@example.com"
-      />,
-    );
+    vi.useFakeTimers();
+    try {
+      render(
+        <VerifyEmailForm
+          initialCode=""
+          initialEmail="student@example.com"
+        />,
+      );
 
-    fireEvent.click(screen.getByRole('button', {
-      name: 'Send a new code',
-    }));
+      expect(
+        (screen.getByRole('button', {
+          name: /Resend in 01:00/,
+        }) as HTMLButtonElement).disabled,
+      ).toBe(true);
 
-    await waitFor(() => {
+      // Fast-forward the 60-second cooldown one second at a time so React
+      // re-renders and reschedules the countdown timer after each tick.
+      for (let i = 0; i < 60; i += 1) {
+        await act(async () => {
+          vi.advanceTimersByTime(1000);
+        });
+      }
+
+      const resendButton = screen.getByRole('button', {
+        name: 'Resend code',
+      });
+      expect((resendButton as HTMLButtonElement).disabled).toBe(false);
+
+      await act(async () => {
+        fireEvent.click(resendButton);
+      });
+
       expect(mocks.resend).toHaveBeenCalledWith({
         type: 'signup',
         email: 'student@example.com',
       });
-    });
-    await waitFor(() => {
       expect(screen.getByRole('status').textContent).toContain(
         'We sent a new code',
       );
-    });
-    const button = screen.getByRole('button', {
-      name: /Send a new code in 60s/,
-    }) as HTMLButtonElement;
-
-    expect(button.disabled).toBe(true);
+      expect(
+        (screen.getByRole('button', {
+          name: /Resend in 01:00/,
+        }) as HTMLButtonElement).disabled,
+      ).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('asks to sign in when verification worked but no session opened', async () => {

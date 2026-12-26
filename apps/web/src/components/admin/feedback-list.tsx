@@ -1,4 +1,12 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
+
+import {
+  OptionMenuSelect,
+} from '@/components/ui/option-menu-select';
 
 import {
   useCallback,
@@ -127,14 +135,14 @@ function LevelCorrectionForm({
   }
 
   return (
-    <form
+    <ValidatedForm
       className="mt-4 grid gap-3 border-t border-[var(--color-border)] pt-4"
       onSubmit={(event) => void handleSubmit(event)}
     >
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1.5 text-xs font-semibold">
           Correct level
-          <select
+          <OptionMenuSelect
             className={fieldClass}
             disabled={isSaving}
             onChange={(event) => setLevel(Number(event.target.value))}
@@ -145,7 +153,7 @@ function LevelCorrectionForm({
                 {option} level
               </option>
             ))}
-          </select>
+          </OptionMenuSelect>
         </label>
         <button
           className={buttonClass}
@@ -165,7 +173,7 @@ function LevelCorrectionForm({
           {successMessage}
         </p>
       ) : null}
-    </form>
+    </ValidatedForm>
   );
 }
 
@@ -306,8 +314,8 @@ function FeedbackPanel({
                         item.departmentName,
                       ]
                         .filter(Boolean)
-                        .join(' · ')}
-                      {' · '}
+                        .join(' Â· ')}
+                      {' Â· '}
                       {formatLagosDateTime(item.createdAt)}
                     </p>
                     <p className="mt-3 whitespace-pre-line text-sm">

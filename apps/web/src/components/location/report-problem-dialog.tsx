@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import {
   useState,
@@ -153,7 +157,7 @@ export function ReportProblemDialog({
                 </button>
               </div>
             ) : (
-              <form onSubmit={(event) => void handleSubmit(event)}>
+              <ValidatedForm onSubmit={(event) => void handleSubmit(event)}>
                 <fieldset className="report-problem-options">
                   <legend className="sr-only">Problem type</legend>
                   {problemTypes.map(({
@@ -196,7 +200,7 @@ export function ReportProblemDialog({
                 >
                   {isSending ? 'Sending...' : 'Send'}
                 </button>
-              </form>
+              </ValidatedForm>
             )}
           </section>
         </div>

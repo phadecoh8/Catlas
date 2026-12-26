@@ -13,7 +13,7 @@ export type PlaceUploadKind =
   | 'locations'
   | 'indoor-places';
 
-export type EventUploadKind = 'event-banners';
+export type EventUploadKind = 'event-banners' | 'announcement-banners';
 
 export type NewsletterUploadKind = 'newsletter-covers';
 

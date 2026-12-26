@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import Link from 'next/link';
 import {
@@ -9,12 +13,30 @@ import {
   type FormEvent,
 } from 'react';
 import {
-  CatlasLogo,
-} from '@/components/layout/logo';
+  Building2,
+} from 'lucide-react';
+import {
+  AuthShell,
+} from '@/components/auth/auth-shell';
+import {
+  AuthSelectField,
+} from '@/components/auth/auth-select-field';
+import {
+  AuthSubmitButton,
+} from '@/components/auth/auth-submit-button';
 import {
   EmailField,
   PasswordField,
 } from '@/components/auth/password-fields';
+import {
+  GuestButton,
+} from '@/components/auth/guest-button';
+import {
+  authErrorClass,
+  authFormClass,
+  authInlineLinkClass,
+  authNoteClass,
+} from '@/components/auth/auth-field-styles';
 import {
   useSchoolOptions,
 } from '@/hooks/use-school-options';
@@ -59,7 +81,9 @@ export function LoginForm() {
 
       if (!result.ok) {
         if (result.reason === 'email_not_confirmed') {
-          router.push(`/verify-email?email=${encodeURIComponent(email.trim())}`);
+          router.push(
+            `/verify-email?email=${encodeURIComponent(email.trim())}`,
+          );
           return;
         }
 
@@ -87,83 +111,104 @@ export function LoginForm() {
   }
 
   return (
-    <main className="admin-login-page">
-      <section
-        aria-labelledby="login-heading"
-        className="admin-login-card auth-card"
+    <AuthShell
+      activeTab="login"
+      description="Select your school and use your student details to continue."
+      eyebrow="WELCOME BACK"
+      title="Find your way back in."
+      titleId="login-heading"
+    >
+      <ValidatedForm
+        className={authFormClass}
+        onSubmit={handleSubmit}
       >
-        <Link aria-label="Catlas home" className="admin-login-brand" href="/">
-          <CatlasLogo className="admin-login-logo" />
-          <span>Catlas</span>
-        </Link>
-        <p className="admin-login-eyebrow">STUDENT ACCOUNT</p>
-        <h1 id="login-heading">Welcome back</h1>
-        <p className="admin-login-description">
-          Sign in to find your way around campus.
-        </p>
-        <form className="admin-login-form" onSubmit={handleSubmit}>
-          <label className="admin-login-field" htmlFor="login-school">
-            School
-            <select
-              autoComplete="organization"
-              id="login-school"
-              onChange={(event) => setSchoolId(event.target.value)}
-              value={schoolId}
-            >
-              <option value="">
-                {schoolsStatus === 'loading'
-                  ? 'Loading schools...'
-                  : 'Choose your school'}
+        <AuthSelectField
+          autoComplete="organization"
+          help={schoolsStatus === 'error' ? schoolsError : undefined}
+          icon={(
+            <Building2
+              aria-hidden="true"
+              className="size-lg"
+            />
+          )}
+          id="login-school"
+          label="School"
+          onChange={(event) => setSchoolId(event.target.value)}
+          value={schoolId}
+        >
+          <option value="">
+            {schoolsStatus === 'loading'
+              ? 'Loading schools...'
+              : 'Select your university'}
+          </option>
+          {schools.map((school) => {
+            return (
+              <option
+                key={school.id}
+                value={school.id}
+              >
+                {school.name}
               </option>
-              {schools.map((school) => {
-                return (
-                  <option key={school.id} value={school.id}>
-                    {school.name}
-                  </option>
-                );
-              })}
-            </select>
-            {schoolsStatus === 'error' ? (
-              <span className="auth-field-help">{schoolsError}</span>
-            ) : null}
-          </label>
-          <EmailField
-            autoComplete="email"
-            id="login-email"
-            label="Email address"
-            onChange={(event) => setEmail(event.target.value)}
-            required
-            value={email}
-          />
-          <PasswordField
-            autoComplete="current-password"
-            id="login-password"
-            label="Password"
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            value={password}
-          />
-          {error ? (
-            <p className="admin-login-error" role="alert">{error}</p>
-          ) : null}
-          <button
-            className="admin-login-submit"
-            disabled={isSubmitting}
-            type="submit"
+            );
+          })}
+        </AuthSelectField>
+
+        <EmailField
+          autoComplete="email"
+          id="login-email"
+          label="Email address"
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="you@example.com"
+          required
+          value={email}
+          variant="auth"
+        />
+
+        <PasswordField
+          autoComplete="current-password"
+          id="login-password"
+          label="Password"
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder="Enter your password"
+          required
+          value={password}
+          variant="auth"
+        />
+
+        <p className="-mt-xs text-right text-xs">
+          <Link
+            className={authInlineLinkClass}
+            href="/forgot-password"
           >
-            {isSubmitting ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
-        <p className="auth-field-row">
-          <Link href="/forgot-password">Forgot password?</Link>
+            Forgot password?
+          </Link>
         </p>
-        <p className="auth-form-note">
-          Need an account? <Link href="/signup">Create one</Link>
-        </p>
-        <Link className="admin-login-back" href="/meh/login">
-          Admin sign in
+
+        {error ? (
+          <p
+            className={authErrorClass}
+            role="alert"
+          >
+            {error}
+          </p>
+        ) : null}
+
+        <AuthSubmitButton disabled={isSubmitting}>
+          {isSubmitting ? 'Signing in...' : 'Continue to Catlas'}
+        </AuthSubmitButton>
+      </ValidatedForm>
+
+      <GuestButton schoolId={schoolId} />
+
+      <p className={authNoteClass}>
+        Need an account?{' '}
+        <Link
+          className={authInlineLinkClass}
+          href="/signup"
+        >
+          Create one
         </Link>
-      </section>
-    </main>
+      </p>
+    </AuthShell>
   );
 }

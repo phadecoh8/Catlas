@@ -1,4 +1,12 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
+
+import {
+  OptionMenuSelect,
+} from '@/components/ui/option-menu-select';
 
 import {
   useCallback,
@@ -111,7 +119,7 @@ function LocationOptions({
               <option key={location.id} value={location.id}>
                 {location.name}
                 {location.buildingName
-                  ? ` · ${location.buildingName}`
+                  ? ` Â· ${location.buildingName}`
                   : ''}
               </option>
             );
@@ -537,7 +545,7 @@ export function ClassManager({
                               {item.endsAt
                                 ? ` to ${formatLagosDateTime(item.endsAt)}`
                                 : ''}
-                              {' · '}
+                              {' Â· '}
                               {item.venue}
                             </p>
                             {item.previousVenue || item.previousStartsAt ? (
@@ -545,7 +553,7 @@ export function ClassManager({
                                 Was:{' '}
                                 {item.previousVenue || 'same venue'}
                                 {item.previousStartsAt
-                                  ? ` · ${formatLagosDateTime(item.previousStartsAt)}`
+                                  ? ` Â· ${formatLagosDateTime(item.previousStartsAt)}`
                                   : ''}
                               </p>
                             ) : null}
@@ -596,7 +604,7 @@ export function ClassManager({
             >
               {editingId ? 'Edit class update' : 'Post a class update'}
             </h2>
-            <form
+            <ValidatedForm
               className="mt-4 grid gap-4"
               onSubmit={(event) => void handleSubmit(event)}
             >
@@ -635,7 +643,7 @@ export function ClassManager({
               </label>
               <label className={labelClass} htmlFor="class-location">
                 Campus location (optional)
-                <select
+                <OptionMenuSelect
                   className={fieldClass}
                   id="class-location"
                   onChange={(event) => setLocationId(event.target.value)}
@@ -643,7 +651,7 @@ export function ClassManager({
                 >
                   <option value="">No linked location</option>
                   <LocationOptions locations={locations} />
-                </select>
+                </OptionMenuSelect>
                 {locations.length === 0 ? (
                   <span className="text-xs font-normal text-[var(--color-muted)]">
                     No campus buildings or locations are available yet. Ask
@@ -674,7 +682,7 @@ export function ClassManager({
               </label>
               <label className={labelClass} htmlFor="class-status">
                 Status
-                <select
+                <OptionMenuSelect
                   className={fieldClass}
                   id="class-status"
                   onChange={(event) => {
@@ -688,7 +696,7 @@ export function ClassManager({
                   <option value="scheduled">Scheduled</option>
                   <option value="moved">Moved</option>
                   <option value="cancelled">Cancelled</option>
-                </select>
+                </OptionMenuSelect>
               </label>
               {status === 'moved' ? (
                 <>
@@ -787,7 +795,7 @@ export function ClassManager({
                   </button>
                 ) : null}
               </div>
-            </form>
+            </ValidatedForm>
           </section>
         </div>
       )}
@@ -1150,7 +1158,7 @@ export function AssignmentManager({
                             <p className="mt-1 text-sm text-[var(--color-muted)]">
                               {item.submissionMode === 'online'
                                 ? 'Online submission'
-                                : `In-school submission · ${
+                                : `In-school submission Â· ${
                                   locationLabel(
                                     locations,
                                     item.submissionLocationId,
@@ -1210,7 +1218,7 @@ export function AssignmentManager({
             >
               {editingId ? 'Edit assignment' : 'Post an assignment'}
             </h2>
-            <form
+            <ValidatedForm
               className="mt-4 grid gap-4"
               onSubmit={(event) => void handleSubmit(event)}
             >
@@ -1296,7 +1304,7 @@ export function AssignmentManager({
                   htmlFor="assignment-submission-location"
                 >
                   Submission place
-                  <select
+                  <OptionMenuSelect
                     className={fieldClass}
                     id="assignment-submission-location"
                     onChange={(event) => {
@@ -1307,7 +1315,7 @@ export function AssignmentManager({
                   >
                     <option value="">Choose a campus place</option>
                     <LocationOptions locations={locations} />
-                  </select>
+                  </OptionMenuSelect>
                   {locations.length === 0 ? (
                     <span className="text-xs font-normal text-[var(--color-muted)]">
                       No campus buildings or locations are available yet. Ask
@@ -1367,7 +1375,7 @@ export function AssignmentManager({
                   </button>
                 ) : null}
               </div>
-            </form>
+            </ValidatedForm>
           </section>
         </div>
       )}

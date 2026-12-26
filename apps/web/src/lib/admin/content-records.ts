@@ -18,13 +18,41 @@ export const announcementSchema = z.object({
     .trim()
     .min(1)
     .max(4000),
-});
+  bannerUrl: z.string()
+    .trim()
+    .url()
+    .max(500)
+    .refine((value) => value.startsWith('https://'))
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
+  bannerPublicId: z.string()
+    .trim()
+    .min(1)
+    .max(255)
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
+})
+  .superRefine((value, context) => {
+    if ((value.bannerUrl === null) !== (value.bannerPublicId === null)) {
+      context.addIssue({
+        code: 'custom',
+        message: 'The announcement image upload reference is incomplete.',
+        path: [
+          'bannerUrl',
+        ],
+      });
+    }
+  });
 
 export type AnnouncementRow = {
   id: string;
   scope: string;
   title: string;
   body: string;
+  banner_url: string | null;
+  banner_public_id: string | null;
   author_role: string;
   faculty_id: string | null;
   department_id: string | null;
@@ -35,7 +63,8 @@ export type AnnouncementRow = {
 };
 
 export const ANNOUNCEMENT_SELECT =
-  'id,scope,title,body,author_role,faculty_id,department_id,' +
+  'id,scope,title,body,banner_url,banner_public_id,' +
+  'author_role,faculty_id,department_id,' +
   'created_at,updated_at,faculties(name),departments(name)';
 
 export function mapAnnouncement(row: AnnouncementRow) {
@@ -44,6 +73,8 @@ export function mapAnnouncement(row: AnnouncementRow) {
     scope: row.scope,
     title: row.title,
     body: row.body,
+    bannerUrl: row.banner_url ?? null,
+    bannerPublicId: row.banner_public_id ?? null,
     authorRole: row.author_role,
     facultyId: row.faculty_id,
     facultyName: relationName(row.faculties ?? null),

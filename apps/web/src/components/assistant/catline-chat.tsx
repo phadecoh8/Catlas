@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import {
   useRef,
@@ -130,7 +134,7 @@ export function CatlineChat({
           ))
         )}
       </div>
-      <form className="catline-composer" onSubmit={handleSubmit}>
+      <ValidatedForm className="catline-composer" onSubmit={handleSubmit}>
         <div className="catline-composer-box">
           {attachments.length > 0 && (
             <ul className="catline-attachments">
@@ -200,7 +204,7 @@ export function CatlineChat({
             type="file"
           />
         </div>
-      </form>
+      </ValidatedForm>
       <p className="catline-privacy-note">
         Chats stay on this device. Do not include personal or account
         details.

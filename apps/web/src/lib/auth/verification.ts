@@ -28,6 +28,21 @@ export function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
+export function maskEmail(value: string): string {
+  const trimmed = value.trim();
+  const separatorIndex = trimmed.lastIndexOf('@');
+
+  if (separatorIndex <= 0 || separatorIndex === trimmed.length - 1) {
+    return 'your email';
+  }
+
+  const localPart = trimmed.slice(0, separatorIndex);
+  const domain = trimmed.slice(separatorIndex + 1);
+  const visiblePart = localPart.slice(0, 3);
+
+  return `${visiblePart}\u2022\u2022\u2022@${domain}`;
+}
+
 export function getVerifyErrorMessage(error: AuthErrorLike): string {
   const code = error?.code?.toLowerCase() ?? '';
   const message = error?.message?.toLowerCase() ?? '';

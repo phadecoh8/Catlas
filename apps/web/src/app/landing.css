@@ -218,7 +218,7 @@
   place-items: center;
   overflow: hidden;
   border-radius: 8px;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .landing-page .brand-period {
@@ -1506,21 +1506,6 @@
   color: #047857;
 }
 
-/* The join page header carries the app theme toggle. Give its icon
-   cream-theme colors so it stays readable next to the links. */
-
-.landing-page .theme-toggle-icon {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid var(--landing-cream-line);
-  border-radius: 8px;
-  background: var(--landing-cream-card);
-  color: var(--landing-ink);
-  cursor: pointer;
-}
-
 /* 12. Responsive and motion rules */
 
 @media (max-width: 950px) {
@@ -1801,6 +1786,56 @@
   );
   color: var(--landing-ash);
   color-scheme: light;
+}
+
+[data-theme='sepia'] .landing-page {
+  --landing-navy: #314b5e;
+  --landing-navy-soft: #516573;
+  --landing-navy-deep: #233b4d;
+  --landing-navy-line: #c8bcae;
+  --landing-cream: #f5f1d6;
+  --landing-cream-card: #fff1e6;
+  --landing-cream-panel: #fff8f0;
+  --landing-cream-line: #e8d9ca;
+  --landing-cream-muted: #625b54;
+  --landing-ink: #111827;
+  --landing-ash: #272b2f;
+  --landing-muted: #625b54;
+  --landing-route: #1d4ed8;
+  background-color: var(--landing-cream);
+  background-image: radial-gradient(
+    ellipse at 50% 35%,
+    #fffaf3 0,
+    #f5f1d6 50%,
+    #e9e1c7 100%
+  );
+  color: var(--landing-ash);
+  color-scheme: light;
+}
+
+[data-theme='midnight'] .landing-page {
+  --landing-navy: #536dfe;
+  --landing-navy-soft: #293550;
+  --landing-navy-deep: #080c16;
+  --landing-navy-line: #354362;
+  --landing-cream: #0b1020;
+  --landing-cream-card: #111a2e;
+  --landing-cream-panel: #17213a;
+  --landing-cream-line: #293550;
+  --landing-cream-muted: #a4b1c6;
+  --landing-ink: #e8eefb;
+  --landing-ash: #d1d9e8;
+  --landing-muted: #a4b1c6;
+  --landing-route: #7187ff;
+  background-color: var(--landing-cream);
+  background-image: radial-gradient(
+    ellipse at 50% 35%,
+    #192746 0,
+    #0b1020 52%,
+    #080c16 100%
+  );
+  color: var(--landing-ash);
+  color-scheme: dark;
 }
 
 .landing-page::before {

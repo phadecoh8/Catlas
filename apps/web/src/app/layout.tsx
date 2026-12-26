@@ -1,6 +1,9 @@
 import type {
   Metadata,
 } from 'next';
+import type {
+  Viewport,
+} from 'next';
 import './globals.css';
 import './home.css';
 import {
@@ -17,13 +20,18 @@ export const metadata: Metadata = {
   icons: {
     icon: {
       type: 'image/png',
-      url: '/logo-light.png',
+      url: '/favicon.png',
     },
     apple: {
       type: 'image/png',
-      url: '/logo-light.png',
+      url: '/favicon.png',
     },
   },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
 };
 
 export default function RootLayout({

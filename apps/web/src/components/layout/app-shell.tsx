@@ -4,9 +4,6 @@ import type {
 import {
   AppHeader,
 } from '@/components/layout/header';
-import {
-  AppBottomNav,
-} from '@/components/layout/bottom-nav';
 
 export function AppShell({
   children,
@@ -17,7 +14,6 @@ export function AppShell({
     <div className="app-layout">
       <AppHeader />
       <div className="app-route-content">{children}</div>
-      <AppBottomNav />
     </div>
   );
 }

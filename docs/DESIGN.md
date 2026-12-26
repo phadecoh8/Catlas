@@ -42,16 +42,15 @@ provided designs always win over anything written here.
 - **Provided designs:** the owner provides the designs for the website. Copy the
   layout exactly. Do not redesign, rearrange or "improve" it, and do not change
   anything the owner has specified.
-- **Themes:** Dark, Sepia, AMOLED, Midnight and Galaxy are available. Sepia uses
-  the owner's coconut and softened cream palette. AMOLED uses a true black
-  background; Midnight uses deep navy surfaces. Galaxy uses Galaxy Black, Seal
-  Gray and Sunrise Yellow with the requested font families. The theme choice is
-  saved on the device and revealed with the theme transition.
+- **Themes:** Light (Sepia) and Dark (Midnight) are available. Sepia uses the
+  owner's coconut and softened cream palette. Midnight uses deep navy surfaces.
+  The theme choice is saved on the device and changes with a short, springy
+  glass toggle transition.
 - Mobile-first.
 
 Never hardcode colours or fonts in components. Use the tokens in
-`apps/web/src/styles/tokens.css`. The public website uses the new palette; the
-student app offers it as the optional Galaxy theme.
+`apps/web/src/styles/tokens.css`. The site uses the Light (Sepia) and Dark
+(Midnight) themes.
 
 Theme colors are defined in `apps/web/src/styles/tokens.css`. Keep those tokens
 in sync with this theme list when adding or changing a theme.

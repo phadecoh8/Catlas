@@ -33,10 +33,10 @@ function ThemeProbe() {
     <div>
       <span data-testid="theme">{theme}</span>
       <button
-        onClick={() => setAppTheme('galaxy')}
+        onClick={() => setAppTheme('sepia')}
         type="button"
       >
-        Set Galaxy
+        Set Light
       </button>
     </div>
   );
@@ -58,8 +58,8 @@ describe('theme utilities', () => {
   it('normalizes stored theme values', () => {
     expect(normalizeTheme('light')).toBe('sepia');
     expect(normalizeTheme('midnight')).toBe('midnight');
-    expect(normalizeTheme('unknown')).toBe('dark');
-    expect(normalizeTheme(null)).toBe('dark');
+    expect(normalizeTheme('unknown')).toBe('midnight');
+    expect(normalizeTheme(null)).toBe('midnight');
   });
 
   it('applies the stored theme before hydration', () => {
@@ -73,8 +73,8 @@ describe('theme utilities', () => {
 });
 
 describe('theme provider', () => {
-  it('renders no client script and restores the saved theme', async () => {
-    window.localStorage.setItem(themeStorageKey, 'amoled');
+  it('migrates a removed theme to midnight', async () => {
+    window.localStorage.setItem(themeStorageKey, 'galaxy');
 
     const {
       container,
@@ -85,12 +85,13 @@ describe('theme provider', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByTestId('theme').textContent).toBe('amoled');
+      expect(screen.getByTestId('theme').textContent).toBe('midnight');
     });
 
     expect(container.querySelector('script')).toBeNull();
     expect(document.documentElement.getAttribute('data-theme'))
-      .toBe('amoled');
+      .toBe('midnight');
+    expect(window.localStorage.getItem(themeStorageKey)).toBe('midnight');
   });
 
   it('migrates the legacy light theme to sepia', async () => {
@@ -119,17 +120,17 @@ describe('theme provider', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByTestId('theme').textContent).toBe('dark');
+      expect(screen.getByTestId('theme').textContent).toBe('midnight');
     });
 
     fireEvent.click(screen.getByRole('button', {
-      name: 'Set Galaxy',
+      name: 'Set Light',
     }));
 
-    expect(screen.getByTestId('theme').textContent).toBe('galaxy');
-    expect(window.localStorage.getItem(themeStorageKey)).toBe('galaxy');
+    expect(screen.getByTestId('theme').textContent).toBe('sepia');
+    expect(window.localStorage.getItem(themeStorageKey)).toBe('sepia');
     expect(document.documentElement.getAttribute('data-theme'))
-      .toBe('galaxy');
+      .toBe('sepia');
   });
 
   it('syncs the theme when another tab changes storage', async () => {
@@ -140,7 +141,7 @@ describe('theme provider', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByTestId('theme').textContent).toBe('dark');
+      expect(screen.getByTestId('theme').textContent).toBe('midnight');
     });
 
     fireEvent(

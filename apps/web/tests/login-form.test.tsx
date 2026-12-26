@@ -1,5 +1,11 @@
 import {
-  fireEvent, render, screen, waitFor,
+  fireEvent,
+  render as baseRender,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import type {
+  RenderOptions,
 } from '@testing-library/react';
 import {
   beforeEach, describe, expect, it, vi,
@@ -7,6 +13,16 @@ import {
 import {
   LoginForm,
 } from '@/components/auth/login-form';
+import {
+  Providers,
+} from '@/app/providers';
+
+function render(ui: React.ReactElement, options?: RenderOptions) {
+  return baseRender(ui, {
+    ...options,
+    wrapper: Providers,
+  });
+}
 
 const mocks = vi.hoisted(() => {
   return {
@@ -80,7 +96,7 @@ function fillAndSubmit(
     },
   });
   fireEvent.click(screen.getByRole('button', {
-    name: 'Sign in',
+    name: 'Continue to Catlas',
   }));
 }
 
@@ -270,14 +286,44 @@ describe('student login form', () => {
     }).getAttribute('href')).toBe('/forgot-password');
   });
 
-  it('does not offer guest access for now', () => {
+  it('offers guest access without a selected school', () => {
     render(<LoginForm />);
 
-    expect(screen.queryByRole('button', {
-      name: /guest/i,
+    fireEvent.click(screen.getByRole('button', {
+      name: /Continue as guest/,
+    }));
+
+    expect(mocks.push).toHaveBeenCalledWith('/guest');
+  });
+
+  it('carries the selected school to guest access', () => {
+    render(<LoginForm />);
+
+    const school = screen.getByLabelText('School') as HTMLSelectElement;
+    fireEvent.change(school, {
+      target: {
+        value: 'school-1',
+      },
+    });
+
+    fireEvent.click(screen.getByRole('button', {
+      name: /Continue as guest/,
+    }));
+
+    expect(mocks.push).toHaveBeenCalledWith('/guest?school=school-1');
+  });
+
+  it('does not advertise admin or dashboard links', () => {
+    render(<LoginForm />);
+
+    expect(screen.queryByRole('link', {
+      name: /dashboard/i,
     })).toBeNull();
     expect(screen.queryByRole('link', {
-      name: /guest/i,
+      name: /admin/i,
+    })).toBeNull();
+    expect(screen.queryByRole('link', {
+      name: /meh/i,
     })).toBeNull();
   });
 });

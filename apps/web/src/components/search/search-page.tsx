@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import {
   useEffect,
@@ -7,6 +11,9 @@ import {
   type FormEvent,
 } from 'react';
 import Link from 'next/link';
+import {
+  StudentPageFrame,
+} from '@/components/layout/student-page-frame';
 import {
   CalmCat,
 } from '@/components/cats/calm-cat';
@@ -17,6 +24,7 @@ import {
   SearchFilters,
 } from '@/components/search/search-filters';
 import {
+  Bookmark,
   Check,
   ChevronRight,
   Clock3,
@@ -43,8 +51,6 @@ const TABS: StudentPlaceTab[] = [
   'Buildings',
   'Rooms',
 ];
-
-const CAMPUS_PLACE_PREVIEW_COUNT = 6;
 
 function SearchPlaceRow({
   place,
@@ -101,26 +107,93 @@ function SearchErrorState({
 }
 
 function SearchStart({
+  categories,
   errorMessage,
   onClearRecent,
   onOpenPlace,
   onRetry,
   onSelectSearch,
+  onSelectCategory,
   places,
   recent,
   status,
 }: {
   errorMessage: string;
+  categories: string[];
   onClearRecent: () => void;
   onOpenPlace: () => void;
   onRetry: () => void;
   onSelectSearch: (query: string) => void;
+  onSelectCategory: (category: string) => void;
   places: StudentPlace[];
   recent: string[];
   status: 'loading' | 'ready' | 'error';
 }) {
   return (
     <div className="search-start-content">
+      <section aria-labelledby="popular-places-heading" className="search-popular">
+        <div className="search-start-heading">
+          <div>
+            <p className="page-eyebrow">POPULAR NOW</p>
+            <h2 id="popular-places-heading">Places students visit</h2>
+          </div>
+        </div>
+        {categories.length > 0 ? (
+          <div className="search-category-chips">
+            {categories.slice(0, 4).map((category) => (
+              <button
+                key={category}
+                onClick={() => onSelectCategory(category)}
+                type="button"
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {status === 'loading' ? (
+          <p className="search-status-message">Loading campus places...</p>
+        ) : null}
+        {status === 'error' ? (
+          <SearchErrorState message={errorMessage} onRetry={onRetry} />
+        ) : null}
+        {status === 'ready' && places.length > 0 ? (
+          <div className="search-popular-grid">
+            {places.slice(0, 3).map((place, index) => {
+              const {
+                Icon,
+                tone,
+              } = placeIconFor(`${place.category} ${place.name}`, place.kind);
+
+              return (
+                <Link
+                  className="search-popular-card"
+                  href={`/location/${place.id}`}
+                  key={place.id}
+                  onClick={onOpenPlace}
+                >
+                  <span className={`search-popular-image tone-${index}`}>
+                    {place.photoUrl ? (
+                      <img alt="" loading="lazy" src={place.photoUrl} />
+                    ) : (
+                      <Icon aria-hidden="true" className={`tone-${tone}`} />
+                    )}
+                    <span aria-hidden="true" className="search-popular-save">
+                      <Bookmark aria-hidden="true" />
+                    </span>
+                  </span>
+                  <span className="search-popular-copy">
+                    <small>{place.category || 'CAMPUS PLACE'}</small>
+                    <strong>{place.name}</strong>
+                    <span>{place.buildingName}</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        ) : null}
+      </section>
+
       <section aria-labelledby="recent-searches-heading">
         <div className="search-start-heading">
           <h2 id="recent-searches-heading">Recent searches</h2>
@@ -159,55 +232,6 @@ function SearchStart({
         )}
       </section>
 
-      <section
-        aria-labelledby="campus-places-heading"
-        className="most-bookmarked-section"
-      >
-        <h2 id="campus-places-heading">Campus places</h2>
-        {status === 'loading' ? (
-          <p className="search-status-message">
-            Loading campus places...
-          </p>
-        ) : null}
-        {status === 'error' ? (
-          <SearchErrorState
-            message={errorMessage}
-            onRetry={onRetry}
-          />
-        ) : null}
-        {status === 'ready' && places.length === 0 ? (
-          <p className="search-status-message">
-            Your school has not added campus places yet.
-          </p>
-        ) : null}
-        {status === 'ready' && places.length > 0 ? (
-          <div className="search-start-list">
-            {places
-              .slice(0, CAMPUS_PLACE_PREVIEW_COUNT)
-              .map((place) => (
-                <Link
-                  className="search-start-row"
-                  href={`/location/${place.id}`}
-                  key={place.id}
-                  onClick={onOpenPlace}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="search-list-thumbnail"
-                  />
-                  <span className="search-start-copy">
-                    <strong>{place.name}</strong>
-                    <span>{placeDetails(place)}</span>
-                  </span>
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="search-start-bookmark"
-                  />
-                </Link>
-              ))}
-          </div>
-        ) : null}
-      </section>
     </div>
   );
 }
@@ -332,6 +356,12 @@ export function SearchPage({
     rememberSearch(term);
   }
 
+  function handleSelectCategory(category: string) {
+    setQuery(category);
+    setSelectedCategory(category);
+    setActiveTab('All');
+  }
+
   function handleOpenPlace() {
     if (trimmedQuery) {
       rememberSearch(trimmedQuery);
@@ -352,108 +382,113 @@ export function SearchPage({
     && categories.length > 0;
 
   return (
-    <main className="app-screen search-screen">
-      <h1 className="route-heading">Search</h1>
+    <StudentPageFrame route="search">
+      <main className="app-screen search-screen">
+        <p className="page-kicker">Buildings, rooms, offices and more</p>
+        <h1 className="route-heading">Search campus</h1>
 
-      <form className="search-form" onSubmit={handleSubmit}>
-        <label className="search-input-wrap">
-          <SearchIcon aria-hidden="true" />
-          <input
-            aria-label="Search campus places"
-            autoComplete="off"
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search buildings, rooms or courses"
-            value={query}
-          />
-          {query ? (
-            <button
-              aria-label="Clear search"
-              onClick={() => setQuery('')}
-              type="button"
-            >
-              ×
-            </button>
-          ) : null}
-        </label>
-        {showFilters ? (
-          <SearchFilters
-            categories={categories}
-            onSelectCategory={setSelectedCategory}
-            resultCount={results.length}
-            selectedCategory={selectedCategory}
-          />
-        ) : null}
-      </form>
-
-      {isStart ? (
-        <SearchStart
-          errorMessage={errorMessage}
-          onClearRecent={handleClearRecent}
-          onOpenPlace={handleOpenPlace}
-          onRetry={handleRetry}
-          onSelectSearch={handleSelectSearch}
-          places={places}
-          recent={recent}
-          status={status}
-        />
-      ) : null}
-
-      {!isStart && status === 'loading' ? (
-        <p className="search-status-message">Loading campus places...</p>
-      ) : null}
-
-      {!isStart && status === 'error' ? (
-        <SearchErrorState
-          message={errorMessage}
-          onRetry={handleRetry}
-        />
-      ) : null}
-
-      {!isStart && status === 'ready' ? (
-        <>
-          <div aria-label="Search categories" className="search-tabs">
-            {TABS.map((tab) => (
+        <ValidatedForm className="search-form" onSubmit={handleSubmit}>
+          <label className="search-input-wrap">
+            <SearchIcon aria-hidden="true" />
+            <input
+              aria-label="Search campus places"
+              autoComplete="off"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Try ‘Engineering Complex’"
+              value={query}
+            />
+            {query ? (
               <button
-                aria-current={activeTab === tab ? 'page' : undefined}
-                className={
-                  `search-tab${activeTab === tab ? ' selected' : ''}`
-                }
-                key={tab}
-                onClick={() => setActiveTab(tab)}
+                aria-label="Clear search"
+                onClick={() => setQuery('')}
                 type="button"
               >
-                {activeTab === tab ? <Check aria-hidden="true" /> : null}
-                {tab}
+                Ã—
               </button>
-            ))}
-          </div>
+            ) : null}
+          </label>
+          {showFilters ? (
+            <SearchFilters
+              categories={categories}
+              onSelectCategory={setSelectedCategory}
+              resultCount={results.length}
+              selectedCategory={selectedCategory}
+            />
+          ) : null}
+        </ValidatedForm>
 
-          {results.length === 0 ? (
-            <SearchEmptyState hasPlaces={places.length > 0} />
-          ) : (
-            <section
-              aria-labelledby="results-heading"
-              className="search-results-section"
-            >
-              <div className="search-results-heading">
-                <h2 id="results-heading">Results</h2>
-                <span>
-                  {results.length} {results.length === 1 ? 'PLACE' : 'PLACES'}
-                </span>
-              </div>
-              <div className="search-place-list">
-                {results.map((place) => (
-                  <SearchPlaceRow
-                    key={place.id}
-                    onOpen={handleOpenPlace}
-                    place={place}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-        </>
-      ) : null}
-    </main>
+        {isStart ? (
+          <SearchStart
+            categories={categories.map((category) => category.name)}
+            errorMessage={errorMessage}
+            onClearRecent={handleClearRecent}
+            onOpenPlace={handleOpenPlace}
+            onRetry={handleRetry}
+            onSelectSearch={handleSelectSearch}
+            onSelectCategory={handleSelectCategory}
+            places={places}
+            recent={recent}
+            status={status}
+          />
+        ) : null}
+
+        {!isStart && status === 'loading' ? (
+          <p className="search-status-message">Loading campus places...</p>
+        ) : null}
+
+        {!isStart && status === 'error' ? (
+          <SearchErrorState
+            message={errorMessage}
+            onRetry={handleRetry}
+          />
+        ) : null}
+
+        {!isStart && status === 'ready' ? (
+          <>
+            <div aria-label="Search categories" className="search-tabs">
+              {TABS.map((tab) => (
+                <button
+                  aria-current={activeTab === tab ? 'page' : undefined}
+                  className={
+                    `search-tab${activeTab === tab ? ' selected' : ''}`
+                  }
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  type="button"
+                >
+                  {activeTab === tab ? <Check aria-hidden="true" /> : null}
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            {results.length === 0 ? (
+              <SearchEmptyState hasPlaces={places.length > 0} />
+            ) : (
+              <section
+                aria-labelledby="results-heading"
+                className="search-results-section"
+              >
+                <div className="search-results-heading">
+                  <h2 id="results-heading">Results</h2>
+                  <span>
+                    {results.length} {results.length === 1 ? 'PLACE' : 'PLACES'}
+                  </span>
+                </div>
+                <div className="search-place-list">
+                  {results.map((place) => (
+                    <SearchPlaceRow
+                      key={place.id}
+                      onOpen={handleOpenPlace}
+                      place={place}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        ) : null}
+      </main>
+    </StudentPageFrame>
   );
 }

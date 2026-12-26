@@ -1,17 +1,35 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import Link from 'next/link';
+import {
+  ArrowLeft,
+  KeyRound,
+  UserRound,
+} from 'lucide-react';
 import {
   useEffect,
   useState,
   type FormEvent,
 } from 'react';
 import {
-  CatlasLogo,
-} from '@/components/layout/logo';
+  AuthSubmitButton,
+} from '@/components/auth/auth-submit-button';
 import {
-  EmailField,
-} from '@/components/auth/password-fields';
+  authErrorClass,
+  authFormClass,
+  authFieldIconClass,
+  authFieldLabelClass,
+  authInputClass,
+  authFieldWrapperClass,
+  authSuccessClass,
+} from '@/components/auth/auth-field-styles';
+import {
+  ThemeToggle,
+} from '@/components/layout/theme-toggle';
 import {
   requestPasswordReset,
 } from '@/lib/auth/client';
@@ -86,54 +104,103 @@ export function ForgotPasswordForm() {
     }
   }
 
-  const buttonLabel = isSubmitting
-    ? 'Sending...'
-    : cooldown > 0
-      ? `Try again in ${cooldown}s`
-      : 'Send reset code';
-
   return (
-    <main className="admin-login-page">
+    <main className="relative flex min-h-svh items-center justify-center bg-auth-bg px-2xl py-16 text-auth-text">
+      <Link
+        className="absolute left-2xl top-2xl inline-flex items-center gap-xs text-xs text-auth-muted transition hover:text-auth-text"
+        href="/login"
+      >
+        <ArrowLeft
+          aria-hidden="true"
+          className="size-md"
+        />
+        Back to login
+      </Link>
+      <div className="absolute right-2xl top-2xl auth-theme-toggle">
+        <ThemeToggle />
+      </div>
+
       <section
         aria-labelledby="forgot-password-heading"
-        className="admin-login-card auth-card"
+        className="w-full max-w-[25.625rem]"
       >
-        <Link aria-label="Catlas home" className="admin-login-brand" href="/">
-          <CatlasLogo className="admin-login-logo" />
-          <span>Catlas</span>
-        </Link>
-        <p className="admin-login-eyebrow">ACCOUNT SECURITY</p>
-        <h1 id="forgot-password-heading">Forgot password?</h1>
-        <p className="admin-login-description">
-          Enter your email address and we will send a reset code. Opening the
-          link in the email fills in the code automatically.
+        <div className="mb-xl flex justify-center">
+          <span className="grid size-14 place-items-center rounded-2xl bg-auth-raised">
+            <KeyRound
+              aria-hidden="true"
+              className="size-6 text-auth-blue"
+              strokeWidth={1.8}
+            />
+          </span>
+        </div>
+        <p className="text-center text-tiny font-bold uppercase tracking-caps text-auth-blue">
+          Reset password
         </p>
-        <form className="admin-login-form" onSubmit={handleSubmit}>
-          <EmailField
-            autoComplete="email"
-            id="forgot-password-email"
-            label="Email address"
-            onChange={(event) => setEmail(event.target.value)}
-            required
-            value={email}
-          />
+        <h1
+          className="mt-sm text-center text-3xl font-semibold leading-tight tracking-tight text-auth-text"
+          id="forgot-password-heading"
+        >
+          Forgot your password?
+        </h1>
+        <p className="mx-auto mt-md max-w-[26rem] text-center text-xs leading-relaxed text-auth-muted">
+          Enter the email address connected to your Catlas account and weâ€™ll
+          send you a secure reset link.
+        </p>
+
+        <ValidatedForm
+          className={`${authFormClass} mt-2xl`}
+          onSubmit={handleSubmit}
+        >
+          <div className={authFieldWrapperClass}>
+            <label
+              className={authFieldLabelClass}
+              htmlFor="forgot-password-email"
+            >
+              Email address
+            </label>
+            <div className="relative">
+              <UserRound
+                aria-hidden="true"
+                className={authFieldIconClass}
+              />
+              <input
+                autoComplete="email"
+                className={authInputClass}
+                id="forgot-password-email"
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                required
+                type="email"
+                value={email}
+              />
+            </div>
+          </div>
           {error ? (
-            <p className="admin-login-error" role="alert">{error}</p>
+            <p
+              className={authErrorClass}
+              role="alert"
+            >
+              {error}
+            </p>
           ) : null}
           {notice ? (
-            <p className="auth-success-note" role="status">{notice}</p>
+            <p
+              className={authSuccessClass}
+              role="status"
+            >
+              {notice}
+            </p>
           ) : null}
-          <button
-            className="admin-login-submit"
-            disabled={isSubmitting || cooldown > 0}
-            type="submit"
-          >
-            {buttonLabel}
-          </button>
-        </form>
+          <AuthSubmitButton disabled={isSubmitting || cooldown > 0}>
+            {isSubmitting ? 'Sending...' : cooldown > 0
+              ? `Try again in ${cooldown}s`
+              : 'Send reset link'}
+          </AuthSubmitButton>
+        </ValidatedForm>
         {notice ? (
-          <p className="auth-form-note">
+          <p className="mt-md text-center text-xs leading-relaxed text-auth-muted">
             <Link
+              className="font-semibold text-auth-blue transition hover:text-auth-blue-hover"
               href={
                 `/reset-password?email=${encodeURIComponent(email.trim())}`
               }
@@ -142,11 +209,6 @@ export function ForgotPasswordForm() {
             </Link>
           </p>
         ) : null}
-        <p className="auth-form-note">
-          Remembered your password? <Link href="/login">Student sign in</Link>
-          {' or '}
-          <Link href="/meh/login">admin sign in</Link>
-        </p>
       </section>
     </main>
   );

@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  OptionMenuSelect,
+} from '@/components/ui/option-menu-select';
 
 import {
   useEffect,
@@ -338,7 +342,7 @@ function StartPointPicker({
       {nearbyChoices.length > 0 ? (
         <label className="map-start-field">
           <span>Nearby campus places</span>
-          <select
+          <OptionMenuSelect
             className="map-start-select"
             onChange={(event) => {
               const chosen = nearbyChoices.find((place) => {
@@ -370,7 +374,7 @@ function StartPointPicker({
                 </option>
               );
             })}
-          </select>
+          </OptionMenuSelect>
         </label>
       ) : null}
       {placesError ? (

@@ -1,16 +1,30 @@
-'use client';
+﻿'use client';
 
-import Link from 'next/link';
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
+
 import {
   useState,
   type FormEvent,
 } from 'react';
 import {
-  CatlasLogo,
-} from '@/components/layout/logo';
+  AuthShell,
+} from '@/components/auth/auth-shell';
+import {
+  AuthSubmitButton,
+} from '@/components/auth/auth-submit-button';
 import {
   PasswordField,
 } from '@/components/auth/password-fields';
+import {
+  appErrorClass,
+  appSuccessClass,
+  authErrorClass,
+  authFormClass,
+  authNoteClass,
+  authSuccessClass,
+} from '@/components/auth/auth-field-styles';
 
 type ChangePasswordResponse = {
   error?: {
@@ -92,8 +106,16 @@ export function ChangePasswordForm({
     }
   }
 
+  const fieldVariant = isAccount ? 'app' : 'auth';
+  const formClass = isAccount ? 'grid gap-lg' : authFormClass;
+  const errorClass = isAccount ? appErrorClass : authErrorClass;
+  const successClass = isAccount ? appSuccessClass : authSuccessClass;
+
   const form = (
-    <form className="admin-login-form" onSubmit={handleSubmit}>
+    <ValidatedForm
+      className={formClass}
+      onSubmit={handleSubmit}
+    >
       <PasswordField
         autoComplete="current-password"
         autoFocus
@@ -103,6 +125,7 @@ export function ChangePasswordForm({
         }
         name="currentPassword"
         required
+        variant={fieldVariant}
       />
 
       <PasswordField
@@ -112,6 +135,7 @@ export function ChangePasswordForm({
         minLength={12}
         name="newPassword"
         required
+        variant={fieldVariant}
       />
 
       <PasswordField
@@ -121,37 +145,43 @@ export function ChangePasswordForm({
         minLength={12}
         name="confirmPassword"
         required
+        variant={fieldVariant}
       />
 
       {errorMessage ? (
-        <p className="admin-login-error" role="alert">
+        <p
+          className={errorClass}
+          role="alert"
+        >
           {errorMessage}
         </p>
       ) : null}
 
       {message ? (
-        <p className="auth-success-note" role="status">
+        <p
+          className={successClass}
+          role="status"
+        >
           {message}
         </p>
       ) : null}
 
-      <button
-        className="admin-login-submit"
+      <AuthSubmitButton
         disabled={isSubmitting}
-        type="submit"
+        variant={isAccount ? 'app' : 'auth'}
       >
         {isSubmitting ? 'Updating...' : 'Update password'}
-      </button>
-    </form>
+      </AuthSubmitButton>
+    </ValidatedForm>
   );
 
   if (isAccount) {
     return (
       <section
         aria-label="Update your password"
-        className="account-password-card"
+        className="mt-md grid gap-lg"
       >
-        <p className="admin-login-description">
+        <p className="text-xs leading-relaxed text-[var(--color-muted)]">
           Use at least 12 characters for your new password.
         </p>
         {form}
@@ -160,28 +190,17 @@ export function ChangePasswordForm({
   }
 
   return (
-    <main className="admin-login-page">
-      <section
-        aria-labelledby="change-password-heading"
-        className="admin-login-card"
-      >
-        <Link aria-label="Catlas home" className="admin-login-brand" href="/">
-          <CatlasLogo className="admin-login-logo" />
-          <span>Catlas</span>
-        </Link>
+    <AuthShell
+      description="Replace the temporary password before continuing."
+      eyebrow="ACCOUNT SECURITY"
+      title="Change your password"
+      titleId="change-password-heading"
+    >
+      {form}
 
-        <p className="admin-login-eyebrow">ACCOUNT SECURITY</p>
-        <h1 id="change-password-heading">Change your password</h1>
-        <p className="admin-login-description">
-          Replace the temporary password before continuing to your dashboard.
-        </p>
-
-        {form}
-
-        <p className="admin-login-description">
-          Use at least 12 characters for the new password.
-        </p>
-      </section>
-    </main>
+      <p className={authNoteClass}>
+        Use at least 12 characters for the new password.
+      </p>
+    </AuthShell>
   );
 }

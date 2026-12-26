@@ -1,8 +1,11 @@
 import {
   fireEvent,
-  render,
+  render as baseRender,
   screen,
   waitFor,
+} from '@testing-library/react';
+import type {
+  RenderOptions,
 } from '@testing-library/react';
 import type {
   AnchorHTMLAttributes,
@@ -16,6 +19,16 @@ import {
   it,
   vi,
 } from 'vitest';
+import {
+  Providers,
+} from '@/app/providers';
+
+function render(ui: React.ReactElement, options?: RenderOptions) {
+  return baseRender(ui, {
+    ...options,
+    wrapper: Providers,
+  });
+}
 
 const mocks = vi.hoisted(() => {
   return {

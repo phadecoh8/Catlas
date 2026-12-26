@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import {
   useCallback,
@@ -473,7 +477,7 @@ export function BuildingEditor({
                 </h2>
               </div>
 
-              <form className="mt-5 grid gap-4" onSubmit={handleSubmit}>
+              <ValidatedForm className="mt-5 grid gap-4" onSubmit={handleSubmit}>
                 <label
                   className="admin-login-field"
                   htmlFor="building-name"
@@ -607,7 +611,7 @@ export function BuildingEditor({
                     </button>
                   ) : null}
                 </div>
-              </form>
+              </ValidatedForm>
             </section>
           </div>
         </>

@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import {
   useCallback,
@@ -216,7 +220,7 @@ export function NewsletterComposer({
       title="Newsletter updates"
     >
       <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]">
-        <form
+        <ValidatedForm
           className="grid gap-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6"
           onSubmit={handleSubmit}
         >
@@ -357,7 +361,7 @@ export function NewsletterComposer({
                 ? 'No confirmed subscribers yet. The newsletter cannot be sent until at least one subscriber confirms.'
                 : 'Each confirmed subscriber receives their own unsubscribe link.'}
           </p>
-        </form>
+        </ValidatedForm>
 
         <aside
           aria-label="Newsletter preview"

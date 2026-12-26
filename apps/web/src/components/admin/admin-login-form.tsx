@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import Link from 'next/link';
 import {
@@ -118,7 +122,7 @@ export function AdminLoginForm() {
           Sign in with your assigned admin email and password.
         </p>
 
-        <form className="admin-login-form" onSubmit={handleSubmit}>
+        <ValidatedForm className="admin-login-form" onSubmit={handleSubmit}>
           <EmailField
             autoComplete="username"
             autoFocus
@@ -164,7 +168,7 @@ export function AdminLoginForm() {
           >
             {isSubmitting ? 'Signing in...' : 'Sign in'}
           </button>
-        </form>
+        </ValidatedForm>
       </section>
     </main>
   );

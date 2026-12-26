@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import {
   useCallback,
@@ -275,7 +279,7 @@ export function EnrollmentReview({
               JAMB number, matric number or full name and scope auto-accepts
               pending students and new signups.
             </p>
-            <form
+            <ValidatedForm
               className="mt-4 flex flex-wrap items-end gap-3"
               onSubmit={handleUpload}
             >
@@ -295,7 +299,7 @@ export function EnrollmentReview({
               >
                 {isUploading ? 'Uploading...' : 'Upload list'}
               </button>
-            </form>
+            </ValidatedForm>
             {uploadMessage ? (
               <div
                 className="mt-4 rounded-lg border border-[var(--color-border)] p-4 text-sm"

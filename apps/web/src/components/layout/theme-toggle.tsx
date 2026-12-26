@@ -2,23 +2,44 @@
 
 import Link from 'next/link';
 import {
-  ChevronRight, Moon, Sun,
+  ChevronRight,
+  Moon,
+  Sun,
+  type LucideIcon,
 } from 'lucide-react';
 import {
-  useEffect, useRef, useState,
+  motion,
+  useReducedMotion,
+} from 'motion/react';
+import {
+  useRef,
+  useState,
 } from 'react';
 import {
-  appThemes,
   useAppTheme,
   type AppTheme,
 } from '@/hooks/use-theme';
 
+const themeOptions: {
+  Icon: LucideIcon;
+  label: string;
+  theme: AppTheme;
+}[] = [
+  {
+    Icon: Sun,
+    label: 'Light',
+    theme: 'sepia',
+  },
+  {
+    Icon: Moon,
+    label: 'Dark',
+    theme: 'midnight',
+  },
+];
+
 const themeLabels: Record<AppTheme, string> = {
-  dark: 'Dark',
-  sepia: 'Sepia',
-  amoled: 'AMOLED',
-  midnight: 'Midnight',
-  galaxy: 'Galaxy',
+  sepia: 'Light',
+  midnight: 'Dark',
 };
 
 type ThemeToggleProps = {
@@ -30,151 +51,175 @@ export function ThemeToggle({
 }: ThemeToggleProps) {
   const {
     theme,
+    setAppTheme,
   } = useAppTheme();
-  const [mounted, setMounted] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const currentTheme = mounted ? theme : 'dark';
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    function closeOnOutsideClick(event: PointerEvent) {
-      if (!menuRef.current?.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-        buttonRef.current?.focus();
-      }
-    }
-
-    document.addEventListener('pointerdown', closeOnOutsideClick);
-    document.addEventListener('keydown', closeOnEscape);
-
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsideClick);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [isOpen]);
 
   if (variant === 'settings') {
+    const ThemeIcon = theme === 'sepia' ? Sun : Moon;
+
     return (
       <Link
         className="settings-link-row theme-settings-link"
         href="/settings/theme"
       >
         <span className="preference-icon purple">
-          <Moon aria-hidden="true" />
+          <ThemeIcon aria-hidden="true" />
         </span>
         <span className="preference-copy">
           <strong>Theme</strong>
-          <span>{themeLabels[currentTheme]}</span>
+          <span>{themeLabels[theme]}</span>
         </span>
-        <ChevronRight aria-hidden="true" className="settings-chevron" />
+        <ChevronRight
+          aria-hidden="true"
+          className="settings-chevron"
+        />
       </Link>
     );
   }
 
   return (
-    <div className="theme-toggle-menu" ref={menuRef}>
-      <button
-        aria-controls={isOpen ? 'header-theme-options' : undefined}
-        aria-expanded={isOpen}
-        aria-haspopup="dialog"
-        aria-label={`Choose theme. Current theme: ${
-          themeLabels[currentTheme]
-        }`}
-        className="theme-toggle-icon"
-        onClick={() => setIsOpen((open) => !open)}
-        ref={buttonRef}
-        title="Choose theme"
-        type="button"
-      >
-        {currentTheme === 'sepia' ? (
-          <Moon aria-hidden="true" />
-        ) : (
-          <Sun aria-hidden="true" />
-        )}
-      </button>
-      {isOpen ? (
-        <div
-          aria-label="Choose a theme"
-          className="theme-popover"
-          id="header-theme-options"
-          role="dialog"
-        >
-          <ThemeChoices idPrefix="header-theme" layout="compact" />
-        </div>
-      ) : null}
-    </div>
+    <ThemeChoiceControl
+      idPrefix="header-theme"
+      onSelectTheme={setAppTheme}
+      theme={theme}
+      variant="header"
+    />
   );
 }
 
-type ThemeChoicesProps = {
+type ThemeChoiceControlProps = {
   idPrefix: string;
-  layout?: 'compact' | 'list';
+  onSelectTheme: (theme: AppTheme) => void;
+  theme: AppTheme;
+  variant: 'header' | 'settings';
 };
 
-export function ThemeChoices({
+function ThemeChoiceControl({
   idPrefix,
-  layout = 'list',
-}: ThemeChoicesProps) {
-  const {
-    theme, setAppTheme,
-  } = useAppTheme();
+  onSelectTheme,
+  theme,
+  variant,
+}: ThemeChoiceControlProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const [pendingTheme, setPendingTheme] = useState<AppTheme | null>(null);
+  const pendingThemeRef = useRef<AppTheme | null>(null);
+  const activeTheme = pendingTheme ?? theme;
+  const transition = prefersReducedMotion
+    ? {
+      duration: 0,
+    }
+    : {
+      layout: {
+        type: 'spring' as const,
+        stiffness: 125,
+        damping: 18,
+        mass: 1.2,
+      },
+      scaleX: {
+        duration: 0.95,
+        ease: 'easeInOut' as const,
+        times: [0, 0.34, 0.72, 1],
+      },
+      scaleY: {
+        duration: 0.95,
+        ease: 'easeInOut' as const,
+        times: [0, 0.34, 0.72, 1],
+      },
+    };
+
+  function chooseTheme(nextTheme: AppTheme) {
+    if (nextTheme === activeTheme) {
+      return;
+    }
+
+    if (prefersReducedMotion) {
+      onSelectTheme(nextTheme);
+      return;
+    }
+
+    pendingThemeRef.current = nextTheme;
+    setPendingTheme(nextTheme);
+  }
+
+  function applyPendingTheme() {
+    const nextTheme = pendingThemeRef.current;
+
+    if (!nextTheme) {
+      return;
+    }
+
+    pendingThemeRef.current = null;
+    setPendingTheme(null);
+    onSelectTheme(nextTheme);
+  }
 
   return (
-    <fieldset className={`theme-choice-list ${layout}`}>
-      <legend className="sr-only">Choose a theme</legend>
-      {appThemes.map((option) => (
-        <label
-          className={`theme-choice${
-            theme === option ? ' is-selected' : ''
-          }`}
-          key={option}
-        >
-          <input
-            checked={theme === option}
-            id={`${idPrefix}-${option}`}
-            name={`${idPrefix}-choice`}
-            onChange={() => setAppTheme(option)}
-            type="radio"
-            value={option}
-          />
-          <span
-            aria-hidden="true"
-            className={`theme-choice-swatch ${option}`}
-          />
-          <span className="theme-choice-copy">
-            <strong>{themeLabels[option]}</strong>
-            <span>{getThemeDescription(option)}</span>
-          </span>
-          <span aria-hidden="true" className="theme-choice-indicator" />
-        </label>
-      ))}
+    <fieldset
+      aria-label="Choose color theme"
+      className={`theme-glass-control theme-glass-${variant}`}
+    >
+      <legend className="sr-only">Choose color theme</legend>
+      {themeOptions.map((option) => {
+        const isSelected = activeTheme === option.theme;
+        const inputId = `${idPrefix}-${option.theme}`;
+
+        return (
+          <label
+            className={`theme-glass-option${
+              isSelected ? ' is-selected' : ''
+            }`}
+            key={option.theme}
+          >
+            <input
+              aria-label={option.label}
+              checked={isSelected}
+              id={inputId}
+              name={idPrefix}
+              onChange={() => chooseTheme(option.theme)}
+              type="radio"
+              value={option.theme}
+            />
+            {isSelected ? (
+              <motion.span
+                aria-hidden="true"
+                animate={{
+                  scaleX: [1, 1.22, 0.8, 1],
+                  scaleY: [1, 0.9, 1.08, 1],
+                }}
+                className="theme-glass-indicator"
+                key={activeTheme}
+                layoutId={`theme-glass-indicator-${idPrefix}`}
+                onAnimationComplete={applyPendingTheme}
+                transition={transition}
+              />
+            ) : null}
+            <option.Icon
+              aria-hidden="true"
+              className="theme-glass-icon"
+            />
+          </label>
+        );
+      })}
     </fieldset>
   );
 }
 
-function getThemeDescription(theme: AppTheme) {
-  const descriptions: Record<AppTheme, string> = {
-    dark: 'Balanced dark colors',
-    sepia: 'Coconut and softened cream',
-    amoled: 'True black surfaces',
-    midnight: 'Deep navy colors',
-    galaxy: 'Galaxy Black, Seal Gray and Sunrise Yellow',
-  };
+export function ThemeChoices({
+  idPrefix,
+}: {
+  idPrefix: string;
+}) {
+  const {
+    theme,
+    setAppTheme,
+  } = useAppTheme();
 
-  return descriptions[theme];
+  return (
+    <ThemeChoiceControl
+      idPrefix={idPrefix}
+      onSelectTheme={setAppTheme}
+      theme={theme}
+      variant="settings"
+    />
+  );
 }

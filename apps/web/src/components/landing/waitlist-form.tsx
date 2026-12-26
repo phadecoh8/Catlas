@@ -1,4 +1,12 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
+
+import {
+  OptionMenuSelect,
+} from '@/components/ui/option-menu-select';
 
 import {
   type FormEvent,
@@ -67,7 +75,7 @@ export function WaitlistForm() {
   }
 
   return (
-    <form
+    <ValidatedForm
       className="waitlist-form"
       onSubmit={handleSubmit}
     >
@@ -133,7 +141,7 @@ export function WaitlistForm() {
           htmlFor={`${formId}-level`}
         >
           <span className="waitlist-label">Level</span>
-          <select
+          <OptionMenuSelect
             defaultValue=""
             id={`${formId}-level`}
             name="level"
@@ -155,7 +163,7 @@ export function WaitlistForm() {
                 </option>
               );
             })}
-          </select>
+          </OptionMenuSelect>
         </label>
 
         <EmailField
@@ -223,6 +231,6 @@ export function WaitlistForm() {
           ? 'Submitting...'
           : 'Join waitlist'}
       </button>
-    </form>
+    </ValidatedForm>
   );
 }

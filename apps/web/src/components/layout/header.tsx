@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import {
-  Settings,
   UserRound,
 } from 'lucide-react';
 import {
@@ -12,6 +11,12 @@ import {
 import {
   NotificationBell,
 } from '@/components/layout/notification-bell';
+import {
+  ThemeToggle,
+} from '@/components/layout/theme-toggle';
+import {
+  AppNavigationMenu,
+} from '@/components/layout/app-navigation-menu';
 import {
   getSession,
 } from '@/lib/auth/session';
@@ -51,10 +56,8 @@ export async function AppHeader() {
         <span className="app-greeting">
           {greeting}, {surname}
         </span>
-        <Link aria-label="Settings" href="/settings">
-          <Settings aria-hidden="true" />
-        </Link>
         <NotificationBell />
+        <ThemeToggle />
         <Link
           aria-label="Your account"
           className="app-profile-link"
@@ -70,6 +73,7 @@ export async function AppHeader() {
             <UserRound aria-hidden="true" />
           )}
         </Link>
+        <AppNavigationMenu />
       </nav>
     </header>
   );

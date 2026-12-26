@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import {
   type FormEvent,
@@ -67,7 +71,7 @@ export function NewsletterForm() {
   }
 
   return (
-    <form
+    <ValidatedForm
       className="waitlist-form newsletter-form"
       onSubmit={handleSubmit}
     >
@@ -136,6 +140,6 @@ export function NewsletterForm() {
           ? 'Subscribing...'
           : 'Subscribe to updates'}
       </button>
-    </form>
+    </ValidatedForm>
   );
 }

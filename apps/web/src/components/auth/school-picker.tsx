@@ -1,8 +1,21 @@
 'use client';
 
 import {
-  useEffect, useMemo, useState,
+  BookOpen,
+  Building2,
+  GraduationCap,
+} from 'lucide-react';
+import {
+  useEffect,
+  useMemo,
+  useState,
 } from 'react';
+import {
+  AuthSelectField,
+} from '@/components/auth/auth-select-field';
+import {
+  authErrorClass,
+} from '@/components/auth/auth-field-styles';
 
 type School = {
   id: string;
@@ -37,6 +50,7 @@ export function SchoolPicker({
   const [schools, setSchools] = useState<School[]>([]);
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
@@ -66,6 +80,10 @@ export function SchoolPicker({
         if (active) {
           setLoadError('School options are unavailable right now.');
         }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
       }
     }
 
@@ -89,60 +107,98 @@ export function SchoolPicker({
 
   return (
     <>
-      <label className="admin-login-field" htmlFor="signup-school">
-        School
-        <select
-          autoComplete="organization"
-          id="signup-school"
-          onChange={(event) => onSchoolChange(event.target.value)}
-          required
-          value={schoolId}
-        >
-          <option value="">Choose your school</option>
-          {schools.map((school) => (
-            <option key={school.id} value={school.id}>
+      <AuthSelectField
+        autoComplete="organization"
+        icon={(
+          <Building2
+            aria-hidden="true"
+            className="size-lg"
+          />
+        )}
+        id="signup-school"
+        label="School"
+        onChange={(event) => onSchoolChange(event.target.value)}
+        required
+        value={schoolId}
+      >
+        <option value="">
+          {isLoading ? 'Loading schools...' : 'Choose your school'}
+        </option>
+        {schools.map((school) => {
+          return (
+            <option
+              key={school.id}
+              value={school.id}
+            >
               {school.name}
             </option>
-          ))}
-        </select>
-      </label>
-      <label className="admin-login-field" htmlFor="signup-faculty">
-        Faculty
-        <select
-          id="signup-faculty"
-          onChange={(event) => onFacultyChange(event.target.value)}
-          required
-          value={facultyId}
-        >
-          <option value="">Choose your faculty</option>
-          {filteredFaculties.map((faculty) => (
-            <option key={faculty.id} value={faculty.id}>
+          );
+        })}
+      </AuthSelectField>
+
+      <AuthSelectField
+        icon={(
+          <GraduationCap
+            aria-hidden="true"
+            className="size-lg"
+          />
+        )}
+        id="signup-faculty"
+        label="Faculty"
+        onChange={(event) => onFacultyChange(event.target.value)}
+        required
+        value={facultyId}
+      >
+        <option value="">Choose your faculty</option>
+        {filteredFaculties.map((faculty) => {
+          return (
+            <option
+              key={faculty.id}
+              value={faculty.id}
+            >
               {faculty.name}
             </option>
-          ))}
-        </select>
-      </label>
-      <label className="admin-login-field" htmlFor="signup-department">
-        Department
-        <select
-          id="signup-department"
-          onChange={(event) => onDepartmentChange(event.target.value)}
-          required
-          value={departmentId}
-        >
-          <option value="">Choose your department</option>
-          {filteredDepartments.map((department) => (
-            <option key={department.id} value={department.id}>
+          );
+        })}
+      </AuthSelectField>
+
+      <AuthSelectField
+        icon={(
+          <BookOpen
+            aria-hidden="true"
+            className="size-lg"
+          />
+        )}
+        id="signup-department"
+        label="Department"
+        onChange={(event) => onDepartmentChange(event.target.value)}
+        required
+        value={departmentId}
+      >
+        <option value="">Choose your department</option>
+        {filteredDepartments.map((department) => {
+          return (
+            <option
+              key={department.id}
+              value={department.id}
+            >
               {department.name}
             </option>
-          ))}
-        </select>
-      </label>
+          );
+        })}
+      </AuthSelectField>
+
       {loadError ? (
-        <p className="admin-login-error" role="alert">{loadError}</p>
+        <p
+          className={authErrorClass}
+          role="alert"
+        >
+          {loadError}
+        </p>
       ) : null}
-      {!loadError && schools.length === 0 ? (
-        <p className="auth-form-note">
+
+      {!loadError && !isLoading && schools.length === 0 ? (
+        <p className="text-xs leading-relaxed text-auth-muted">
           No active schools were returned. Check that this app uses the same
           Supabase project where the school was added, and that its school row
           is active.

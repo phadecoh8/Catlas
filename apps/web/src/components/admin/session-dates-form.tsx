@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import {
   useEffect,
@@ -157,7 +161,7 @@ export function SessionDatesManager({
               Loading session dates...
             </p>
           ) : (
-            <form
+            <ValidatedForm
               className="grid gap-4"
               onSubmit={(event) => void handleSubmit(event)}
             >
@@ -225,7 +229,7 @@ export function SessionDatesManager({
               >
                 {isSaving ? 'Saving...' : 'Save session dates'}
               </button>
-            </form>
+            </ValidatedForm>
           )}
         </section>
       )}

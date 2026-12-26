@@ -1,12 +1,12 @@
 :root {
   color-scheme: dark;
-  --color-bg: #17181c;
-  --color-surface: #1f2228;
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #2563eb;
-  --color-ash: #333333;
+  --color-bg: #0b1020;
+  --color-surface: #111a2e;
+  --color-primary: #536dfe;
+  --color-primary-hover: #7187ff;
+  --color-ash: #1a2540;
   --color-black: #000000;
-  --color-text: #f7f7f8;
+  --color-text: #e8eefb;
   --color-error: #ef4444;
   --color-destination: #ef4444;
   --color-success: #10b981;
@@ -17,25 +17,10 @@
   --cat-fur-dark: #163e89;
   --cat-eye: #14213d;
   --cat-nose: #f0a2a8;
-  --color-border: #343840;
-  --color-muted: #a3a7b0;
+  --color-border: #293550;
+  --color-muted: #a4b1c6;
   --font-heading: 'Times New Roman', Times, serif;
   --font-body: Arial, Helvetica, sans-serif;
-}
-
-[data-theme='galaxy'] {
-  color-scheme: dark;
-  --color-bg: #060507;
-  --color-surface: #171519;
-  --color-primary: #f74801;
-  --color-primary-hover: #f74801;
-  --color-ash: #cbcfd2;
-  --color-black: #060507;
-  --color-text: #cbcfd2;
-  --color-border: #55545a;
-  --color-muted: #a3a7b0;
-  --font-heading: 'Ancola', Arial, Helvetica, sans-serif;
-  --font-body: 'SFT Schrifted Sans', Arial, Helvetica, sans-serif;
 }
 
 [data-theme='sepia'] {
@@ -52,19 +37,6 @@
   --cat-fur-dark: #4d3725;
   --cat-eye: #30251c;
   --cat-nose: #b66d68;
-}
-
-[data-theme='amoled'] {
-  color-scheme: dark;
-  --color-bg: #000000;
-  --color-surface: #080808;
-  --color-ash: #171717;
-  --color-text: #f5f5f5;
-  --color-border: #262626;
-  --color-muted: #a3a3a3;
-  --color-primary: #2563eb;
-  --color-primary-hover: #3b82f6;
-  --color-success-text: #34d399;
 }
 
 [data-theme='midnight'] {

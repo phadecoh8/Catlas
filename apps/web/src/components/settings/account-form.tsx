@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import {
   useId,
@@ -91,7 +95,7 @@ export function AccountForm({
   }
 
   return (
-    <form className="account-form" onSubmit={handleSubmit}>
+    <ValidatedForm className="account-form" onSubmit={handleSubmit}>
       <section className="account-fields">
         <div className="account-field">
           <label htmlFor={surnameId}>
@@ -154,6 +158,6 @@ export function AccountForm({
       >
         {isSaving ? 'SAVING...' : 'SAVE CHANGES'}
       </button>
-    </form>
+    </ValidatedForm>
   );
 }

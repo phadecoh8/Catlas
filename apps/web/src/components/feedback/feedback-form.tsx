@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import {
   useId,
@@ -67,7 +71,7 @@ export function FeedbackForm() {
   }
 
   return (
-    <form
+    <ValidatedForm
       className="feedback-form"
       onSubmit={(event) => void handleSubmit(event)}
     >
@@ -105,6 +109,6 @@ export function FeedbackForm() {
       >
         {isSending ? 'Sending...' : 'Send feedback'}
       </button>
-    </form>
+    </ValidatedForm>
   );
 }

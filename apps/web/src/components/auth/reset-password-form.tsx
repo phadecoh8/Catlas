@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import Link from 'next/link';
 import {
@@ -12,12 +16,29 @@ import {
   type FormEvent,
 } from 'react';
 import {
-  CatlasLogo,
-} from '@/components/layout/logo';
+  KeyRound,
+} from 'lucide-react';
+import {
+  AuthShell,
+} from '@/components/auth/auth-shell';
+import {
+  AuthSubmitButton,
+} from '@/components/auth/auth-submit-button';
 import {
   EmailField,
   PasswordField,
 } from '@/components/auth/password-fields';
+import {
+  authErrorClass,
+  authFieldHelpClass,
+  authFieldIconClass,
+  authFieldLabelClass,
+  authFieldWrapperClass,
+  authFormClass,
+  authInlineLinkClass,
+  authInputClass,
+  authNoteClass,
+} from '@/components/auth/auth-field-styles';
 import {
   verifyPasswordResetCode,
   verifyPasswordResetToken,
@@ -224,131 +245,158 @@ export function ResetPasswordForm({
   }
 
   return (
-    <main className="admin-login-page">
-      <section
-        aria-labelledby="reset-password-heading"
-        className="admin-login-card auth-card"
-      >
-        <Link aria-label="Catlas home" className="admin-login-brand" href="/">
-          <CatlasLogo className="admin-login-logo" />
-          <span>Catlas</span>
-        </Link>
-        <p className="admin-login-eyebrow">ACCOUNT SECURITY</p>
-        <h1 id="reset-password-heading">
-          {stage === 'reset' ? 'Choose a new password' : 'Reset your password'}
-        </h1>
-
-        {stage === 'verifying' ? (
-          <p
-            className="admin-login-description"
-            role="status"
-          >
-            Verifying your reset code. Hang on a moment.
-          </p>
-        ) : null}
-
-        {stage === 'verify' ? (
-          <>
-            <p className="admin-login-description">
-              Enter your email address and the reset code we sent you.
-              Opening the link in the email fills in the code automatically.
-            </p>
-            <form className="admin-login-form" onSubmit={handleVerifySubmit}>
-              <EmailField
-                autoComplete="email"
-                id="reset-email"
-                label="Email address"
-                onChange={(event) => setEmail(event.target.value)}
-                required
-                value={email}
-              />
-              <label className="admin-login-field" htmlFor="reset-code">
-                Reset code
-                <input
-                  autoComplete="one-time-code"
-                  className="auth-code-input"
-                  id="reset-code"
-                  inputMode="numeric"
-                  maxLength={10}
-                  onChange={(event) => {
-                    setCode(normalizeCode(event.target.value));
-                  }}
-                  pattern="[0-9]{6,10}"
-                  placeholder="Code from email"
-                  required
-                  value={code}
-                />
-                <span className="auth-field-help">
-                  6 to 10 digits from your password reset email.
-                </span>
-              </label>
-              {error ? (
-                <p className="admin-login-error" role="alert">{error}</p>
-              ) : null}
-              <button
-                className="admin-login-submit"
-                disabled={isSubmitting}
-                type="submit"
-              >
-                {isSubmitting ? 'Verifying...' : 'Verify code'}
-              </button>
-            </form>
-          </>
-        ) : null}
-
-        {stage === 'reset' ? (
-          <>
-            <p className="admin-login-description">
+    <AuthShell
+      description={
+        stage === 'reset'
+          ? (
+            <>
               Enter a new password of at least 12 characters
               {email ? (
                 <>
-                  {' '}for <strong>{email}</strong>
+                  {' '}for{' '}
+                  <strong className="font-semibold text-auth-text">
+                    {email}
+                  </strong>
                 </>
               ) : null}
               .
-            </p>
-            <form className="admin-login-form" onSubmit={handlePasswordSubmit}>
-              <PasswordField
-                autoComplete="new-password"
-                id="reset-new-password"
-                label="New password"
-                minLength={12}
-                name="newPassword"
-                required
-              />
-              <PasswordField
-                autoComplete="new-password"
-                id="reset-confirm-password"
-                label="Confirm new password"
-                minLength={12}
-                name="confirmPassword"
-                required
-              />
-              {error ? (
-                <p className="admin-login-error" role="alert">{error}</p>
-              ) : null}
-              <button
-                className="admin-login-submit"
-                disabled={isUpdating}
-                type="submit"
-              >
-                {isUpdating ? 'Updating...' : 'Update password'}
-              </button>
-            </form>
-          </>
-        ) : null}
-
-        <p className="auth-form-note">
-          {stage === 'reset' ? (
-            <Link href="/login">Back to sign in</Link>
-          ) : (
-            <>
-              Need a new code?{' '}
-              <Link href="/forgot-password">Request another</Link>
             </>
-          )}
-        </p>
-      </section>
-    </main>
+          )
+          : stage === 'verifying'
+            ? (
+              <span role="status">
+                Verifying your reset code. Hang on a moment.
+              </span>
+            )
+            : 'Enter your email address and the reset code we sent you. Opening the link in the email fills in the code automatically.'
+      }
+      eyebrow="ACCOUNT SECURITY"
+      title={
+        stage === 'reset'
+          ? 'Choose a new password'
+          : 'Reset your password'
+      }
+      titleId="reset-password-heading"
+    >
+      {stage === 'verify' ? (
+        <ValidatedForm
+          className={authFormClass}
+          onSubmit={handleVerifySubmit}
+        >
+          <EmailField
+            autoComplete="email"
+            id="reset-email"
+            label="Email address"
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="you@example.com"
+            required
+            value={email}
+            variant="auth"
+          />
+          <div className={authFieldWrapperClass}>
+            <label
+              className={authFieldLabelClass}
+              htmlFor="reset-code"
+            >
+              Reset code
+            </label>
+            <div className="relative">
+              <KeyRound
+                aria-hidden="true"
+                className={authFieldIconClass}
+              />
+              <input
+                autoComplete="one-time-code"
+                className={authInputClass}
+                id="reset-code"
+                inputMode="numeric"
+                maxLength={10}
+                onChange={(event) => {
+                  setCode(normalizeCode(event.target.value));
+                }}
+                pattern="[0-9]{6,10}"
+                placeholder="Code from email"
+                required
+                value={code}
+              />
+            </div>
+            <span className={authFieldHelpClass}>
+              6 to 10 digits from your password reset email.
+            </span>
+          </div>
+          {error ? (
+            <p
+              className={authErrorClass}
+              role="alert"
+            >
+              {error}
+            </p>
+          ) : null}
+          <AuthSubmitButton disabled={isSubmitting}>
+            {isSubmitting ? 'Verifying...' : 'Verify code'}
+          </AuthSubmitButton>
+        </ValidatedForm>
+      ) : null}
+
+      {stage === 'reset' ? (
+        <ValidatedForm
+          className={authFormClass}
+          onSubmit={handlePasswordSubmit}
+        >
+          <PasswordField
+            autoComplete="new-password"
+            id="reset-new-password"
+            label="New password"
+            minLength={12}
+            name="newPassword"
+            placeholder="At least 12 characters"
+            required
+            variant="auth"
+          />
+          <PasswordField
+            autoComplete="new-password"
+            id="reset-confirm-password"
+            label="Confirm new password"
+            minLength={12}
+            name="confirmPassword"
+            placeholder="Repeat your new password"
+            required
+            variant="auth"
+          />
+          {error ? (
+            <p
+              className={authErrorClass}
+              role="alert"
+            >
+              {error}
+            </p>
+          ) : null}
+          <AuthSubmitButton disabled={isUpdating}>
+            {isUpdating ? 'Updating...' : 'Update password'}
+          </AuthSubmitButton>
+        </ValidatedForm>
+      ) : null}
+
+      <p className={authNoteClass}>
+        {stage === 'reset' ? (
+          <Link
+            className={authInlineLinkClass}
+            href="/login"
+          >
+            Back to sign in
+          </Link>
+        ) : (
+          <>
+            Need a new code?{' '}
+            <Link
+              className={authInlineLinkClass}
+              href="/forgot-password"
+            >
+              Request another
+            </Link>
+          </>
+        )}
+      </p>
+    </AuthShell>
   );
 }

@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
 
 import {
   useState,
@@ -145,7 +149,7 @@ export function DeleteAccountDialog() {
             <h2 id="delete-account-heading">
               Confirm account deletion
             </h2>
-            <form onSubmit={deleteAccount}>
+            <ValidatedForm onSubmit={deleteAccount}>
               <label htmlFor="delete-account-confirmation">
                 Type delete account to confirm
               </label>
@@ -204,7 +208,7 @@ export function DeleteAccountDialog() {
                   {isSubmitting ? 'Deleting...' : 'Delete'}
                 </button>
               </div>
-            </form>
+            </ValidatedForm>
           </section>
         </div>
       ) : null}

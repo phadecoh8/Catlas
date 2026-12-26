@@ -1,4 +1,12 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
+
+import {
+  OptionMenuSelect,
+} from '@/components/ui/option-menu-select';
 
 import Link from 'next/link';
 import {
@@ -499,13 +507,13 @@ export function IndoorPlaceEditor({
                   </Link>
                 </div>
               ) : (
-                <form className="mt-5 grid gap-4" onSubmit={handleSubmit}>
+                <ValidatedForm className="mt-5 grid gap-4" onSubmit={handleSubmit}>
                   <label
                     className="admin-login-field"
                     htmlFor="indoor-building"
                   >
                     Building
-                    <select
+                    <OptionMenuSelect
                       id="indoor-building"
                       onChange={(event) => setBuildingId(
                         event.target.value,
@@ -519,7 +527,7 @@ export function IndoorPlaceEditor({
                           {building.name}
                         </option>
                       ))}
-                    </select>
+                    </OptionMenuSelect>
                   </label>
 
                   <label
@@ -625,7 +633,7 @@ export function IndoorPlaceEditor({
                       </button>
                     ) : null}
                   </div>
-                </form>
+                </ValidatedForm>
               )}
             </section>
           </div>

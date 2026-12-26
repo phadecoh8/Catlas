@@ -27,6 +27,9 @@ import {
 import {
   getSupabaseAdminConfig,
 } from '@/lib/supabase/config';
+import {
+  destroyCloudinaryAsset,
+} from '@/lib/cloudinary/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,6 +106,51 @@ export async function PATCH(
     return sessionLockedResponse();
   }
 
+  const existingParams = scopeRowParams(access.scope, id);
+
+  existingParams.set('select', 'id,banner_public_id');
+
+  let existingResponse: Response;
+
+  try {
+    existingResponse = await fetch(
+      `${config.url}/rest/v1/announcements?${existingParams.toString()}`,
+      {
+        headers: adminRestHeaders(config),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+  } catch {
+    return apiError(
+      503,
+      'CONTENT_UNAVAILABLE',
+      'Announcements are unavailable right now. Try again shortly.',
+    );
+  }
+
+  if (!existingResponse.ok) {
+    return apiError(
+      502,
+      'ANNOUNCEMENT_UPDATE_FAILED',
+      'We could not update the announcement. Please try again later.',
+    );
+  }
+
+  const existingRows = (await existingResponse.json()) as Array<{
+    id: string;
+    banner_public_id?: string | null;
+  }>;
+  const existing = existingRows[0];
+
+  if (!existing) {
+    return apiError(
+      404,
+      'ANNOUNCEMENT_NOT_FOUND',
+      'Announcement not found.',
+    );
+  }
+
   const params = scopeRowParams(access.scope, id);
 
   params.set('select', ANNOUNCEMENT_SELECT);
@@ -118,7 +166,12 @@ export async function PATCH(
           'Content-Type': 'application/json',
           Prefer: 'return=representation',
         }),
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify({
+          title: parsed.data.title,
+          body: parsed.data.body,
+          banner_url: parsed.data.bannerUrl,
+          banner_public_id: parsed.data.bannerPublicId,
+        }),
         cache: 'no-store',
         signal: AbortSignal.timeout(12_000),
       },
@@ -147,6 +200,16 @@ export async function PATCH(
       404,
       'ANNOUNCEMENT_NOT_FOUND',
       'Announcement not found.',
+    );
+  }
+
+  if (
+    existing.banner_public_id
+    && existing.banner_public_id !== row.banner_public_id
+  ) {
+    await destroyCloudinaryAsset(
+      existing.banner_public_id,
+      access.scope.schoolId,
     );
   }
 
@@ -221,6 +284,7 @@ export async function DELETE(
   }
 
   const params = scopeRowParams(access.scope, id);
+  params.set('select', 'id,banner_public_id');
   let response: Response;
 
   try {
@@ -253,13 +317,22 @@ export async function DELETE(
 
   const rows = (await response.json()) as Array<{
     id: string;
+    banner_public_id?: string | null;
   }>;
+  const deleted = rows[0];
 
-  if (rows.length === 0) {
+  if (!deleted) {
     return apiError(
       404,
       'ANNOUNCEMENT_NOT_FOUND',
       'Announcement not found.',
+    );
+  }
+
+  if (deleted.banner_public_id) {
+    await destroyCloudinaryAsset(
+      deleted.banner_public_id,
+      access.scope.schoolId,
     );
   }
 

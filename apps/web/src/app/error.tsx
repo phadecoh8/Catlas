@@ -1,5 +1,12 @@
 'use client';
 
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  CircleAlert,
+  RotateCw,
+} from 'lucide-react';
+
 export default function ErrorPage({
   reset,
 }: {
@@ -9,20 +16,35 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-6 text-center text-[var(--color-text)]">
-      <h1 className="font-[var(--font-heading)] text-3xl font-bold">
-        Something went wrong
-      </h1>
-      <p className="max-w-sm text-[var(--color-error-text)]">
-        We could not load this page. Please try again.
-      </p>
-      <button
-        className="rounded-md bg-[var(--color-primary)] px-5 py-3 font-bold text-white hover:bg-[var(--color-primary-hover)]"
-        onClick={reset}
-        type="button"
+    <main className="app-error-page">
+      <section
+        aria-labelledby="app-error-title"
+        className="app-error-card"
+        role="alert"
       >
-        Try again
-      </button>
+        <span aria-hidden="true" className="app-error-icon">
+          <CircleAlert />
+        </span>
+        <p className="app-error-kicker">Something interrupted your page</p>
+        <h1 id="app-error-title">Something went wrong</h1>
+        <p className="app-error-description">
+          We couldn’t load this part of Catlas. Your account and saved work are
+          still here. Try loading the page again.
+        </p>
+        <div className="app-error-actions">
+          <button onClick={reset} type="button">
+            <RotateCw aria-hidden="true" />
+            Try again
+          </button>
+          <Link href="/home">
+            <ArrowLeft aria-hidden="true" />
+            Back to Home
+          </Link>
+        </div>
+        <p className="app-error-help">
+          If this keeps happening, return to Home and try again in a moment.
+        </p>
+      </section>
     </main>
   );
 }

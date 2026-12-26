@@ -141,7 +141,10 @@ export async function POST(request: Request) {
 
   const body = {
     ...scopeInsertFields(access.scope),
-    ...parsed.data,
+    title: parsed.data.title,
+    body: parsed.data.body,
+    banner_url: parsed.data.bannerUrl,
+    banner_public_id: parsed.data.bannerPublicId,
     posted_by: access.session.user.id,
   };
   let response: Response;

@@ -36,6 +36,7 @@ const signRequestSchema = z.object({
     'locations',
     'indoor-places',
     'event-banners',
+    'announcement-banners',
     'newsletter-covers',
     'avatars',
   ]),
@@ -115,14 +116,17 @@ export async function POST(request: Request) {
     });
   }
 
-  if (parsed.data.kind === 'event-banners') {
+  if (
+    parsed.data.kind === 'event-banners'
+    || parsed.data.kind === 'announcement-banners'
+  ) {
     const config = getSupabaseAdminConfig();
 
     if (!config) {
       return apiError(
         503,
         'CONTENT_NOT_CONFIGURED',
-        'Events are not configured yet.',
+        'Campus content is not configured yet.',
       );
     }
 
@@ -144,7 +148,7 @@ export async function POST(request: Request) {
 
     const signature = createUploadSignature(cloudinary, {
       schoolId: access.scope.schoolId,
-      kind: 'event-banners',
+      kind: parsed.data.kind,
     });
 
     return Response.json(signature, {

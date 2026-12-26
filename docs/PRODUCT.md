@@ -269,9 +269,9 @@ layout.
   prompt, showing the same confirmation message and cancel/delete actions.
 - **App shell:** every student app page uses the same header and footer. The
   header shows the Catlas logo and name, a time-of-day greeting with the
-  signed-in user's surname in Africa/Lagos time, notifications, a theme menu and
-  a profile button that opens Account. The theme menu opens the available theme
-  choices. Settings also links to a dedicated Theme page.
+  signed-in user's surname in Africa/Lagos time, notifications, a theme toggle
+  and a profile button that opens Account. The toggle switches between Light
+  (Sepia) and Dark (Midnight). Settings also links to a dedicated Theme page.
 - **Homepage:** the Go somewhere shortcuts open Near me, Central Library
   details, Labs by faculty, and Saved places. It also includes Events and
   Announcements sections, alongside recent searches, the Next class card, a
@@ -372,8 +372,8 @@ layout.
   - **Feedback page:** the user sends feedback to their school. It appears in
     the HOD, Faculty, School and founder dashboards; the founder can correct the
     student's declared level from the feedback item.
-- **Extras:** bookmarks, campus events, class reminders, and Dark, Sepia, AMOLED
-  and Midnight themes.
+- **Extras:** bookmarks, campus events, class reminders, and Light (Sepia) and
+  Dark (Midnight) themes.
 
 ## Catlas AI assistant
 

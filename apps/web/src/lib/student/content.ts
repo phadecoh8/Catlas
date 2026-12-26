@@ -15,6 +15,7 @@ export type StudentAnnouncement = {
   id: string;
   title: string;
   body: string;
+  bannerUrl: string | null;
   author: string;
   createdAt: string;
 };
@@ -93,6 +94,7 @@ type AnnouncementRow = {
   scope: string;
   title: string;
   body: string;
+  banner_url: string | null;
   author_role: string;
   faculty_id: string | null;
   department_id: string | null;
@@ -265,7 +267,8 @@ export async function loadStudentAnnouncements(
 
   const params = new URLSearchParams({
     select:
-      'id,scope,title,body,author_role,faculty_id,department_id,created_at',
+      'id,scope,title,body,banner_url,author_role,faculty_id,' +
+      'department_id,created_at',
     school_id: `eq.${user.schoolId}`,
     or: audienceFilter(user),
     order: 'created_at.desc,id.desc',
@@ -292,6 +295,7 @@ export async function loadStudentAnnouncements(
           id: row.id,
           title: row.title,
           body: row.body,
+          bannerUrl: row.banner_url ?? null,
           author: authorLabel(row.author_role),
           createdAt: row.created_at,
         };
@@ -302,6 +306,7 @@ export async function loadStudentAnnouncements(
 export async function loadStudentEvents(
   config: SupabaseConfig,
   user: AuthUser,
+  upcomingOnly = false,
 ): Promise<StudentContentResult<StudentEvent>> {
   if (!user.schoolId) {
     return {
@@ -320,6 +325,11 @@ export async function loadStudentEvents(
     order: 'starts_at.asc,id.asc',
     limit: '100',
   });
+
+  if (upcomingOnly) {
+    params.set('starts_at', `gte.${new Date().toISOString()}`);
+  }
+
   const result = await fetchRows<EventRow>(config, 'events', params);
 
   if (!result.ok) {

@@ -382,6 +382,8 @@ create table if not exists public.announcements (
   scope text not null check (scope in ('school', 'faculty', 'department')),
   title text not null,
   body text not null,
+  banner_url text,
+  banner_public_id text,
   author_role text not null,
   posted_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),

@@ -1,4 +1,8 @@
-'use client';
+﻿'use client';
+
+import {
+  OptionMenuSelect,
+} from '@/components/ui/option-menu-select';
 
 import {
   useState,
@@ -210,7 +214,7 @@ export function BulkUploadManager({
                 htmlFor="bulk-kind"
               >
                 What are you importing?
-                <select
+                <OptionMenuSelect
                   className={fieldClass}
                   id="bulk-kind"
                   onChange={(event) => {
@@ -221,7 +225,7 @@ export function BulkUploadManager({
                   <option value="buildings">Buildings</option>
                   <option value="locations">Locations</option>
                   <option value="indoor-places">Indoor places</option>
-                </select>
+                </OptionMenuSelect>
               </label>
               <div className="flex flex-wrap items-end gap-3">
                 <a

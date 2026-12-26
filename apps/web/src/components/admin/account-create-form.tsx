@@ -1,4 +1,12 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
+
+import {
+  OptionMenuSelect,
+} from '@/components/ui/option-menu-select';
 
 import {
   useCallback,
@@ -496,7 +504,7 @@ export function AccountCreateForm({
                 Create an account
               </h2>
             </div>
-            <form className="mt-5 grid gap-4" onSubmit={handleSubmit}>
+            <ValidatedForm className="mt-5 grid gap-4" onSubmit={handleSubmit}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label
                   className="admin-login-field"
@@ -559,7 +567,7 @@ export function AccountCreateForm({
                   htmlFor="account-school"
                 >
                   School
-                  <select
+                  <OptionMenuSelect
                     id="account-school"
                     onChange={(event) => setSchoolId(event.target.value)}
                     required
@@ -571,7 +579,7 @@ export function AccountCreateForm({
                         {school.name}
                       </option>
                     ))}
-                  </select>
+                  </OptionMenuSelect>
                 </label>
               ) : null}
               {parentRole === 'school' ? (
@@ -580,7 +588,7 @@ export function AccountCreateForm({
                   htmlFor="account-faculty"
                 >
                   Faculty
-                  <select
+                  <OptionMenuSelect
                     id="account-faculty"
                     onChange={(event) => setFacultyId(event.target.value)}
                     required
@@ -592,7 +600,7 @@ export function AccountCreateForm({
                         {faculty.name}
                       </option>
                     ))}
-                  </select>
+                  </OptionMenuSelect>
                 </label>
               ) : null}
               {parentRole === 'faculty' ? (
@@ -601,7 +609,7 @@ export function AccountCreateForm({
                   htmlFor="account-department"
                 >
                   Department
-                  <select
+                  <OptionMenuSelect
                     id="account-department"
                     onChange={(event) => setDepartmentId(event.target.value)}
                     required
@@ -613,7 +621,7 @@ export function AccountCreateForm({
                         {department.name}
                       </option>
                     ))}
-                  </select>
+                  </OptionMenuSelect>
                 </label>
               ) : null}
               {parentRole === 'hod' ? (
@@ -622,7 +630,7 @@ export function AccountCreateForm({
                   htmlFor="account-level"
                 >
                   Level
-                  <select
+                  <OptionMenuSelect
                     id="account-level"
                     onChange={(event) => setLevel(event.target.value)}
                     required
@@ -634,7 +642,7 @@ export function AccountCreateForm({
                         {item} level
                       </option>
                     ))}
-                  </select>
+                  </OptionMenuSelect>
                 </label>
               ) : null}
 
@@ -651,7 +659,7 @@ export function AccountCreateForm({
               >
                 {isSubmitting ? 'Creating...' : 'Create account'}
               </button>
-            </form>
+            </ValidatedForm>
           </section>
         </div>
       )}

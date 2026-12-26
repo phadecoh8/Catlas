@@ -25,7 +25,7 @@ function ThemeProvider({
 }: {
   children: ReactNode;
 }) {
-  const [theme, setThemeState] = useState<AppTheme>('dark');
+  const [theme, setThemeState] = useState<AppTheme>('midnight');
 
   const setTheme = useCallback((nextTheme: AppTheme) => {
     setThemeState(nextTheme);
@@ -51,11 +51,11 @@ function ThemeProvider({
     setThemeState(initialTheme);
     applyTheme(initialTheme);
 
-    if (stored === 'light') {
+    if (stored && stored !== initialTheme) {
       try {
-        window.localStorage.setItem(themeStorageKey, 'sepia');
+        window.localStorage.setItem(themeStorageKey, initialTheme);
       } catch {
-        // Ignore storage failures during the light theme migration.
+        // Ignore storage failures during theme migration.
       }
     }
 

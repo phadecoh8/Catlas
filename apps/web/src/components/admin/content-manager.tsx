@@ -1,4 +1,12 @@
-'use client';
+﻿'use client';
+
+import {
+  ValidatedForm,
+} from '@/components/ui/validated-form';
+
+import {
+  OptionMenuSelect,
+} from '@/components/ui/option-menu-select';
 
 import {
   useCallback,
@@ -34,6 +42,8 @@ type AnnouncementItem = {
   id: string;
   title: string;
   body: string;
+  bannerUrl: string | null;
+  bannerPublicId: string | null;
   scope: string;
   authorRole: string;
   createdAt: string;
@@ -96,7 +106,7 @@ function LocationOptions({
               <option key={location.id} value={location.id}>
                 {location.name}
                 {location.buildingName
-                  ? ` · ${location.buildingName}`
+                  ? ` Â· ${location.buildingName}`
                   : ''}
               </option>
             );
@@ -131,18 +141,18 @@ function eventLocationSummary(item: EventItem): string {
   const parts: string[] = [];
 
   if (item.locationType === 'campus' && item.campusLocationName) {
-    parts.push(`On campus · ${item.campusLocationName}`);
+    parts.push(`On campus Â· ${item.campusLocationName}`);
   }
 
   if (item.locationType === 'outside' && item.outsideLocation) {
-    parts.push(`Outside campus · ${item.outsideLocation}`);
+    parts.push(`Outside campus Â· ${item.outsideLocation}`);
   }
 
   if (item.venue) {
     parts.push(item.venue);
   }
 
-  return parts.join(' · ');
+  return parts.join(' Â· ');
 }
 
 type ListResponse = {
@@ -281,6 +291,8 @@ export function ContentManager({
     setEditingId(item.id);
     setTitleValue(item.title);
     setBodyValue(item.body);
+    setBannerUrl(item.bannerUrl ?? null);
+    setBannerPublicId(item.bannerPublicId ?? null);
     setFormError('');
     setActionError('');
     setSuccessMessage('');
@@ -405,6 +417,8 @@ export function ContentManager({
       payload = {
         title: titleValue,
         body: bodyValue,
+        bannerUrl,
+        bannerPublicId,
       };
     } else {
       const startsAt = toLagosIsoFromLocalInput(startsAtValue);
@@ -621,11 +635,18 @@ export function ContentManager({
                               className="mt-1 h-5 w-5 shrink-0 text-[var(--color-primary)]"
                             />
                             <div className="min-w-0">
+                              {item.bannerUrl ? (
+                                <img
+                                  alt={`${item.title} banner`}
+                                  className="mb-3 h-32 w-full max-w-xs rounded-lg border border-[var(--color-border)] object-cover"
+                                  src={item.bannerUrl}
+                                />
+                              ) : null}
                               <h3 className="font-[var(--font-heading)] text-lg font-bold">
                                 {item.title}
                               </h3>
                               <p className="text-xs text-[var(--color-muted)]">
-                                {item.scope} ·{' '}
+                                {item.scope} Â·{' '}
                                 {formatLagosDateTime(item.createdAt)}
                               </p>
                               <p className="mt-2 whitespace-pre-line text-sm">
@@ -698,7 +719,7 @@ export function ContentManager({
                                 ? ` to ${formatLagosDateTime(item.endsAt)}`
                                 : ''}
                               {locationSummary
-                                ? ` · ${locationSummary}`
+                                ? ` Â· ${locationSummary}`
                                 : ''}
                             </p>
                             {item.description ? (
@@ -755,7 +776,7 @@ export function ContentManager({
                 ? 'Write clearly for students: say what happened or what they should do, add any date or deadline, and keep it short.'
                 : 'Help students decide quickly: explain what the event is, who it is for, what to bring, and how to attend. Check names and places before posting.'}
             </p>
-            <form
+            <ValidatedForm
               className="mt-4 grid gap-4"
               onSubmit={(event) => void handleSubmit(event)}
             >
@@ -776,23 +797,38 @@ export function ContentManager({
                 />
               </label>
               {isAnnouncements ? (
-                <label className={labelClass} htmlFor="content-body">
-                  Message for students
-                  <textarea
-                    className={`${fieldClass} min-h-28`}
-                    id="content-body"
-                    maxLength={4000}
-                    onChange={(event) => setBodyValue(event.target.value)}
-                    placeholder={
-                      'Explain the message clearly. Include what students need to do, the date and time, and where to get help if needed.'
-                    }
-                    required
-                    value={bodyValue}
+                <>
+                  <PlacePhotoField
+                    helpText="Optional image for the announcement card on Home. JPEG, PNG or WebP, up to 5 MB."
+                    kind="announcement-banners"
+                    label="Announcement image"
+                    noun="image"
+                    onChange={(photo) => {
+                      setBannerUrl(photo.url);
+                      setBannerPublicId(photo.publicId);
+                    }}
+                    onError={setFormError}
+                    photoUrl={bannerUrl}
+                    previewClassName="aspect-video h-auto"
                   />
-                  <span className="text-xs font-normal text-[var(--color-muted)]">
-                    Use short paragraphs. Check spelling before posting.
-                  </span>
-                </label>
+                  <label className={labelClass} htmlFor="content-body">
+                    Message for students
+                    <textarea
+                      className={`${fieldClass} min-h-28`}
+                      id="content-body"
+                      maxLength={4000}
+                      onChange={(event) => setBodyValue(event.target.value)}
+                      placeholder={
+                        'Explain the message clearly. Include what students need to do, the date and time, and where to get help if needed.'
+                      }
+                      required
+                      value={bodyValue}
+                    />
+                    <span className="text-xs font-normal text-[var(--color-muted)]">
+                      Use short paragraphs. Check spelling before posting.
+                    </span>
+                  </label>
+                </>
               ) : (
                 <>
                   <PlacePhotoField
@@ -825,7 +861,7 @@ export function ContentManager({
                   </label>
                   <label className={labelClass} htmlFor="content-location-type">
                     Event location
-                    <select
+                    <OptionMenuSelect
                       className={fieldClass}
                       id="content-location-type"
                       onChange={(event) => {
@@ -848,7 +884,7 @@ export function ContentManager({
                         On campus (building or location)
                       </option>
                       <option value="outside">Outside campus</option>
-                    </select>
+                    </OptionMenuSelect>
                   </label>
                   {locationType === 'campus' ? (
                     <label
@@ -856,7 +892,7 @@ export function ContentManager({
                       htmlFor="content-campus-location"
                     >
                       Campus building or location
-                      <select
+                      <OptionMenuSelect
                         className={fieldClass}
                         id="content-campus-location"
                         onChange={(event) => {
@@ -873,7 +909,7 @@ export function ContentManager({
                           </option>
                         ) : null}
                         <LocationOptions locations={locations} />
-                      </select>
+                      </OptionMenuSelect>
                       {locations.length === 0 ? (
                         <span
                           className={
@@ -1001,7 +1037,7 @@ export function ContentManager({
                   </button>
                 ) : null}
               </div>
-            </form>
+            </ValidatedForm>
           </section>
         </div>
       )}

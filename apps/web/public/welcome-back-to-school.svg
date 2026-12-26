@@ -1,0 +1,190 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  width="1080"
+  height="1350"
+  viewBox="0 0 1080 1350"
+  role="img"
+  aria-labelledby="title description"
+>
+  <title id="title">Welcome back to school from Catlas</title>
+  <desc id="description">
+    A forward-looking welcome back message for campus communities.
+  </desc>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#80baff" />
+      <stop offset="0.55" stop-color="#2e8fff" />
+      <stop offset="1" stop-color="#1554a5" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#2e8fff" stop-opacity="0.24" />
+      <stop offset="1" stop-color="#060507" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#cbcfd2" opacity="0.14" />
+    </pattern>
+  </defs>
+
+  <rect width="1080" height="1350" fill="#060507" />
+  <rect width="1080" height="1350" fill="url(#grid)" />
+  <circle cx="770" cy="700" r="500" fill="url(#glow)" />
+  <rect
+    x="72"
+    y="68"
+    width="936"
+    height="1214"
+    rx="34"
+    fill="none"
+    stroke="#cbcfd2"
+    stroke-opacity="0.18"
+    stroke-width="2"
+  />
+
+  <image
+    x="108"
+    y="104"
+    width="88"
+    height="82"
+    preserveAspectRatio="xMidYMid meet"
+    xlink:href="logo-light-enhanced.png"
+  />
+  <text
+    x="220"
+    y="145"
+    fill="#cbcfd2"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="31"
+    font-weight="700"
+    letter-spacing="1"
+  >CATLAS</text>
+  <text
+    x="220"
+    y="176"
+    fill="#a3a7b0"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="14"
+    font-weight="700"
+    letter-spacing="4"
+  >CAMPUS, MAPPED</text>
+
+  <g fill="none" stroke="#2e8fff" stroke-linecap="round">
+    <path d="M850 235v52M850 383v52M776 309h-52M976 309h-52" stroke-width="6" />
+    <path d="m798 257 36 36m32 32 36 36m0-104-36 36m-32 32-36 36" stroke-width="5" />
+    <circle cx="850" cy="309" r="20" fill="#2e8fff" stroke="none" />
+  </g>
+  <path
+    d="M730 460c76-58 123-82 197-67 38 8 55 31 49 59-8 37-58 38-90 20-40-23-66-20-91 12-26 33-44 68-93 64-38-3-60-33-51-63 7-22 28-34 44-25 15 9 12 29-2 37"
+    fill="none"
+    stroke="#2e8fff"
+    stroke-opacity="0.82"
+    stroke-width="5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="752" cy="460" r="8" fill="#80baff" />
+  <circle cx="886" cy="485" r="8" fill="#2e8fff" />
+
+  <text
+    x="108"
+    y="356"
+    fill="#2e8fff"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="17"
+    font-weight="700"
+    letter-spacing="5"
+  >YOUR NEXT CAMPUS CHAPTER</text>
+  <text
+    x="104"
+    y="492"
+    fill="#cbcfd2"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="76"
+    font-weight="700"
+    letter-spacing="-3"
+  >WELCOME BACK</text>
+  <text
+    x="104"
+    y="582"
+    fill="#cbcfd2"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="76"
+    font-weight="700"
+    letter-spacing="-3"
+  >TO SCHOOL</text>
+  <text
+    x="106"
+    y="660"
+    fill="url(#blue)"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="36"
+    font-weight="700"
+    letter-spacing="1"
+  >A FRESH START IS WAITING.</text>
+
+  <path d="M108 720h864" fill="none" stroke="#cbcfd2" stroke-opacity="0.3" />
+  <text
+    x="108"
+    y="790"
+    fill="#cbcfd2"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="28"
+  >Enjoy your break. When campus calls you back,</text>
+  <text
+    x="108"
+    y="832"
+    fill="#cbcfd2"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="28"
+  >Catlas will help you find your place and your way.</text>
+
+  <g transform="translate(108 918)">
+    <circle cx="28" cy="28" r="28" fill="#2e8fff" fill-opacity="0.16" />
+    <path
+      d="M28 13c-9 0-16 7-16 16 0 12 16 25 16 25s16-13 16-25c0-9-7-16-16-16Zm0 22a6 6 0 1 1 0-12 6 6 0 0 1 0 12Z"
+      fill="#80baff"
+    />
+    <text
+      x="76"
+      y="25"
+      fill="#cbcfd2"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="23"
+      font-weight="700"
+    >Find buildings, rooms and campus landmarks.</text>
+    <text
+      x="76"
+      y="58"
+      fill="#a3a7b0"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="20"
+    >Then follow a clear walking route when you're back.</text>
+  </g>
+
+  <path d="M108 1090h864" fill="none" stroke="#cbcfd2" stroke-opacity="0.2" />
+  <text
+    x="108"
+    y="1143"
+    fill="#a3a7b0"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="16"
+    font-weight="700"
+    letter-spacing="3"
+  >FIND A PLACE. FOLLOW YOUR PATH.</text>
+  <text
+    x="108"
+    y="1200"
+    fill="#2e8fff"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="23"
+    font-weight="700"
+    letter-spacing="1"
+  >mycatlas.vercel.app/home</text>
+  <text
+    x="108"
+    y="1242"
+    fill="#a3a7b0"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="17"
+  >See you back on campus soon.</text>
+</svg>

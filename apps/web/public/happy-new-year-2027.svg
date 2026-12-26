@@ -1,0 +1,202 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  width="1080"
+  height="1350"
+  viewBox="0 0 1080 1350"
+  role="img"
+  aria-labelledby="title description"
+>
+  <title id="title">Happy New Year 2027 from Catlas</title>
+  <desc id="description">
+    A Catlas New Year greeting for students and campus communities.
+  </desc>
+  <defs>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#2e8fff" stop-opacity="0.28" />
+      <stop offset="1" stop-color="#060507" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="year" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#80baff" />
+      <stop offset="0.52" stop-color="#2e8fff" />
+      <stop offset="1" stop-color="#1554a5" />
+    </linearGradient>
+    <pattern
+      id="grid"
+      width="48"
+      height="48"
+      patternUnits="userSpaceOnUse"
+    >
+      <circle cx="2" cy="2" r="1.5" fill="#cbcfd2" opacity="0.15" />
+    </pattern>
+  </defs>
+
+  <rect width="1080" height="1350" fill="#060507" />
+  <rect width="1080" height="1350" fill="url(#grid)" />
+  <circle cx="830" cy="600" r="430" fill="url(#glow)" />
+  <circle cx="175" cy="260" r="130" fill="url(#glow)" opacity="0.5" />
+
+  <rect
+    x="72"
+    y="68"
+    width="936"
+    height="1214"
+    rx="34"
+    fill="none"
+    stroke="#cbcfd2"
+    stroke-opacity="0.18"
+    stroke-width="2"
+  />
+
+  <image
+    x="108"
+    y="104"
+    width="88"
+    height="82"
+    preserveAspectRatio="xMidYMid meet"
+    xlink:href="logo-light-enhanced.png"
+  />
+  <text
+    x="220"
+    y="145"
+    fill="#cbcfd2"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="31"
+    font-weight="700"
+    letter-spacing="1"
+  >CATLAS</text>
+  <text
+    x="220"
+    y="176"
+    fill="#a3a7b0"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="14"
+    font-weight="700"
+    letter-spacing="4"
+  >CAMPUS, MAPPED</text>
+
+  <g fill="none" stroke="#2e8fff" stroke-linecap="round">
+    <path d="M850 228v58M850 384v58M768 310h-54M986 310h-54" stroke-width="7" />
+    <path d="m792 252 42 42m70 70 42 42m0-154-42 42m-70 70-42 42" stroke-width="6" />
+    <circle cx="850" cy="310" r="21" fill="#2e8fff" stroke="none" />
+  </g>
+  <g fill="#cbcfd2" opacity="0.85">
+    <circle cx="942" cy="206" r="5" />
+    <circle cx="706" cy="244" r="4" />
+    <circle cx="926" cy="438" r="4" />
+    <circle cx="735" cy="398" r="6" />
+    <circle cx="643" cy="300" r="3" />
+  </g>
+
+  <text
+    x="108"
+    y="322"
+    fill="#2e8fff"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="17"
+    font-weight="700"
+    letter-spacing="5"
+  >A FRESH START, ON EVERY CAMPUS</text>
+
+  <text
+    x="104"
+    y="446"
+    fill="#cbcfd2"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="84"
+    font-weight="700"
+    letter-spacing="-3"
+  >HAPPY</text>
+  <text
+    x="104"
+    y="538"
+    fill="#cbcfd2"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="84"
+    font-weight="700"
+    letter-spacing="-3"
+  >NEW YEAR</text>
+
+  <text
+    x="90"
+    y="850"
+    fill="url(#year)"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="300"
+    font-weight="800"
+    letter-spacing="-18"
+  >2027</text>
+
+  <path
+    d="M112 900h856"
+    fill="none"
+    stroke="#cbcfd2"
+    stroke-opacity="0.3"
+    stroke-width="2"
+  />
+  <text
+    x="108"
+    y="980"
+    fill="#2e8fff"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="25"
+    font-weight="700"
+    letter-spacing="2"
+  >HERE’S TO FINDING YOUR WAY</text>
+  <text
+    x="108"
+    y="1024"
+    fill="#2e8fff"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="25"
+    font-weight="700"
+    letter-spacing="2"
+  >IN THE YEAR AHEAD.</text>
+  <text
+    x="108"
+    y="1102"
+    fill="#cbcfd2"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="24"
+  >Wishing students and campus communities a bright</text>
+  <text
+    x="108"
+    y="1138"
+    fill="#cbcfd2"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="24"
+  >new year filled with good things and new beginnings.</text>
+
+  <path
+    d="M108 1190h864"
+    fill="none"
+    stroke="#cbcfd2"
+    stroke-opacity="0.2"
+    stroke-width="2"
+  />
+  <text
+    x="108"
+    y="1235"
+    fill="#a3a7b0"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="16"
+    font-weight="700"
+    letter-spacing="3"
+  >FIND A PLACE. FOLLOW YOUR PATH. MAKE IT YOUR YEAR.</text>
+  <text
+    x="108"
+    y="1262"
+    fill="#2e8fff"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="18"
+    font-weight="700"
+    letter-spacing="1"
+  >mycatlas.vercel.app/home</text>
+
+  <g fill="#2e8fff">
+    <circle cx="955" cy="1020" r="5" />
+    <circle cx="930" cy="1048" r="3" />
+    <circle cx="977" cy="1060" r="4" />
+    <circle cx="946" cy="1080" r="2.5" />
+  </g>
+</svg>

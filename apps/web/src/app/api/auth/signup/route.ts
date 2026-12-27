@@ -37,6 +37,64 @@ const signupSchema = z.object({
   consent: z.literal(true),
 });
 
+type SignupRateLimitReason =
+  | 'email_rate_limit'
+  | 'request_rate_limit'
+  | 'user_cooldown'
+  | 'unknown_rate_limit';
+
+function getSignupRateLimitReason(
+  payload: unknown,
+): SignupRateLimitReason {
+  if (!payload || typeof payload !== 'object') {
+    return 'unknown_rate_limit';
+  }
+
+  const error = payload as Record<string, unknown>;
+  const codeValues = [
+    error.error_code,
+    error.code,
+  ];
+  const code = codeValues.find((value): value is string => {
+    return typeof value === 'string';
+  })?.toLowerCase() ?? '';
+  const messageValues = [
+    error.message,
+    error.msg,
+    error.error,
+  ];
+  const message = messageValues
+    .filter((value): value is string => typeof value === 'string')
+    .join(' ')
+    .toLowerCase();
+
+  if (
+    code.includes('email_send_rate')
+    || message.includes('email rate limit')
+    || message.includes('email sending limit')
+  ) {
+    return 'email_rate_limit';
+  }
+
+  if (
+    message.includes('security purposes')
+    || message.includes('only request this after')
+    || message.includes('too soon')
+  ) {
+    return 'user_cooldown';
+  }
+
+  if (
+    code.includes('request_rate_limit')
+    || message.includes('rate limit')
+    || message.includes('too many requests')
+  ) {
+    return 'request_rate_limit';
+  }
+
+  return 'unknown_rate_limit';
+}
+
 function getClientIp(request: Request): string | null {
   const forwardedFor = request.headers.get('x-forwarded-for');
   const firstForwardedIp = forwardedFor?.split(',')[0]?.trim();
@@ -128,20 +186,23 @@ export async function POST(request: Request) {
     );
 
     if (response.status === 429) {
-      const errorPayload = await response.json().catch(() => null) as {
-        code?: string;
-      } | null;
-      const errorCode = errorPayload?.code ?? 'rate_limited';
+      const errorPayload: unknown = await response.json().catch(() => null);
+      const reason = getSignupRateLimitReason(errorPayload);
 
       console.warn('Supabase signup request was rate limited', {
-        code: errorCode,
+        reason,
       });
 
       return Response.json(
         {
-          error: errorCode === 'over_email_send_rate_limit'
+          error: reason === 'email_rate_limit'
             ? 'Too many verification emails were requested. Wait before trying again.'
-            : 'Too many signup attempts came from this network. Wait a few minutes and try again.',
+            : reason === 'user_cooldown'
+              ? 'A signup email was requested recently. Wait before trying again.'
+              : reason === 'request_rate_limit'
+                ? 'Too many signup requests came from this network. Wait before trying again.'
+                : 'Signup is temporarily rate-limited. Wait a little and try again.',
+          reason,
         },
         {
           status: 429,

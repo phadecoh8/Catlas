@@ -24,43 +24,52 @@ export async function signInWithPassword(
   email: string,
   password: string,
 ): Promise<SignInResult> {
-  const {
-    error,
-  } = await createClient().auth.signInWithPassword({
-    email: email.trim(),
-    password,
-  });
-
-  if (!error) {
-    return {
-      ok: true,
+  try {
+    const response = await fetch('/api/auth/sign-in', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: email.trim(),
+        password,
+      }),
+      cache: 'no-store',
+    });
+    const result = await response.json() as {
+      reason?: string;
     };
-  }
 
-  if (
-    error.code === 'email_not_confirmed'
-    || /email not confirmed/i.test(error.message)
-  ) {
+    if (response.ok) {
+      return {
+        ok: true,
+      };
+    }
+
+    if (result.reason === 'email_not_confirmed') {
+      return {
+        ok: false,
+        reason: 'email_not_confirmed',
+      };
+    }
+
+    if (result.reason === 'rate_limited') {
+      return {
+        ok: false,
+        reason: 'rate_limited',
+      };
+    }
+
     return {
       ok: false,
-      reason: 'email_not_confirmed',
+      reason: 'unknown',
     };
-  }
-
-  if (
-    error.status === 429
-    || error.code === 'over_request_rate_limit'
-  ) {
+  } catch {
     return {
       ok: false,
-      reason: 'rate_limited',
+      reason: 'unknown',
     };
   }
-
-  return {
-    ok: false,
-    reason: 'unknown',
-  };
 }
 
 export type PasswordResetRequestResult =

@@ -94,6 +94,10 @@ export async function readProfile(
     .maybeSingle();
 
   if (error || !data) {
+    console.error('Supabase profile query failed', {
+      code: error?.code ?? (data ? 'unknown' : 'profile_not_found'),
+      status: error?.status ?? null,
+    });
     return null;
   }
 

@@ -28,7 +28,16 @@ export const getSession = cache(async (): Promise<AuthSession> => {
     data, error,
   } = await supabase.auth.getUser();
 
-  if (error || !data.user) {
+  if (error) {
+    console.error('Supabase session user lookup failed', {
+      code: error.code ?? 'unknown',
+      status: error.status ?? null,
+    });
+    return null;
+  }
+
+  if (!data.user) {
+    console.error('Supabase session has no authenticated user');
     return null;
   }
 
@@ -36,12 +45,16 @@ export const getSession = cache(async (): Promise<AuthSession> => {
   const profile = await readProfile(supabase, user.id);
 
   if (!profile) {
+    console.error('Supabase session profile lookup failed', {
+      userId: user.id,
+    });
     return null;
   }
 
   const dashboardPath = getDashboardPath(profile.role);
 
   if (!dashboardPath) {
+    console.error('Supabase session profile has an unsupported role');
     return null;
   }
 

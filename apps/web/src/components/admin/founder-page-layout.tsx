@@ -29,7 +29,7 @@ export function FounderPageLayout({
 
   return (
     <FounderAdminShell previewMode={previewMode}>
-      <div className="mx-auto max-w-6xl">
+      <div className="founder-page-content mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-border)] pb-6">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-300">

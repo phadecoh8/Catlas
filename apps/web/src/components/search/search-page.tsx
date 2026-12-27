@@ -15,6 +15,9 @@ import {
   StudentPageFrame,
 } from '@/components/layout/student-page-frame';
 import {
+  ImageWithSkeleton,
+} from '@/components/ui/image-with-skeleton';
+import {
   CalmCat,
 } from '@/components/cats/calm-cat';
 import {
@@ -174,7 +177,16 @@ function SearchStart({
                 >
                   <span className={`search-popular-image tone-${index}`}>
                     {place.photoUrl ? (
-                      <img alt="" loading="lazy" src={place.photoUrl} />
+                      <>
+                        <Icon
+                          aria-hidden="true"
+                          className={`search-popular-fallback tone-${tone}`}
+                        />
+                        <ImageWithSkeleton
+                          alt=""
+                          src={place.photoUrl}
+                        />
+                      </>
                     ) : (
                       <Icon aria-hidden="true" className={`tone-${tone}`} />
                     )}
@@ -185,7 +197,10 @@ function SearchStart({
                   <span className="search-popular-copy">
                     <small>{place.category || 'CAMPUS PLACE'}</small>
                     <strong>{place.name}</strong>
-                    <span>{place.buildingName}</span>
+                    {place.buildingName
+                      && place.buildingName !== place.name ? (
+                        <span>{place.buildingName}</span>
+                      ) : null}
                   </span>
                 </Link>
               );

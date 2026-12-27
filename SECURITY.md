@@ -41,7 +41,7 @@ Out of scope:
 
 - social engineering, phishing or physical attacks
 - denial-of-service or load testing
-- third-party services (Google, Cloudinary, Vercel, EmailJS and Supabase, and
+- third-party services (Google, Cloudinary, Vercel, Sendliberty and Supabase, and
   others); report those to the provider
 - findings that need a rooted or already-compromised device
 

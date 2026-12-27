@@ -66,8 +66,12 @@ export function OptionMenuSelect({
 
     onValueChange?.(nextValue);
     onChange?.({
-      target: { value: nextValue },
-      currentTarget: { value: nextValue },
+      target: {
+        value: nextValue,
+      },
+      currentTarget: {
+        value: nextValue,
+      },
     } as React.ChangeEvent<HTMLSelectElement>);
   }
 

@@ -42,7 +42,7 @@ get guided there on a live 2D map.
   reviews pending, accepted or declined signups. Matching student-list details
   auto-accept students on signup or upload.
 - **Newsletter.** Visitors subscribe from the landing footer with double opt-in
-  through EmailJS and Supabase; the founder writes, previews and sends
+  through Sendliberty and Supabase; the founder writes, previews and sends
   newsletters to confirmed subscribers with unsubscribe links.
 - **Low data mode.** Small images, no animations and the map loads on tap, for
   slow connections.
@@ -67,7 +67,7 @@ get guided there on a live 2D map.
 
 Every user picks their **school** at login and lands in that school's own space.
 New users verify their email with a 6 to 10 digit code and a one-click link sent
-through EmailJS (Supabase Send Email Hook). Dashboard accounts follow the
+through Sendliberty (Supabase Send Email Hook). Dashboard accounts follow the
 hierarchy Founder, School, Faculty, HOD, class governor: each parent dashboard
 creates only accounts below it and hands over a one-time temporary password that
 must be changed at first login. Dashboard roles can change their password from
@@ -151,7 +151,7 @@ accounts for every role. The founder supplies the building names, photos and
 information. Demo accounts are deleted before launch.
 
 **Future versions:** Faculty-managed departments, floor-plan indoor maps,
-offline campus paths, email notifications (EmailJS limits), and payments.
+offline campus paths, email notifications (Sendliberty limits), and payments.
 
 ## Tech stack
 
@@ -163,7 +163,7 @@ offline campus paths, email notifications (EmailJS limits), and payments.
 | Backend             | Node.js + Express                                                                                                                  |
 | Database            | PostgreSQL with Drizzle ORM for the app; Supabase PostgreSQL for the separate waitlist database                                    |
 | Auth                | Supabase Auth for students and all admin roles; Next.js route handlers own business rules and scope checks until Express is set up |
-| Email               | EmailJS (free plan for now; auth emails via Supabase Send Email Hook and newsletter template)                                      |
+| Email               | Sendliberty (via Supabase Send Email Hook and newsletter)                                                                                |
 | Images              | Cloudinary                                                                                                                         |
 | AI assistant        | Gemini API, free tier to start (graduation advice, customer service, onboarding)                                                   |
 | Maps and routing    | OpenStreetMap tiles (Leaflet) with OSRM or OpenRouteService walking routes (2D only)                                               |
@@ -295,20 +295,16 @@ SUPABASE_SECRET_KEY=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 FOUNDER_EMAIL=
-EMAILJS_SERVICE_ID=
-EMAILJS_TEMPLATE_ID=
-EMAILJS_NEWSLETTER_TEMPLATE_ID=
-EMAILJS_PUBLIC_KEY=
-EMAILJS_PRIVATE_KEY=
+SL_API_KEY=
+SL_FROM_EMAIL=
 SEND_EMAIL_HOOK_SECRET=
 ```
 
 The base OpenStreetMap tiles need no key. Set `NEXT_PUBLIC_OSM_TILE_URL` only
 when you move to a tile provider or self-host. The routing key
 (`OPENROUTE_SERVICE_API_KEY`) stays server-side. Restrict any tile-provider key
-to the Catlas domains. EmailJS uses `EMAILJS_TEMPLATE_ID` for auth emails and
-`EMAILJS_NEWSLETTER_TEMPLATE_ID` for newsletter confirmation and founder sends;
-custom sender-domain, SPF, DKIM and DMARC work is deferred.
+to the Catlas domains. Sendliberty uses `SL_API_KEY` for auth emails and
+newsletter sends; custom sender-domain, SPF, DKIM and DMARC work is deferred.
 
 ## Security
 

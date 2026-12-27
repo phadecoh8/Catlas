@@ -141,60 +141,60 @@ export function SignupForm() {
         {step === 1 ? (
           <>
             <div className="grid grid-cols-2 gap-md">
-          <label
-            className={authFieldWrapperClass}
-            htmlFor="signup-first-name"
-          >
-            <span className={authFieldLabelClass}>
-              First name
-            </span>
-            <input
-              autoComplete="given-name"
-              className={authInputClass}
-              id="signup-first-name"
-              onChange={(event) => setFirstName(event.target.value)}
-              placeholder="First name"
-              required
-              value={firstName}
-            />
-          </label>
-          <label
-            className={authFieldWrapperClass}
-            htmlFor="signup-surname"
-          >
-            <span className={authFieldLabelClass}>
-              Surname
-            </span>
-            <input
-              autoComplete="family-name"
-              className={authInputClass}
-              id="signup-surname"
-              onChange={(event) => setSurname(event.target.value)}
-              placeholder="Surname"
-              required
-              value={surname}
-            />
-          </label>
+              <label
+                className={authFieldWrapperClass}
+                htmlFor="signup-first-name"
+              >
+                <span className={authFieldLabelClass}>
+                  First name
+                </span>
+                <input
+                  autoComplete="given-name"
+                  className={authInputClass}
+                  id="signup-first-name"
+                  onChange={(event) => setFirstName(event.target.value)}
+                  placeholder="First name"
+                  required
+                  value={firstName}
+                />
+              </label>
+              <label
+                className={authFieldWrapperClass}
+                htmlFor="signup-surname"
+              >
+                <span className={authFieldLabelClass}>
+                  Surname
+                </span>
+                <input
+                  autoComplete="family-name"
+                  className={authInputClass}
+                  id="signup-surname"
+                  onChange={(event) => setSurname(event.target.value)}
+                  placeholder="Surname"
+                  required
+                  value={surname}
+                />
+              </label>
             </div>
 
-        <label
-          className={authFieldWrapperClass}
-          htmlFor="signup-phone"
-        >
-          <span className={authFieldLabelClass}>
-            Phone number
-          </span>
-          <input
-            autoComplete="tel"
-            className={authInputClass}
-            id="signup-phone"
-            onChange={(event) => setPhone(event.target.value)}
-            placeholder="Phone number"
-            required
-            type="tel"
-            value={phone}
-          />
-        </label>
+            <label
+              className={authFieldWrapperClass}
+              htmlFor="signup-phone"
+            >
+              <span className={authFieldLabelClass}>
+                Phone number
+              </span>
+              <input
+                autoComplete="tel"
+                className={authInputClass}
+                id="signup-phone"
+                onChange={(event) => setPhone(event.target.value)}
+                placeholder="Phone number"
+                required
+                type="tel"
+                value={phone}
+              />
+            </label>
 
             <EmailField
               autoComplete="email"

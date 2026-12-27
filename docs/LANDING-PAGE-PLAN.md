@@ -26,8 +26,8 @@ later.
 2. The waitlist and newsletter forms work end to end, and the consent checkboxes
    are required.
 3. Social links are filled in (or the icons are hidden).
-4. Newsletter: set `EMAILJS_NEWSLETTER_TEMPLATE_ID` with the landing template
-   variables. Custom-domain, SPF, DKIM and DMARC sender work is deferred.
+4. Newsletter: set `SL_API_KEY` and `SL_FROM_EMAIL`. Custom-domain, SPF, DKIM
+   and DMARC sender work is deferred.
 5. CI is green, and no secrets or real personal data are in the repository.
 
 ## What gets built
@@ -68,7 +68,7 @@ the landing waitlist and newsletter are served by Next.js route handlers backed
 by Supabase. The planned Express newsletter module and email helpers remain
 unwired. The landing newsletter uses `apps/web/src/app/api/newsletter/route.ts`,
 `confirm/route.ts`, `unsubscribe/route.ts`, `apps/web/src/lib/newsletter/` and
-`EMAILJS_NEWSLETTER_TEMPLATE_ID`.
+`SL_API_KEY` and `SL_FROM_EMAIL`.
 
 Waitlist entries are stored in a separate Supabase project. The landing page
 posts to `apps/web/src/app/api/waitlist/route.ts`; the founder dashboard reads
@@ -103,7 +103,7 @@ Founder dashboard to confirmed subscribers.
    loops smoothly and does not load a map library or map tiles.
 6. **Landing form routes.** Wire the waitlist and newsletter to Next.js route
    handlers backed by Supabase. Validate every input with Zod. Newsletter:
-   double opt-in with a confirmation email through EmailJS, an unsubscribe link
+   double opt-in with a confirmation email through Sendliberty, an unsubscribe link
    in every email, and pending signups deleted after 7 days.
 7. **Connect the waitlist.** The dialog posts to the Next.js route, which
    validates required consent, a honeypot field and minimum fill time before
@@ -120,7 +120,7 @@ Founder dashboard to confirmed subscribers.
 10. **Deploy.** Create a Supabase project for the waitlist and run
     `apps/web/supabase/schema.sql`. Deploy `web` (root `apps/web`) with the
     `apps/web/.env.example` values. The Express `api` deployment waits for the
-    API build. Add the newsletter EmailJS template ID when ready. Smoke test
+    API build. Add the Sendliberty credentials when ready. Smoke test
     with fake data. Share the link only when the blockers above are cleared.
 
 ## Environment variables for this phase
@@ -129,9 +129,8 @@ Founder dashboard to confirmed subscribers.
   deferred; not active for the landing page)
 - **web (`apps/web`):** `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
-  `FOUNDER_EMAIL`, and the EmailJS variables (`EMAILJS_SERVICE_ID`,
-  `EMAILJS_TEMPLATE_ID`, `EMAILJS_NEWSLETTER_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`,
-  `EMAILJS_PRIVATE_KEY`, `SEND_EMAIL_HOOK_SECRET`) plus `SITE_URL` once auth and
+  `FOUNDER_EMAIL`, `SL_API_KEY`, `SL_FROM_EMAIL`, and `SEND_EMAIL_HOOK_SECRET`
+   plus `SITE_URL` once auth and
   newsletter emails are configured (legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` and
   `SUPABASE_SERVICE_ROLE_KEY` are supported as fallbacks).
 

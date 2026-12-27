@@ -33,6 +33,9 @@ import {
   ThemeToggle,
 } from '@/components/layout/theme-toggle';
 import {
+  ImageWithSkeleton,
+} from '@/components/ui/image-with-skeleton';
+import {
   placeIconFor,
 } from '@/components/location/place-icon';
 import {
@@ -113,27 +116,27 @@ const sectionTitleClass = 'text-base font-bold text-[var(--color-text)]';
 
 function GuestHeader() {
   return (
-    <header className="flex items-center justify-between gap-md border-b border-[var(--color-border)] bg-[var(--color-bg)] px-lg py-md">
+    <header className="guest-header flex items-center justify-between gap-md border-b border-[var(--color-border)] bg-[var(--color-bg)] px-lg py-md">
       <Link
         aria-label="Catlas home"
-        className="inline-flex items-center gap-sm text-xl font-bold text-[var(--color-text)]"
+        className="guest-header-brand inline-flex items-center gap-sm text-xl font-bold text-[var(--color-text)]"
         href="/"
       >
         <span className="block size-5xl shrink-0 overflow-hidden rounded-lg">
           <CatlasLogo />
         </span>
-        <span>Catlas</span>
+        <span className="guest-brand-name">Catlas</span>
       </Link>
       <nav
         aria-label="Guest navigation"
         className="flex items-center gap-sm"
       >
-        <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-md py-2xs text-tiny font-semibold uppercase tracking-caps text-[var(--color-muted)]">
+        <span className="guest-status rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-md py-2xs text-tiny font-semibold uppercase tracking-caps text-[var(--color-muted)]">
           Guest
         </span>
         <ThemeToggle />
         <Link
-          className="inline-flex min-h-5xl items-center rounded-full border border-[var(--color-border)] bg-[var(--color-primary)] px-md text-tiny font-bold text-white transition hover:bg-[var(--color-primary-hover)]"
+          className="inline-flex min-h-5xl items-center whitespace-nowrap rounded-full border border-[var(--color-border)] bg-[var(--color-primary)] px-sm text-tiny font-bold text-white transition hover:bg-[var(--color-primary-hover)] sm:px-md"
           href="/login"
         >
           Sign in
@@ -158,9 +161,10 @@ function GuestPlaceDetails({
       className={cardClass}
     >
       {place.photoUrl && !lowData ? (
-        <img
+        <ImageWithSkeleton
           alt={`Photo of ${place.name}`}
-          className="h-8xl w-full rounded-xl object-cover"
+          className="h-8xl w-full rounded-xl"
+          loading="eager"
           src={place.photoUrl}
         />
       ) : null}
@@ -218,9 +222,13 @@ const placeToneClass: Record<string, string> = {
 
 function GuestPlaceRow({
   place,
+  lowData,
+  selected,
   onOpen,
 }: {
   place: StudentPlace;
+  lowData: boolean;
+  selected: boolean;
   onOpen: () => void;
 }) {
   const {
@@ -232,20 +240,29 @@ function GuestPlaceRow({
 
   return (
     <button
-      className="flex w-full items-center gap-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-md py-md text-left transition hover:border-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+      aria-pressed={selected}
+      className={`flex w-full items-center gap-md rounded-2xl border bg-[var(--color-surface)] px-md py-md text-left transition hover:border-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${selected ? 'border-[var(--color-primary)]' : 'border-[var(--color-border)]'}`}
       onClick={onOpen}
       type="button"
     >
-      <span
-        className={`grid size-5xl shrink-0 place-items-center rounded-xl text-white ${
-          placeToneClass[tone] ?? placeToneClass.blue
-        }`}
-      >
-        <Icon
-          aria-hidden="true"
-          className="size-xl"
+      {place.photoUrl && !lowData ? (
+        <ImageWithSkeleton
+          alt=""
+          className="size-5xl shrink-0 rounded-xl"
+          src={place.photoUrl}
         />
-      </span>
+      ) : (
+        <span
+          className={`grid size-5xl shrink-0 place-items-center rounded-xl text-white ${
+            placeToneClass[tone] ?? placeToneClass.blue
+          }`}
+        >
+          <Icon
+            aria-hidden="true"
+            className="size-xl"
+          />
+        </span>
+      )}
       <span className="grid min-w-0 flex-1 gap-3xs">
         <span className="truncate text-sm font-bold text-[var(--color-text)]">
           {place.name}
@@ -416,11 +433,11 @@ export function GuestPage({
   }
 
   return (
-    <div className="min-h-svh bg-[var(--color-bg)] text-[var(--color-text)]">
+    <div className="guest-page min-h-svh bg-[var(--color-bg)] text-[var(--color-text)]">
       <GuestHeader />
-      <main className="mx-auto grid w-full max-w-3xl gap-2xl px-lg pb-4xl pt-2xl sm:px-2xl">
+      <main className="guest-page-main">
         <div className="grid gap-xs">
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)] sm:text-3xl">
+          <h1 className="guest-page-title text-2xl font-bold tracking-tight text-[var(--color-text)] sm:text-3xl">
             {schoolId
               ? 'Explore campus as a guest'
               : 'Choose a school to continue'}
@@ -434,7 +451,7 @@ export function GuestPage({
 
         <section
           aria-label="Guest school"
-          className={cardClass}
+          className={`${cardClass} guest-school-picker`}
         >
           <AuthSelectField
             disabled={schoolsStatus === 'loading'}
@@ -558,159 +575,170 @@ export function GuestPage({
             ) : null}
 
             {status === 'ready' && places.length > 0 ? (
-              <>
-                {!trimmedQuery && recent.length > 0 ? (
-                  <section
-                    aria-labelledby="guest-recent-heading"
-                    className="grid gap-sm"
-                  >
-                    <div className={sectionHeadingRowClass}>
-                      <h2
-                        className={sectionTitleClass}
-                        id="guest-recent-heading"
-                      >
-                        Recent searches
-                      </h2>
-                      <button
-                        className="text-xs font-semibold text-[var(--color-primary)] transition hover:text-[var(--color-primary-hover)]"
-                        onClick={handleClearRecent}
-                        type="button"
-                      >
-                        Clear
-                      </button>
-                    </div>
-                    <div className="flex flex-wrap gap-sm">
-                      {recent.map((term) => {
-                        return (
-                          <button
-                            className="inline-flex items-center gap-xs rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-md py-xs text-xs text-[var(--color-text)] transition hover:border-[var(--color-primary)]"
-                            key={term}
-                            onClick={() => handleSelectRecent(term)}
-                            type="button"
-                          >
-                            <Clock3
-                              aria-hidden="true"
-                              className="size-md text-[var(--color-muted)]"
-                            />
-                            <span>{term}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-                ) : null}
-
-                {pins.length > 0 ? (
-                  <section
-                    aria-labelledby="guest-map-heading"
-                    className="grid gap-md"
-                  >
-                    <div className={sectionHeadingRowClass}>
-                      <h2
-                        className={sectionTitleClass}
-                        id="guest-map-heading"
-                      >
-                        Visitor map
-                      </h2>
-                      <span className="text-tiny uppercase tracking-caps text-[var(--color-muted)]">
-                        Tap a pin to see details
-                      </span>
-                    </div>
-                    {!isClientReady ? (
-                      <div
-                        className="grid h-[clamp(340px,52svh,520px)] min-h-9xl place-items-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
-                        role="status"
-                      >
-                        <p className="text-sm text-[var(--color-muted)]">
-                          Loading map...
-                        </p>
-                      </div>
-                    ) : null}
-                    {isClientReady && !mapActive ? (
-                      <section className={cardClass}>
-                        <h2 className={sectionTitleClass}>
-                          Low data mode is on
-                        </h2>
-                        <p className={mutedTextClass}>
-                          Maps use more data, so the map only loads after you
-                          tap the button.
-                        </p>
-                        <button
-                          className={`${outlineButtonClass} w-full`}
-                          onClick={() => setMapUnlocked(true)}
-                          type="button"
-                        >
-                          LOAD MAP
-                        </button>
-                      </section>
-                    ) : null}
-                    {mapActive ? (
-                      <>
-                        <CampusMapView
-                          onSelectPin={setSelectedPlaceId}
-                          pins={pins}
-                          selectedPinId={selectedPlace?.id ?? null}
-                          userAccuracy={userAccuracy}
-                          userLocation={userLocation}
-                        />
-                        <CampusLocationStatus
-                          isWeak={geo.isWeak}
-                          onRetry={geo.retry}
-                          status={geo.status}
-                        />
-                      </>
-                    ) : null}
-                  </section>
-                ) : null}
-
-                {selectedPlace ? (
-                  <GuestPlaceDetails
-                    lowData={lowData}
-                    onClose={() => setSelectedPlaceId(null)}
-                    place={selectedPlace}
-                  />
-                ) : null}
-
+              <div className="guest-workspace grid gap-2xl lg:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)] lg:items-start">
                 <section
                   aria-labelledby="guest-places-heading"
-                  className="grid gap-md"
+                  className="guest-results order-1 grid content-start gap-lg lg:order-2"
                 >
-                  <div className={sectionHeadingRowClass}>
-                    <h2
-                      className={sectionTitleClass}
-                      id="guest-places-heading"
-                    >
-                      {trimmedQuery ? 'Results' : 'Visitor places'}
-                    </h2>
-                    <span className="text-tiny uppercase tracking-caps text-[var(--color-muted)]">
-                      {results.length}{' '}
-                      {results.length === 1 ? 'PLACE' : 'PLACES'}
-                    </span>
-                  </div>
-                  {results.length === 0 ? (
-                    <div className={cardClass}>
-                      <h3 className="text-base font-bold text-[var(--color-text)]">
-                        No visitor place found
-                      </h3>
-                      <p className={mutedTextClass}>
-                        Check the spelling or try another visitor place.
-                      </p>
-                    </div>
-                  ) : (
+                  {selectedPlace ? (
+                    <GuestPlaceDetails
+                      lowData={lowData}
+                      onClose={() => setSelectedPlaceId(null)}
+                      place={selectedPlace}
+                    />
+                  ) : null}
+                  {!trimmedQuery && recent.length > 0 ? (
                     <div className="grid gap-sm">
-                      {results.map((place) => {
-                        return (
-                          <GuestPlaceRow
-                            key={place.id}
-                            onOpen={() => handleOpenPlace(place)}
-                            place={place}
-                          />
-                        );
-                      })}
+                      <div className={sectionHeadingRowClass}>
+                        <h2
+                          className={sectionTitleClass}
+                          id="guest-recent-heading"
+                        >
+                          Recent searches
+                        </h2>
+                        <button
+                          className="text-xs font-semibold text-[var(--color-primary)] transition hover:text-[var(--color-primary-hover)]"
+                          onClick={handleClearRecent}
+                          type="button"
+                        >
+                          Clear
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-sm">
+                        {recent.map((term) => {
+                          return (
+                            <button
+                              className="inline-flex items-center gap-xs rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-md py-xs text-xs text-[var(--color-text)] transition hover:border-[var(--color-primary)]"
+                              key={term}
+                              onClick={() => handleSelectRecent(term)}
+                              type="button"
+                            >
+                              <Clock3
+                                aria-hidden="true"
+                                className="size-md text-[var(--color-muted)]"
+                              />
+                              <span>{term}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  )}
+                  ) : null}
+
+                  <div className="grid gap-md">
+                    <div className={sectionHeadingRowClass}>
+                      <h2
+                        className={sectionTitleClass}
+                        id="guest-places-heading"
+                      >
+                        {trimmedQuery ? 'Search results' : 'Visitor places'}
+                      </h2>
+                      <span className="text-tiny uppercase tracking-caps text-[var(--color-muted)]">
+                        {results.length}{' '}
+                        {results.length === 1 ? 'PLACE' : 'PLACES'}
+                      </span>
+                    </div>
+                    {results.length === 0 ? (
+                      <div className={cardClass}>
+                        <h3 className="text-base font-bold text-[var(--color-text)]">
+                          No visitor place found
+                        </h3>
+                        <p className={mutedTextClass}>
+                          Check the spelling or try another search.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="grid gap-sm">
+                        {results.map((place) => {
+                          return (
+                            <GuestPlaceRow
+                              key={place.id}
+                              lowData={lowData}
+                              onOpen={() => handleOpenPlace(place)}
+                              place={place}
+                              selected={place.id === selectedPlaceId}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 </section>
-              </>
+
+                <div className="guest-map-column order-2 grid gap-md lg:sticky lg:top-lg lg:order-1">
+                  {pins.length > 0 ? (
+                    <section
+                      aria-labelledby="guest-map-heading"
+                      className="grid gap-md"
+                    >
+                      <div className={sectionHeadingRowClass}>
+                        <h2
+                          className={sectionTitleClass}
+                          id="guest-map-heading"
+                        >
+                          Visitor map
+                        </h2>
+                        <span className="text-tiny text-[var(--color-muted)]">
+                          Select a pin for details
+                        </span>
+                      </div>
+                      {!isClientReady ? (
+                        <div
+                          className="grid h-[clamp(340px,52svh,520px)] min-h-9xl place-items-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
+                          role="status"
+                        >
+                          <p className="text-sm text-[var(--color-muted)]">
+                            Loading map...
+                          </p>
+                        </div>
+                      ) : null}
+                      {isClientReady && !mapActive ? (
+                        <section className={cardClass}>
+                          <h2 className={sectionTitleClass}>
+                            Low data mode is on
+                          </h2>
+                          <p className={mutedTextClass}>
+                            Load the map when you need it to save data.
+                          </p>
+                          <button
+                            className={`${outlineButtonClass} w-full`}
+                            onClick={() => setMapUnlocked(true)}
+                            type="button"
+                          >
+                            LOAD MAP
+                          </button>
+                        </section>
+                      ) : null}
+                      {mapActive ? (
+                        <>
+                          <CampusMapView
+                            onSelectPin={setSelectedPlaceId}
+                            pins={pins}
+                            selectedPinId={selectedPlace?.id ?? null}
+                            userAccuracy={userAccuracy}
+                            userLocation={userLocation}
+                          />
+                          <CampusLocationStatus
+                            isWeak={geo.isWeak}
+                            onRetry={geo.retry}
+                            status={geo.status}
+                          />
+                        </>
+                      ) : null}
+                    </section>
+                  ) : (
+                    <section className={cardClass}>
+                      <h2 className={sectionTitleClass}>
+                        Map locations are not ready
+                      </h2>
+                      <p className={mutedTextClass}>
+                        These visitor places do not have map coordinates yet.
+                        You can still browse the list.
+                      </p>
+                    </section>
+                  )}
+                </div>
+              </div>
             ) : null}
           </>
         ) : null}

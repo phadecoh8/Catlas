@@ -241,7 +241,12 @@ export function RoleAdminShell({
   const config = ROLE_CONFIG[role];
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] md:flex">
+    <div
+      className={
+        'role-admin-shell min-h-screen bg-[var(--color-bg)] '
+        + 'text-[var(--color-text)] md:flex'
+      }
+    >
       <header className="flex items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 md:hidden">
         <button
           aria-controls="role-admin-sidebar"
@@ -267,14 +272,14 @@ export function RoleAdminShell({
       {isSidebarOpen && (
         <button
           aria-label="Close navigation menu"
-          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+          className="admin-mobile-backdrop fixed inset-0 z-30 bg-black/50 md:hidden"
           onClick={() => setIsSidebarOpen(false)}
           type="button"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-72 border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-transform duration-200 md:static md:min-h-screen md:w-64 md:shrink-0 md:translate-x-0 md:p-5 ${
+        className={`admin-mobile-sidebar fixed inset-y-0 left-0 z-40 w-72 border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-transform duration-200 md:static md:min-h-screen md:w-64 md:shrink-0 md:translate-x-0 md:p-5 ${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         id="role-admin-sidebar"
@@ -318,7 +323,9 @@ export function RoleAdminShell({
         </nav>
       </aside>
 
-      <div className="min-w-0 flex-1 px-5 py-8 sm:px-8">{children}</div>
+      <div className="role-admin-content min-w-0 flex-1 px-5 py-8 sm:px-8">
+        {children}
+      </div>
     </div>
   );
 }
@@ -348,7 +355,7 @@ export function RoleAdminPageLayout({
 
   return (
     <RoleAdminShell role={role}>
-      <div className="mx-auto max-w-6xl">
+      <div className="role-admin-page-content mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-border)] pb-6">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-300">

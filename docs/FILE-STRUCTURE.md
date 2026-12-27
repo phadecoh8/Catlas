@@ -1032,7 +1032,7 @@ Notes:
   `reset-password-form.tsx`, and the `/api/auth/reset-password` route.
   `/api/auth/account` and `/api/auth/password` handle account updates and
   password changes. `/api/auth/email-hook` handles both `signup` and `recovery`
-  through the same EmailJS template. `/map` loads its places on the server and
+  through Sendliberty. `/map` loads its places on the server and
   keeps the student app shell.
 - `apps/web/supabase/schema.sql` creates the separate Supabase tables for
   waitlist entries, school choices, auth profiles, enrollment review,
@@ -1082,5 +1082,5 @@ Notes:
   `apps/web/supabase/event-banners-locations-migration.sql`,
   `apps/web/supabase/role-hierarchy-enrollment-migration.sql` and
   `apps/web/supabase/newsletter-migration.sql`. Auth email setup is documented
-  in `docs/EMAIL.md`; the local EmailJS HTML template lives in the ignored
+  in `docs/EMAIL.md`; the local email HTML template logic lives in the ignored
   `apps/web/email-templates/` folder.

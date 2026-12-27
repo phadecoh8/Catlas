@@ -13,9 +13,9 @@ Next.js frontend (Vercel)  <-- Supabase session cookie (httpOnly)
     |                           |
     |                           +--> Supabase Auth, profiles, enrollment,
     |                           |    waitlist and newsletter (separate project)
-    |                           |    Send Email Hook + newsletter EmailJS
+    |                           |    Send Email Hook + newsletter Sendliberty
     |                           v
-    |                           /api/auth/email-hook --> EmailJS
+    |                           /api/auth/email-hook --> Sendliberty
     |
     | server calls with access token
     v
@@ -57,9 +57,9 @@ navigate page only, with the OSM attribution kept visible.
   profile reads and updates. `@supabase/ssr` stores session cookies and
   refreshes them in the Next.js proxy. Supabase's Send Email Hook calls
   `/api/auth/email-hook`, which verifies the hook signature and sends auth
-  verification and recovery emails through EmailJS using server-only keys. The
-  newsletter routes use the same Supabase project and a separate EmailJS
-  template (`EMAILJS_NEWSLETTER_TEMPLATE_ID`) for double opt-in confirmations
+  verification and recovery emails through Sendliberty using server-only keys. The
+  newsletter routes use the same Supabase project and a separate Sendliberty
+  template for double opt-in confirmations
   and founder sends. Next.js reads waitlist entries with server-side `fetch` and
   a server-only Supabase secret key. Legacy anon and service-role keys are
   supported as fallbacks. The project also holds the interim buildings,
@@ -134,7 +134,7 @@ Summarised from `docs/PRODUCT.md` (Login and session flow): Supabase Auth
 verifies email addresses, manages passwords and rotates refresh tokens for
 students and dashboard accounts. It sends signup and recovery emails through the
 Send Email Hook route, which delivers a 6 to 10 digit code and one-click link
-with EmailJS. The signup link opens `/verify-email` with the code filled in and
+with Sendliberty. The signup link opens `/verify-email` with the code filled in and
 verifies automatically, then sends accepted students to `/home`; typing the code
 on the page does the same. Pending or declined students are held at
 `/enrollment-status`. Student signups are auto-accepted when their details match

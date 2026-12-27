@@ -29,9 +29,11 @@ text. The user must change it at first login. Every admin role can change their
 password from their account page and use the forgot-password flow from the admin
 login page.
 
-**Guest access is deferred for now.** The visitor-accessible flag stays on
-locations so the School dashboard keeps that data ready, and the login page does
-not offer guest entry. Guest access returns in a future version.
+**Guest access** is available from the public `/guest` page without an account.
+Guests can search and view only locations marked visitor-accessible. The School
+dashboard manages this flag when adding or editing locations; each school
+chooses which of its places guests can see. If a school has not marked any
+locations visitor-accessible, the guest page shows an empty state.
 
 **Students**
 
@@ -56,10 +58,10 @@ not offer guest entry. Guest access returns in a future version.
 **Supabase Auth** verifies email addresses and manages passwords and refresh
 sessions for students and dashboard accounts. The `profiles` table holds each
 account's role and campus scope, plus `must_change_password` for the forced
-first-login password change. EmailJS delivers auth emails through a server-side
-Send Email Hook: the hook route sends a 6 to 10 digit verification or password
-recovery code and one-click link to the account address. Password changed
-notices and notification emails are deferred future work.
+first-login password change. Sendliberty delivers auth emails through a
+server-side Send Email Hook: the hook route sends a 6 to 10 digit verification
+or password recovery code and one-click link to the account address. Password
+changed notices and notification emails are deferred future work.
 
 **Notifications** are in-app only for now. The student notification feed
 combines new and updated announcements, events, class updates and assignments
@@ -71,8 +73,8 @@ read, and the header unread badge updates as soon as a notification is opened,
 marked read or cleared. Clearing notifications durably hides the current feed
 for that student without marking it read, so new or edited content appears
 later. Visiting the notifications page does not clear the badge. Email
-notifications through EmailJS are deferred future work; when added, keep email
-volume sensible (batch or digest where possible).
+notifications through Sendliberty are deferred future work; when added, keep
+email volume sensible (batch or digest where possible).
 
 **Login and session flow (decided)**
 
@@ -92,10 +94,10 @@ level scope; Express will take over when it is set up.
    status of `accepted` when the details match a student-list entry for the
    school, otherwise `pending`; user metadata cannot assign an admin role.
 3. Supabase calls its Send Email Hook (`/api/auth/email-hook`), which sends the
-   verification email through EmailJS to the signup address. The email carries a
-   verification code and a one-click link. Opening the link fills the code on
-   `/verify-email` and verifies automatically; the student can also type the
-   code. Accepted students go straight to `/home`.
+   verification email through Sendliberty to the signup address. The email
+   carries a verification code and a one-click link. Opening the link fills the
+   code on `/verify-email` and verifies automatically; the student can also type
+   the code. Accepted students go straight to `/home`.
 4. After verification or sign-in, accepted students land on the student home
    page. Pending or declined students are sent to `/enrollment-status` until the
    School reviews their record.
@@ -197,7 +199,7 @@ layout.
   about the product. The same text feeds the Catlas AI assistant (see the Catlas
   AI assistant section).
 - **Newsletter:** a signup box in the landing footer where people subscribe with
-  their email to get updates. It uses double opt-in through EmailJS and
+  their email to get updates. It uses double opt-in through Sendliberty and
   Supabase: a confirmation email is sent and the address is added only after the
   link is clicked. Every newsletter email has an unsubscribe link. The founder
   writes and sends newsletters to confirmed subscribers from the Founder
@@ -258,7 +260,7 @@ layout.
   accessible label.
 - **Forgot and reset password:** `/forgot-password` accepts an email address and
   always shows the same generic confirmation, so it never reveals whether an
-  account exists. The existing EmailJS template sends a code and a
+  account exists. The auth email sends a code and a
   `/reset-password?email=...&code=...` link. Opening the link verifies the
   recovery code automatically, then asks for a new password of at least 12
   characters. The authenticated reset route updates the password, clears
@@ -281,10 +283,7 @@ layout.
 - **Near me:** the home shortcut opens nearby search. It uses the user's
   location to find and show nearby campus buildings, ordered by distance. Ask
   for location permission when needed and explain when location is unavailable.
-- **Footer tabs:** Home, Search, Classroom, Settings, Catline.
-- **Catline:** the AI assistant page, opened from the final paw-print footer
-  tab. It answers questions about Catlas and helps users learn the app. Gemini
-  is not connected yet.
+- **Footer tabs:** Home, Search, Classroom and Settings.
 - **Search:** search box plus filter chips for general categories (most
   bookmarked, mini mart, and so on), styled like Spotify's search page. For a
   misspelled query, show similar results (fuzzy match with `pg_trgm`). If
@@ -375,9 +374,10 @@ layout.
 - **Extras:** bookmarks, campus events, class reminders, and Light (Sepia) and
   Dark (Midnight) themes.
 
-## Catlas AI assistant
+## Future Catlas AI assistant (Catline)
 
-One assistant, powered by the Gemini API (free tier to start), with four jobs:
+Catline is deferred to a future update. When work on it begins, one assistant,
+powered by the Gemini API (free tier to start), is planned for four jobs:
 
 1. **Graduation advice** for the admin side (see Academic session).
 2. **Customer service:** answer questions about Catlas and common problems.
@@ -397,8 +397,8 @@ Rules:
   when the free tier is unavailable.
 - Treat everything users type as untrusted (prompt injection). Chats stay on the
   user's device (browser storage only) and are never sent to the server.
-- Catline is opened from its own footer tab. The assistant page does not send
-  messages until the Gemini service is connected.
+- Catline will have its own footer tab. The assistant page must not send
+  messages until the Gemini service and the privacy safeguards are ready.
 
 ## Routing, navigation and indoor mapping
 
@@ -499,13 +499,17 @@ Electrical, Systems Engineering) come later. Keep the data model general.
 
 ## Future versions
 
-- **Guest access:** public visitor page with a visitor-only map and search of
-  locations marked visitor-accessible, with no account.
-- **Email notifications and account emails (EmailJS):** send notification
+- **Catline AI assistant:** answer Catlas questions, help with customer service
+  and onboarding, and provide graduation advice. This work is deferred until the
+  core app is further along.
+- **School contributions:** add a contribution page to the website where other
+  schools can add themselves to the Catlas school list and take care of the
+  setup work for their school. Plan the contribution flow later.
+- **Email notifications and account emails (Sendliberty):** send notification
   digests and deadline reminders by email, and add password reset and password
   changed notices. In-app notifications and reminders work now; email delivery
-  is deferred because of the EmailJS free-tier 200-request limit and until the
-  EmailJS templates are ready.
+  is deferred because of the Sendliberty free-tier limits and until the email
+  content and scheduling are ready.
 - **Faculty dashboard:** add and edit departments in the faculty.
 - Floor-plan indoor maps (if schools supply plans).
 - Catlas's own campus path data for fully offline routes.

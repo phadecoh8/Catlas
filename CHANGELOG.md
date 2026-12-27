@@ -22,8 +22,8 @@ Changelog, and versions follow Semantic Versioning.
   `/enrollment-status`
 - Newsletter: footer signup with double opt-in, Supabase
   `newsletter_subscribers`, confirmation and unsubscribe result pages, founder
-  subscriber list and composer, Cloudinary newsletter covers and EmailJS
-  newsletter template delivery with per-subscriber unsubscribe links
+  subscriber list and composer, Cloudinary newsletter covers and Sendliberty
+  delivery with per-subscriber unsubscribe links
 - Privacy policy and terms of service content on the marketing and Settings
   routes
 - Supabase migrations `role-hierarchy-enrollment-migration.sql` and
@@ -150,7 +150,7 @@ Changelog, and versions follow Semantic Versioning.
 
 ### Decided
 
-- Stack: Next.js, Express, PostgreSQL with Drizzle, Supabase Auth, EmailJS,
+- Stack: Next.js, Express, PostgreSQL with Drizzle, Supabase Auth, Sendliberty,
   Cloudinary, OpenStreetMap (Leaflet, 2D)
 - First hosting on Vercel, moving up later
 - Licence: Catlas Parent-Project Attribution License 1.0, which allows forks and

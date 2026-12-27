@@ -86,7 +86,12 @@ export function FounderAdminShell({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] md:flex">
+    <div
+      className={
+        'founder-admin-shell min-h-screen bg-[var(--color-bg)] '
+        + 'text-[var(--color-text)] md:flex'
+      }
+    >
       <header className="flex items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 md:hidden">
         <button
           aria-controls="founder-sidebar"
@@ -112,14 +117,14 @@ export function FounderAdminShell({
       {isSidebarOpen && (
         <button
           aria-label="Close navigation menu"
-          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+          className="admin-mobile-backdrop fixed inset-0 z-30 bg-black/50 md:hidden"
           onClick={() => setIsSidebarOpen(false)}
           type="button"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-72 border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-transform duration-200 md:static md:min-h-screen md:w-64 md:shrink-0 md:translate-x-0 md:p-5 ${
+        className={`admin-mobile-sidebar fixed inset-y-0 left-0 z-40 w-72 border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-transform duration-200 md:static md:min-h-screen md:w-64 md:shrink-0 md:translate-x-0 md:p-5 ${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         id="founder-sidebar"
@@ -175,7 +180,9 @@ export function FounderAdminShell({
         </nav>
       </aside>
 
-      <div className="min-w-0 flex-1 px-5 py-8 sm:px-8">{children}</div>
+      <div className="founder-admin-content min-w-0 flex-1 px-5 py-8 sm:px-8">
+        {children}
+      </div>
     </div>
   );
 }

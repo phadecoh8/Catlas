@@ -7,35 +7,12 @@ import {
   parseEmailHookPayload,
   verifyHookSignature,
 } from '@/lib/auth/email-hook';
+import {
+  getSendLibertyConfig,
+  sendSendLibertyEmail,
+} from '@/lib/email/send-liberty';
 
 export const dynamic = 'force-dynamic';
-
-const EMAILJS_ENDPOINT = 'https://api.emailjs.com/api/v1.0/email/send';
-
-type EmailJsConfig = {
-  serviceId: string;
-  templateId: string;
-  publicKey: string;
-  privateKey: string;
-};
-
-function getEmailJsConfig(): EmailJsConfig | null {
-  const serviceId = process.env.EMAILJS_SERVICE_ID?.trim();
-  const templateId = process.env.EMAILJS_TEMPLATE_ID?.trim();
-  const publicKey = process.env.EMAILJS_PUBLIC_KEY?.trim();
-  const privateKey = process.env.EMAILJS_PRIVATE_KEY?.trim();
-
-  if (!serviceId || !templateId || !publicKey || !privateKey) {
-    return null;
-  }
-
-  return {
-    serviceId,
-    templateId,
-    publicKey,
-    privateKey,
-  };
-}
 
 function hookError(
   status: number,
@@ -55,8 +32,30 @@ function hookError(
   );
 }
 
+function buildAuthEmailHtml(
+  action: 'signup' | 'recovery',
+  code: string,
+  verifyLink: string,
+): string {
+  const actionWord = action === 'recovery'
+    ? 'password reset code'
+    : 'verification code';
+
+  return `
+<!DOCTYPE html>
+<html>
+  <body style="font-family: sans-serif; line-height: 1.6; color: #111;">
+    <p>Your Catlas ${actionWord} is <strong>${code}</strong>.</p>
+    <p>Or use this one-click link:</p>
+    <p><a href="${verifyLink}">${verifyLink}</a></p>
+    <p>If you did not request this, you can ignore this email.</p>
+  </body>
+</html>
+`.trim();
+}
+
 export async function POST(request: Request) {
-  const config = getEmailJsConfig();
+  const config = getSendLibertyConfig();
   const hookSecret = process.env.SEND_EMAIL_HOOK_SECRET?.trim();
 
   if (!config || !hookSecret) {
@@ -130,30 +129,22 @@ export async function POST(request: Request) {
     ? 'The password reset email could not be sent.'
     : 'The verification email could not be sent.';
 
-  let emailResponse: Response;
+  const html = buildAuthEmailHtml(action, emailData.token, actionLink);
+  const subject = action === 'recovery'
+    ? 'Your Catlas password reset code'
+    : 'Your Catlas verification code';
+
+  let sendOk: boolean;
 
   try {
-    emailResponse = await fetch(EMAILJS_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        service_id: config.serviceId,
-        template_id: config.templateId,
-        user_id: config.publicKey,
-        accessToken: config.privateKey,
-        template_params: {
-          to_email: user.email,
-          code: emailData.token,
-          verify_link: actionLink,
-        },
-      }),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(12_000),
+    sendOk = await sendSendLibertyEmail(config, {
+      to: user.email,
+      subject,
+      html,
+      text: `Your Catlas ${action === 'recovery' ? 'password reset' : 'verification'} code is ${emailData.token}. Use this link: ${actionLink}`,
     });
   } catch {
-    console.error('EmailJS auth email failed', {
+    console.error('Sendliberty auth email failed', {
       action,
       reason: 'network_error',
     });
@@ -165,20 +156,10 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!emailResponse.ok) {
-    const rawDetail = await emailResponse.text()
-      .catch(() => '');
-    const detail = rawDetail
-      .split(user.email)
-      .join('[redacted]')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 300);
-
-    console.error('EmailJS auth email failed', {
-      status: emailResponse.status,
+  if (!sendOk) {
+    console.error('Sendliberty auth email failed', {
       action,
-      detail,
+      reason: 'send_failed',
     });
 
     return hookError(

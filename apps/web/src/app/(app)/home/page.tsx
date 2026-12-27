@@ -18,6 +18,9 @@ import {
   HomeLocationLine,
 } from '@/components/home/home-location-line';
 import {
+  HomeImagePreloader,
+} from '@/components/home/home-image-preloader';
+import {
   getSession,
 } from '@/lib/auth/session';
 import {
@@ -128,6 +131,7 @@ export default async function HomePage() {
   return (
     <StudentPageFrame route="home">
       <main className="app-screen home-screen">
+        <HomeImagePreloader />
         <header className="home-hero">
           <div className="home-hero-copy">
             <p>{greeting}, {firstName}</p>

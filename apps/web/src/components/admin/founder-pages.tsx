@@ -310,7 +310,10 @@ export function FounderOverview({
       subtitle="Platform-wide activity and items that need your attention."
       title="Dashboard"
     >
-      <section aria-label="Platform totals" className="mt-8">
+      <section
+        aria-label="Platform totals"
+        className="founder-metrics mt-8"
+      >
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {metrics.map(({
             label, value, note, Icon,

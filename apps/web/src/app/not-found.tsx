@@ -5,7 +5,7 @@ import {
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-6 text-center text-[var(--color-text)]">
+    <main className="not-found-page">
       <CryingCat
         size={140}
         variant="searching"
@@ -14,12 +14,11 @@ export default function NotFound() {
       <h1 className="font-[var(--font-heading)] text-3xl font-bold">
         Page not found
       </h1>
-      <p className="max-w-sm text-[var(--color-muted)]">
-        The cat looked everywhere, but it could not find the page you
-        requested.
+      <p className="not-found-description">
+        We could not find that page. Check the address or return to Home.
       </p>
       <Link
-        className="rounded-md bg-[var(--color-primary)] px-5 py-3 font-bold text-white hover:bg-[var(--color-primary-hover)]"
+        className="not-found-action"
         href="/home"
       >
         Go to home

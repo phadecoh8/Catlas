@@ -110,7 +110,7 @@ export function PrivacyPolicyContent() {
         <p>
           We use trusted service providers to run Catlas, including Supabase
           (authentication and database), Vercel (hosting), Cloudinary (image
-          storage), EmailJS (email delivery), and OpenStreetMap, OSRM or
+          storage), Sendliberty (email delivery), and OpenStreetMap, OSRM or
           OpenRouteService (maps and walking routes). If an AI assistant
           feature is enabled, it may use a Google Gemini API service; personal
           data is not sent to the AI service. These providers process

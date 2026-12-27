@@ -43,7 +43,7 @@ export function AuthShell({
   titleId,
 }: AuthShellProps) {
   return (
-    <main className="min-h-svh overflow-hidden bg-auth-bg text-auth-text auth:grid auth:grid-cols-[47.6%_1fr]">
+    <main className="min-h-svh overflow-x-hidden bg-auth-bg text-auth-text auth:grid auth:grid-cols-[47.6%_1fr]">
       <aside
         aria-label="About Catlas"
         className="relative hidden min-h-svh overflow-hidden bg-auth-bg bg-cover bg-center auth:flex auth:bg-[url('/auth-campus.jpg')]"
@@ -146,7 +146,7 @@ export function AuthShell({
         </div>
 
         <div
-          className="mx-auto flex max-w-full min-w-0 flex-1 flex-col justify-center px-2xl py-4xl auth:px-5xl auth:py-8xl"
+          className="mx-auto flex max-w-full min-w-0 flex-1 flex-col justify-start px-2xl py-4xl auth:justify-center auth:px-5xl auth:py-8xl"
           style={{
             width: 'min(calc(100vw - 4rem), 28rem)',
           }}

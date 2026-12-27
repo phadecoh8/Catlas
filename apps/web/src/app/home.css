@@ -2945,6 +2945,19 @@
   line-height: 1.25rem;
 }
 
+.option-menu-trigger.option-menu-auth {
+  height: auto;
+  min-height: 2.75rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  white-space: normal;
+}
+
+.option-menu-trigger.option-menu-auth > span:first-child {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .form-field-validation-notice {
   display: flex;
   align-items: flex-start;
@@ -6705,6 +6718,8 @@
 .search-popular-image .image-with-skeleton {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .search-popular-save {
@@ -6766,6 +6781,8 @@
 .image-with-skeleton > img {
   width: 100%;
   height: 100%;
+  position: absolute;
+  inset: 0;
   display: block;
   object-fit: cover;
   opacity: 0;
@@ -6821,6 +6838,254 @@
 
 .app-navigation-drawer {
   z-index: 1099;
+  inset: 0 0 0 auto;
+  border-right: 0;
+  border-left: 1px solid var(--color-border);
+  box-shadow: -18px 0 55px rgb(0 0 0 / 20%);
+}
+
+.account-page {
+  width: min(100%, 760px);
+  display: grid;
+  gap: 16px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 32px);
+}
+
+.account-page .detail-page-title {
+  padding-bottom: 0;
+}
+
+.account-page-intro {
+  margin: -8px 0 4px 56px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.account-identity-card,
+.account-settings-card,
+.account-security-card,
+.account-exit-card {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+}
+
+.account-identity-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+}
+
+.account-identity-card .account-avatar-wrap {
+  flex: 0 0 76px;
+  width: 76px;
+  margin: 0;
+}
+
+.account-identity-card .account-avatar-large {
+  width: 76px;
+  height: 76px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface-raised, var(--color-bg));
+}
+
+.account-identity-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.account-identity-copy > span {
+  color: var(--color-primary);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+.account-identity-copy h2 {
+  overflow-wrap: anywhere;
+}
+
+.account-identity-copy p,
+.account-identity-copy small {
+  overflow-wrap: anywhere;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.account-identity-copy p {
+  margin: 0;
+}
+
+.account-settings-card,
+.account-exit-card {
+  padding: 20px;
+}
+
+.account-section-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.account-section-heading p,
+.account-security-copy p {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.account-settings-card .account-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.account-settings-card .account-field {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.account-settings-card .account-field h2 {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account-settings-card .account-field p {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  padding: 0 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+  overflow-wrap: anywhere;
+}
+
+.account-settings-card .account-save-button {
+  min-height: 46px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.account-security-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.account-security-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.account-security-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.account-security-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.account-security-copy h2 {
+  font-size: 15px;
+}
+
+.account-security-card .account-password-link {
+  width: auto;
+  min-height: 42px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding-inline: 14px;
+  font-size: 11px;
+  text-decoration: none;
+  text-transform: none;
+}
+
+.account-exit-card .account-signout-button {
+  width: 100%;
+  margin: 16px 0 10px;
+}
+
+.account-password-reset {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface);
+}
+
+.account-password-reset-copy {
+  display: grid;
+  gap: 7px;
+}
+
+.account-password-reset-copy p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.account-password-reset-copy span {
+  overflow-wrap: anywhere;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.account-password-reset .primary-action {
+  width: 100%;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+@media (max-width: 520px) {
+  .account-identity-card {
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .account-settings-card,
+  .account-exit-card {
+    padding: 16px;
+  }
+
+  .account-settings-card .account-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .account-security-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .account-security-copy {
+    flex-basis: calc(100% - 58px);
+  }
+
+  .account-security-card .account-password-link {
+    width: 100%;
+  }
 }
 
 /* Keep schedule details and route actions in one mobile column. */

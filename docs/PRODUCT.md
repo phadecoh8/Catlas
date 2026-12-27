@@ -25,9 +25,9 @@ Faculty creates HOD accounts, and HOD creates class governor accounts. Each
 creator enters the account details and scope in their dashboard and receives a
 one-time temporary password shown once, plus a matching profile row with its
 role and campus scope. The temporary password is never stored or logged in plain
-text. The user must change it at first login. Every admin role can change their
-password from their account page and use the forgot-password flow from the admin
-login page.
+text. The user must change it at first login. From the account page, users can
+request a password reset email and choose a new password without their old one.
+The first-login temporary-password flow still requires the temporary password.
 
 **Guest access** is available from the public `/guest` page without an account.
 Guests can search and view only locations marked visitor-accessible. The School

@@ -39,7 +39,10 @@ export default async function AdminAccountPasswordPage() {
           characters.
         </p>
         <div className="mt-6">
-          <ChangePasswordForm variant="account" />
+          <ChangePasswordForm
+            email={session.user.email ?? ''}
+            variant="account"
+          />
         </div>
         <p className="auth-form-note">
           <Link href={session.redirectTo}>Back to dashboard</Link>

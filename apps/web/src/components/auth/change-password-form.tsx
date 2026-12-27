@@ -18,6 +18,9 @@ import {
   PasswordField,
 } from '@/components/auth/password-fields';
 import {
+  requestPasswordReset,
+} from '@/lib/auth/client';
+import {
   appErrorClass,
   appSuccessClass,
   authErrorClass,
@@ -35,8 +38,10 @@ type ChangePasswordResponse = {
 };
 
 export function ChangePasswordForm({
+  email = '',
   variant = 'required',
 }: {
+  email?: string;
   variant?: 'required' | 'account';
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -106,10 +111,68 @@ export function ChangePasswordForm({
     }
   }
 
+  async function handleEmailReset() {
+    setErrorMessage('');
+    setMessage('');
+    setIsSubmitting(true);
+
+    try {
+      const result = await requestPasswordReset(email);
+
+      if (!result.ok) {
+        setErrorMessage(result.reason === 'rate_limited'
+          ? 'Too many reset requests. Wait a little and try again.'
+          : 'Password reset is unavailable right now. Try again shortly.');
+        return;
+      }
+
+      setMessage(
+        'If an account exists for this email, we sent a reset code and link. '
+        + 'Check your inbox to finish changing your password.',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   const fieldVariant = isAccount ? 'app' : 'auth';
   const formClass = isAccount ? 'grid gap-lg' : authFormClass;
   const errorClass = isAccount ? appErrorClass : authErrorClass;
   const successClass = isAccount ? appSuccessClass : authSuccessClass;
+
+  if (isAccount) {
+    return (
+      <section className="account-password-reset">
+        <div className="account-password-reset-copy">
+          <h2>Reset with your email</h2>
+          <p>
+            We’ll send a secure code and link to the email address on your
+            account. You can choose a new password without entering the old
+            one.
+          </p>
+          <span>{email}</span>
+        </div>
+        {errorMessage ? (
+          <p className={errorClass} role="alert">
+            {errorMessage}
+          </p>
+        ) : null}
+        {message ? (
+          <p className={successClass} role="status">
+            {message}
+          </p>
+        ) : null}
+        <button
+          className="primary-action"
+          disabled={isSubmitting}
+          onClick={() => void handleEmailReset()}
+          type="button"
+        >
+          {isSubmitting ? 'SENDING...' : 'SEND RESET EMAIL'}
+        </button>
+      </section>
+    );
+  }
 
   const form = (
     <ValidatedForm

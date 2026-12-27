@@ -42,7 +42,10 @@ export default async function AccountPasswordPage() {
         />
         <h1>Change password</h1>
       </div>
-      <ChangePasswordForm variant="account" />
+      <ChangePasswordForm
+        email={session.user.email ?? ''}
+        variant="account"
+      />
     </main>
   );
 }

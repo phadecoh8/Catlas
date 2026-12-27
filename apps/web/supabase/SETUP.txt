@@ -199,6 +199,13 @@ built-in sender or SMTP:
 4. Set SL_API_KEY, SL_FROM_EMAIL and SEND_EMAIL_HOOK_SECRET in
    apps/web/.env locally and in the Vercel project, then redeploy.
 
+The app sends signup requests through the server. To keep Supabase from
+counting every visitor as the Vercel server IP, open Authentication > Rate
+Limits and enable IP address forwarding. The signup route forwards the
+platform-provided end-user IP using the server-side SUPABASE_SECRET_KEY.
+Supabase returns HTTP 429 when an Auth rate limit is reached; wait for its
+window to refill before retrying.
+
 The hook route verifies Supabase's signature and handles both signup and
 recovery actions through Sendliberty. Signup builds the
 /verify-email link with the signup email and verification code. Opening the

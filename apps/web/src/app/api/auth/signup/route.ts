@@ -1,6 +1,10 @@
 import {
   z,
 } from 'zod';
+import {
+  getSupabaseAdminConfig,
+  getSupabaseConfig,
+} from '@/lib/supabase/config';
 
 const signupSchema = z.object({
   email: z.string().trim()
@@ -33,20 +37,17 @@ const signupSchema = z.object({
   consent: z.literal(true),
 });
 
-function getSupabaseConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+function getClientIp(request: Request): string | null {
+  const forwardedFor = request.headers.get('x-forwarded-for');
+  const firstForwardedIp = forwardedFor?.split(',')[0]?.trim();
 
-  if (!url || !key) return null;
-
-  return {
-    url: url.replace(/\/$/, ''),
-    key,
-  };
+  return firstForwardedIp || request.headers.get('x-real-ip')?.trim() || null;
 }
 
 export async function POST(request: Request) {
-  const config = getSupabaseConfig();
+  const publicConfig = getSupabaseConfig();
+  const adminConfig = getSupabaseAdminConfig();
+  const config = adminConfig ?? publicConfig;
   if (!config) {
     return Response.json(
       {
@@ -89,14 +90,21 @@ export async function POST(request: Request) {
   } = parsed;
 
   try {
+    const clientIp = getClientIp(request);
+    const headers: Record<string, string> = {
+      apikey: config.key,
+      'Content-Type': 'application/json',
+    };
+
+    if (adminConfig && clientIp) {
+      headers['Sb-Forwarded-For'] = clientIp;
+    }
+
     const response = await fetch(
       `${config.url}/auth/v1/signup`,
       {
         method: 'POST',
-        headers: {
-          apikey: config.key,
-          'Content-Type': 'application/json',
-        },
+        headers,
         body: JSON.stringify({
           email: data.email,
           password: data.password,
@@ -120,9 +128,20 @@ export async function POST(request: Request) {
     );
 
     if (response.status === 429) {
+      const errorPayload = await response.json().catch(() => null) as {
+        code?: string;
+      } | null;
+      const errorCode = errorPayload?.code ?? 'rate_limited';
+
+      console.warn('Supabase signup request was rate limited', {
+        code: errorCode,
+      });
+
       return Response.json(
         {
-          error: 'Too many attempts. Wait a little and try again.',
+          error: errorCode === 'over_email_send_rate_limit'
+            ? 'Too many verification emails were requested. Wait before trying again.'
+            : 'Too many signup attempts came from this network. Wait a few minutes and try again.',
         },
         {
           status: 429,

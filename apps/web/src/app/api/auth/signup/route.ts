@@ -43,6 +43,69 @@ type SignupRateLimitReason =
   | 'user_cooldown'
   | 'unknown_rate_limit';
 
+type SignupFailureReason =
+  | 'existing_account'
+  | 'email_delivery_failed'
+  | 'invalid_signup'
+  | 'supabase_rejected';
+
+function getSignupFailureReason(payload: unknown): SignupFailureReason {
+  if (!payload || typeof payload !== 'object') {
+    return 'supabase_rejected';
+  }
+
+  const error = payload as Record<string, unknown>;
+  const codeValues = [
+    error.error_code,
+    error.code,
+  ];
+  const code = codeValues.find((value): value is string => {
+    return typeof value === 'string';
+  })?.toLowerCase() ?? '';
+  const messageValues = [
+    error.message,
+    error.msg,
+    error.error,
+  ];
+  const message = messageValues
+    .filter((value): value is string => typeof value === 'string')
+    .join(' ')
+    .toLowerCase();
+
+  if (
+    code.includes('user_already')
+    || code.includes('email_exists')
+    || message.includes('already registered')
+  ) {
+    return 'existing_account';
+  }
+
+  if (
+    code.includes('email_provider')
+    || code.includes('sending_email')
+    || (
+      message.includes('email')
+      && (
+        message.includes('send')
+        || message.includes('hook')
+        || message.includes('delivery')
+      )
+    )
+  ) {
+    return 'email_delivery_failed';
+  }
+
+  if (
+    code.includes('invalid')
+    || message.includes('invalid')
+    || message.includes('password')
+  ) {
+    return 'invalid_signup';
+  }
+
+  return 'supabase_rejected';
+}
+
 function getSignupRateLimitReason(
   payload: unknown,
 ): SignupRateLimitReason {
@@ -211,6 +274,14 @@ export async function POST(request: Request) {
     }
 
     if (!response.ok) {
+      const errorPayload: unknown = await response.json().catch(() => null);
+      const reason = getSignupFailureReason(errorPayload);
+
+      console.warn('Supabase signup request failed', {
+        status: response.status,
+        reason,
+      });
+
       return Response.json(
         {
           error: 'We could not create the account. Check your details.',

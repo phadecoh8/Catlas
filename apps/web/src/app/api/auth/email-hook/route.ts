@@ -10,6 +10,7 @@ import {
 import {
   getSendLibertyConfig,
   sendSendLibertyEmail,
+  type SendLibertyResult,
 } from '@/lib/email/send-liberty';
 
 export const dynamic = 'force-dynamic';
@@ -18,6 +19,7 @@ function hookError(
   status: number,
   code: string,
   message: string,
+  headers?: Record<string, string>,
 ) {
   return NextResponse.json(
     {
@@ -28,6 +30,7 @@ function hookError(
     },
     {
       status,
+      headers,
     },
   );
 }
@@ -134,10 +137,10 @@ export async function POST(request: Request) {
     ? 'Your Catlas password reset code'
     : 'Your Catlas verification code';
 
-  let sendOk: boolean;
+  let result: SendLibertyResult;
 
   try {
-    sendOk = await sendSendLibertyEmail(config, {
+    result = await sendSendLibertyEmail(config, {
       to: user.email,
       subject,
       html,
@@ -156,16 +159,24 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!sendOk) {
+  if (!result.ok) {
+    const headers = result.retryAfter
+      ? {
+        'Retry-After': String(result.retryAfter),
+      }
+      : undefined;
+
     console.error('Sendliberty auth email failed', {
       action,
-      reason: 'send_failed',
+      status: result.status,
+      error: result.error,
     });
 
     return hookError(
-      502,
+      result.status ?? 502,
       'EMAIL_SEND_FAILED',
       sendFailureMessage,
+      headers,
     );
   }
 

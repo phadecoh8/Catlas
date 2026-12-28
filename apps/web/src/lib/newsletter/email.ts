@@ -97,10 +97,12 @@ export async function sendNewsletterEmail(
     payload.footerText,
   ].join('\n');
 
-  return sendSendLibertyEmail(config, {
+  const result = await sendSendLibertyEmail(config, {
     to: payload.toEmail,
     subject: payload.subject,
     html,
     text,
   });
+
+  return result.ok;
 }

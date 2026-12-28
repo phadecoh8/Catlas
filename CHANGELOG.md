@@ -7,6 +7,23 @@ Changelog, and versions follow Semantic Versioning.
 
 ### Added
 
+- Dedicated card-list pages for Faculties and Classrooms from the Home explore
+  cards
+- Local development Search preview now shows the empty state without requiring
+  an authenticated student session
+- Future map requirement: allow routes to start outside campus and lead to a
+  campus destination such as a school gate
+- Home location label now reports the device coordinates and distance to the
+  nearest school-mapped building
+- Automatic email verification when the final code digit is entered or a full
+  code is pasted
+
+### Changed
+
+- Replaced the malformed Search clear mark with the icon package's close icon
+- Passwords now require 6 to 8 characters, an uppercase letter, a number and
+  one of `#$%&*!`; generated admin temporary passwords follow the same rule
+
 - Role hierarchy and parent-created dashboard accounts: Founder creates School
   accounts, School creates Faculty accounts, Faculty creates HOD accounts and
   HOD creates class governor accounts from their Accounts pages via

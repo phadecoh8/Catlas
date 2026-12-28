@@ -347,7 +347,10 @@ describe('admin accounts route', () => {
     expect(body.account.id).toBe('new-user-1');
     expect(body.account.role).toBe('school');
     expect(body.account.mustChangePassword).toBe(true);
-    expect(body.temporaryPassword.length).toBeGreaterThanOrEqual(16);
+    expect(body.temporaryPassword).toHaveLength(8);
+    expect(body.temporaryPassword).toMatch(/[A-Z]/);
+    expect(body.temporaryPassword).toMatch(/[0-9]/);
+    expect(body.temporaryPassword).toMatch(/[#$%&*!]/);
 
     const createCall = fetchMock.mock.calls.find(([input]) => {
       return new URL(String(input)).pathname === '/auth/v1/admin/users';

@@ -44,6 +44,19 @@ export type StudentPlaceDetailResult =
     error: 'not_found';
   };
 
+export type CampusCoordinatesLoadResult =
+  | {
+    ok: true;
+    coordinates: Array<{
+      lat: number;
+      lng: number;
+    }>;
+  }
+  | {
+    ok: false;
+    error: 'unavailable' | 'query_failed';
+  };
+
 type BuildingRow = {
   id: string;
   name: string;
@@ -268,6 +281,41 @@ export async function loadStudentPlaces(
       }),
       indoorPlaces: indoorPlacesResult.rows.map(mapIndoorPlace),
     },
+  };
+}
+
+export async function loadCampusCoordinates(
+  config: SupabaseConfig,
+  schoolId: string,
+): Promise<CampusCoordinatesLoadResult> {
+  const params = new URLSearchParams({
+    select: 'lat,lng',
+    school_id: `eq.${schoolId}`,
+    limit: '500',
+  });
+  const result = await fetchTableRows<{
+    lat: number | null;
+    lng: number | null;
+  }>(config, 'buildings', params);
+
+  if (!result.ok) {
+    return result;
+  }
+
+  return {
+    ok: true,
+    coordinates: result.rows.flatMap((row) => {
+      if (row.lat === null || row.lng === null) {
+        return [];
+      }
+
+      return [
+        {
+          lat: row.lat,
+          lng: row.lng,
+        },
+      ];
+    }),
   };
 }
 

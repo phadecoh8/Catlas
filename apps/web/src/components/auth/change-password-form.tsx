@@ -21,6 +21,10 @@ import {
   requestPasswordReset,
 } from '@/lib/auth/client';
 import {
+  isPasswordValid,
+  PASSWORD_POLICY_MESSAGE,
+} from '@/lib/auth/password-policy';
+import {
   appErrorClass,
   appSuccessClass,
   authErrorClass,
@@ -60,8 +64,8 @@ export function ChangePasswordForm({
     const newPassword = String(formData.get('newPassword') ?? '');
     const confirmPassword = String(formData.get('confirmPassword') ?? '');
 
-    if (newPassword.length < 12) {
-      setErrorMessage('Your new password must be at least 12 characters.');
+    if (!isPasswordValid(newPassword)) {
+      setErrorMessage(PASSWORD_POLICY_MESSAGE);
       return;
     }
 
@@ -195,8 +199,10 @@ export function ChangePasswordForm({
         autoComplete="new-password"
         id="new-password"
         label="New password"
-        minLength={12}
+        maxLength={8}
+        minLength={6}
         name="newPassword"
+        pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[#$%&*!]).{6,8}"
         required
         variant={fieldVariant}
       />
@@ -205,8 +211,10 @@ export function ChangePasswordForm({
         autoComplete="new-password"
         id="confirm-password"
         label="Confirm new password"
-        minLength={12}
+        maxLength={8}
+        minLength={6}
         name="confirmPassword"
+        pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[#$%&*!]).{6,8}"
         required
         variant={fieldVariant}
       />
@@ -245,7 +253,7 @@ export function ChangePasswordForm({
         className="mt-md grid gap-lg"
       >
         <p className="text-xs leading-relaxed text-[var(--color-muted)]">
-          Use at least 12 characters for your new password.
+          {PASSWORD_POLICY_MESSAGE}
         </p>
         {form}
       </section>
@@ -262,7 +270,7 @@ export function ChangePasswordForm({
       {form}
 
       <p className={authNoteClass}>
-        Use at least 12 characters for the new password.
+        {PASSWORD_POLICY_MESSAGE}
       </p>
     </AuthShell>
   );

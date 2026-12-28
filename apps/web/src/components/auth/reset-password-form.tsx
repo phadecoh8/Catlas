@@ -44,6 +44,10 @@ import {
   verifyPasswordResetToken,
 } from '@/lib/auth/client';
 import {
+  isPasswordValid,
+  PASSWORD_POLICY_MESSAGE,
+} from '@/lib/auth/password-policy';
+import {
   isVerificationCode,
   isValidEmail,
   normalizeCode,
@@ -199,8 +203,8 @@ export function ResetPasswordForm({
 
     setError('');
 
-    if (newPassword.length < 12) {
-      setError('Your new password must be at least 12 characters.');
+    if (!isPasswordValid(newPassword)) {
+      setError(PASSWORD_POLICY_MESSAGE);
       return;
     }
 
@@ -250,7 +254,8 @@ export function ResetPasswordForm({
         stage === 'reset'
           ? (
             <>
-              Enter a new password of at least 12 characters
+              Enter a new password that follows the 6 to 8 character rule,
+              including an uppercase letter, a number, and one of # $ % & * !
               {email ? (
                 <>
                   {' '}for{' '}
@@ -347,9 +352,11 @@ export function ResetPasswordForm({
             autoComplete="new-password"
             id="reset-new-password"
             label="New password"
-            minLength={12}
+            maxLength={8}
+            minLength={6}
             name="newPassword"
-            placeholder="At least 12 characters"
+            pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[#$%&*!]).{6,8}"
+            placeholder="6 to 8 characters"
             required
             variant="auth"
           />
@@ -357,9 +364,11 @@ export function ResetPasswordForm({
             autoComplete="new-password"
             id="reset-confirm-password"
             label="Confirm new password"
-            minLength={12}
+            maxLength={8}
+            minLength={6}
             name="confirmPassword"
-            placeholder="Repeat your new password"
+            pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[#$%&*!]).{6,8}"
+            placeholder="Confirm your password"
             required
             variant="auth"
           />

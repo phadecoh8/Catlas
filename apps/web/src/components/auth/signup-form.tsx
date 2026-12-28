@@ -32,6 +32,9 @@ import {
   PasswordField,
 } from '@/components/auth/password-fields';
 import {
+  PASSWORD_POLICY_MESSAGE,
+} from '@/lib/auth/password-policy';
+import {
   GuestButton,
 } from '@/components/auth/guest-button';
 import {
@@ -209,12 +212,14 @@ export function SignupForm() {
 
             <PasswordField
               autoComplete="new-password"
-              help="Use at least 12 characters."
+              help={PASSWORD_POLICY_MESSAGE}
               id="signup-password"
               label="Password"
-              minLength={12}
+              maxLength={8}
+              minLength={6}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="At least 12 characters"
+              pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[#$%&*!]).{6,8}"
+              placeholder="6 to 8 characters"
               required
               value={password}
               variant="auth"

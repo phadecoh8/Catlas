@@ -337,7 +337,7 @@ function generateTemporaryPassword(): string {
   const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   const lower = 'abcdefghijkmnopqrstuvwxyz';
   const digits = '23456789';
-  const symbols = '!@#$%^&*-_=+';
+  const symbols = '#$%&*!';
   const all = `${upper}${lower}${digits}${symbols}`;
   const characters = [
     upper[randomInt(upper.length)],
@@ -346,7 +346,7 @@ function generateTemporaryPassword(): string {
     symbols[randomInt(symbols.length)],
   ];
 
-  while (characters.length < 16) {
+  while (characters.length < 8) {
     characters.push(all[randomInt(all.length)]);
   }
 

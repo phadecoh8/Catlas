@@ -40,7 +40,7 @@ function changeRequest(body: unknown) {
 
 const validBody = {
   currentPassword: 'temporary-password',
-  newPassword: 'a-new-long-password',
+  newPassword: 'Ab3#$x',
 };
 
 beforeEach(() => {
@@ -74,7 +74,7 @@ describe('password change route', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('requires a new password of at least twelve characters', async () => {
+  it('rejects a password that does not meet the new policy', async () => {
     const response = await PATCH(changeRequest({
       currentPassword: 'temporary-password',
       newPassword: 'short',
@@ -153,7 +153,7 @@ describe('password change route', () => {
     expect(updateOptions.method).toBe('PUT');
     expect(updateOptions.headers.Authorization).toBe('Bearer sb_secret_test');
     expect(JSON.parse(updateOptions.body)).toEqual({
-      password: 'a-new-long-password',
+      password: 'Ab3#$x',
     });
 
     const [profileUrl, profileOptions] = fetchMock.mock.calls[2] as [

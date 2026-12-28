@@ -330,17 +330,17 @@ describe('reset password form', () => {
     fireEvent.submit(form);
 
     expect(screen.getByRole('alert').textContent).toContain(
-      'at least 12 characters',
+      '6 to 8 characters',
     );
 
     fireEvent.change(screen.getByLabelText('New password'), {
       target: {
-        value: 'a-new-long-password',
+        value: 'Ab3#$x',
       },
     });
     fireEvent.change(screen.getByLabelText('Confirm new password'), {
       target: {
-        value: 'a-different-long-password',
+        value: 'Cd4%*!',
       },
     });
     fireEvent.submit(form);
@@ -371,12 +371,12 @@ describe('reset password form', () => {
     });
     fireEvent.change(screen.getByLabelText('New password'), {
       target: {
-        value: 'a-new-long-password',
+        value: 'Ab3#$x',
       },
     });
     fireEvent.change(screen.getByLabelText('Confirm new password'), {
       target: {
-        value: 'a-new-long-password',
+        value: 'Ab3#$x',
       },
     });
     fireEvent.click(screen.getByRole('button', {
@@ -397,7 +397,7 @@ describe('reset password form', () => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        newPassword: 'a-new-long-password',
+        newPassword: 'Ab3#$x',
       }),
     });
   });
@@ -425,12 +425,12 @@ describe('reset password form', () => {
     });
     fireEvent.change(screen.getByLabelText('New password'), {
       target: {
-        value: 'a-new-long-password',
+        value: 'Ab3#$x',
       },
     });
     fireEvent.change(screen.getByLabelText('Confirm new password'), {
       target: {
-        value: 'a-new-long-password',
+        value: 'Ab3#$x',
       },
     });
     fireEvent.click(screen.getByRole('button', {
@@ -462,12 +462,12 @@ describe('reset password form', () => {
     });
     fireEvent.change(screen.getByLabelText('New password'), {
       target: {
-        value: 'a-new-long-password',
+        value: 'Ab3#$x',
       },
     });
     fireEvent.change(screen.getByLabelText('Confirm new password'), {
       target: {
-        value: 'a-new-long-password',
+        value: 'Ab3#$x',
       },
     });
     fireEvent.click(screen.getByRole('button', {

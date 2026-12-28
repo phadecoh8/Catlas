@@ -262,8 +262,9 @@ layout.
   always shows the same generic confirmation, so it never reveals whether an
   account exists. The auth email sends a code and a
   `/reset-password?email=...&code=...` link. Opening the link verifies the
-  recovery code automatically, then asks for a new password of at least 12
-  characters. The authenticated reset route updates the password, clears
+  recovery code automatically, then asks for a new password of 6 to 8
+  characters with an uppercase letter, a number and one of `#$%&*!`. The
+  authenticated reset route updates the password, clears
   `must_change_password` and writes an audit entry. Rate limiting shows a clear
   cooldown message.
 - **Admin delete confirmations:** deleting posted content, class updates or
@@ -280,6 +281,13 @@ layout.
   Legend row of faculty tiles, and Category cards of building types. HODs post
   for their department, Faculty for their faculty, and the School for the whole
   school. Students see items scoped to their school and academic scope.
+- **Explore cards:** Faculties and Classrooms open dedicated pages of matching
+  school-mapped places, shown as cards that open place details. Offices and
+  Essentials remain search shortcuts.
+- **Home location label:** after location permission is granted, use the actual
+  device coordinates. Show the coordinates and distance to the nearest
+  school-mapped building, using the school name in the distance label. Do not
+  display the school name as if it were the user's current location.
 - **Near me:** the home shortcut opens nearby search. It uses the user's
   location to find and show nearby campus buildings, ordered by distance. Ask
   for location permission when needed and explain when location is unavailable.
@@ -499,6 +507,10 @@ Electrical, Systems Engineering) come later. Keep the data model general.
 
 ## Future versions
 
+- **Routes from outside campus:** let a user start a walking route from their
+  current location beyond the campus boundary and navigate to a campus
+  destination, such as a school gate. Do not limit future route starts to the
+  campus area.
 - **Catline AI assistant:** answer Catlas questions, help with customer service
   and onboarding, and provide graduation advice. This work is deferred until the
   core app is further along.

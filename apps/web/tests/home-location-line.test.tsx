@@ -70,32 +70,54 @@ beforeEach(() => {
 });
 
 describe('home location line', () => {
-  it('asks for device location and shows the real school name', async () => {
+  it('shows device coordinates and distance to the school', async () => {
     const getCurrentPosition = stubGeolocation();
 
-    render(<HomeLocationLine schoolName={schoolName} />);
+    render(
+      <HomeLocationLine
+        campusCoordinates={[
+          {
+            lat: 7.8061,
+            lng: 5.4951,
+          },
+        ]}
+        schoolName={schoolName}
+      />,
+    );
 
     expect(screen.getByText('Checking your location...')).toBeTruthy();
     expect(getCurrentPosition).toHaveBeenCalledTimes(1);
     succeedWithLocation(getCurrentPosition);
 
-    expect(await screen.findByText(schoolName)).toBeTruthy();
+    expect(
+      await screen.findByText(`7.80610, 5.49510 · 0 m to ${schoolName}`),
+    ).toBeTruthy();
   });
 
-  it('shows a general label when no school name is available', async () => {
+  it('shows coordinates when no campus coordinates are available', async () => {
     const getCurrentPosition = stubGeolocation();
 
-    render(<HomeLocationLine schoolName="  " />);
+    render(
+      <HomeLocationLine
+        campusCoordinates={[]}
+        schoolName="  "
+      />,
+    );
     succeedWithLocation(getCurrentPosition);
 
-    expect(await screen.findByText('Your current location')).toBeTruthy();
+    expect(await screen.findByText('7.80610, 5.49510')).toBeTruthy();
   });
 
   it('handles denied, unavailable and unsupported location states', () => {
     const getCurrentPosition = stubGeolocation();
     const {
       unmount,
-    } = render(<HomeLocationLine schoolName={schoolName} />);
+    } = render(
+      <HomeLocationLine
+        campusCoordinates={[]}
+        schoolName={schoolName}
+      />,
+    );
 
     const {
       error,
@@ -116,7 +138,10 @@ describe('home location line', () => {
 
     const unavailable = stubGeolocation();
     const unavailableRender = render(
-      <HomeLocationLine schoolName={schoolName} />,
+      <HomeLocationLine
+        campusCoordinates={[]}
+        schoolName={schoolName}
+      />,
     );
     const callbacks = geolocationCallbacks(unavailable);
 
@@ -138,7 +163,12 @@ describe('home location line', () => {
       value: undefined,
     });
 
-    render(<HomeLocationLine schoolName={schoolName} />);
+    render(
+      <HomeLocationLine
+        campusCoordinates={[]}
+        schoolName={schoolName}
+      />,
+    );
 
     expect(screen.getByText('Location unavailable')).toBeTruthy();
   });

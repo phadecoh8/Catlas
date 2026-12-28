@@ -32,6 +32,7 @@ import {
   ChevronRight,
   Clock3,
   Search as SearchIcon,
+  X,
 } from 'lucide-react';
 import {
   fetchStudentPlaces,
@@ -159,6 +160,9 @@ function SearchStart({
         ) : null}
         {status === 'error' ? (
           <SearchErrorState message={errorMessage} onRetry={onRetry} />
+        ) : null}
+        {status === 'ready' && places.length === 0 ? (
+          <SearchEmptyState hasPlaces={false} />
         ) : null}
         {status === 'ready' && places.length > 0 ? (
           <div className="search-popular-grid">
@@ -418,7 +422,7 @@ export function SearchPage({
                 onClick={() => setQuery('')}
                 type="button"
               >
-                Ã—
+                <X aria-hidden="true" />
               </button>
             ) : null}
           </label>

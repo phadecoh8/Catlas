@@ -113,6 +113,10 @@ opening hours, description and a link to `/location/[id]`. Shared coordinates
 come from the School's building records; fix duplicate coordinates in the
 dashboard rather than editing them on the map.
 
+The Home location label uses the device's actual GPS coordinates. It shows the
+coordinates and distance to the nearest building with school-provided
+coordinates; it does not treat the school name as the user's location.
+
 ```tsx
 // apps/web/src/components/map/map-view.tsx
 'use client';
@@ -314,7 +318,8 @@ The rules are in `docs/PRODUCT.md` (Navigation behaviour). Implement them in
 - Show "Readjusting and redirecting trail" while re-routing.
 - Show "GPS signal is weak" and keep the last good position when accuracy is
   poor. Filter small jitter around the blue dot, and do not use a coarse or
-  far-from-campus device reading as a live walking start.
+  far-from-campus device reading as a live walking start in the current campus
+  navigation flow.
 - Arrive within 20 m of the destination and show the arrival message with the
   happy cat.
 
@@ -322,6 +327,10 @@ If location permission is denied or the device reading is too approximate, do
 not block the page. Show the destination pin, the building details, and a "Where
 are you now?" picker. A Change start control stays available even when location
 succeeds so the start can be set manually.
+
+**Future update:** allow a walking route to begin outside the campus area and
+continue to a campus destination such as a school gate. The current flow keeps
+starts within the campus area; expanding the route beyond it is deferred.
 
 ## Step 7: Near me
 

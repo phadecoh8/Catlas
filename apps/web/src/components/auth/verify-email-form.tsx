@@ -179,6 +179,7 @@ export function VerifyEmailForm({
       return;
     }
 
+    setStage('verifying');
     setIsSubmitting(true);
 
     try {
@@ -330,20 +331,33 @@ export function VerifyEmailForm({
       );
 
       inputRefs.current[lastFilled]?.focus();
+
+      if (next.every(Boolean)) {
+        void verify(email, next.join(''));
+      }
+
       return;
     }
 
+    const next = [
+      ...digits,
+    ];
+    next[index] = cleaned;
     setDigits((current) => {
-      const next = [
+      const updated = [
         ...current,
       ];
 
-      next[index] = cleaned;
-      return next;
+      updated[index] = cleaned;
+      return updated;
     });
 
     if (index < CODE_LENGTH - 1) {
       inputRefs.current[index + 1]?.focus();
+    }
+
+    if (next.every(Boolean)) {
+      void verify(email, next.join(''));
     }
   }
 
@@ -413,6 +427,10 @@ export function VerifyEmailForm({
     );
 
     inputRefs.current[focusIndex]?.focus();
+
+    if (next.every(Boolean)) {
+      void verify(email, next.join(''));
+    }
   }
 
   const isBusy = isSubmitting || stage === 'verifying';

@@ -155,7 +155,7 @@ describe('verify email form', () => {
     ).toBe(6);
   });
 
-  it('verifies a manually typed code and opens home', async () => {
+  it('automatically verifies a completed code and opens home', async () => {
     render(<VerifyEmailForm initialCode="" initialEmail="" />);
 
     fireEvent.change(screen.getByLabelText('Email address'), {
@@ -163,17 +163,15 @@ describe('verify email form', () => {
         value: 'student@example.com',
       },
     });
-    fireEvent.change(screen.getByRole('textbox', {
-      name: 'Verification code digit 1 of 6',
-    }), {
-      target: {
-        value: '123456',
-      },
-    });
-    fireEvent.click(screen.getByRole('button', {
-      name: 'Verify email',
-    }));
-
+    for (const [index, digit] of '123456'.split('').entries()) {
+      fireEvent.change(screen.getByRole('textbox', {
+        name: `Verification code digit ${index + 1} of 6`,
+      }), {
+        target: {
+          value: digit,
+        },
+      });
+    }
     await waitFor(() => {
       expect(mocks.verifyOtp).toHaveBeenCalledWith({
         email: 'student@example.com',

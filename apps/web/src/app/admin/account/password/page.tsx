@@ -35,8 +35,9 @@ export default async function AdminAccountPasswordPage() {
         <p className="admin-login-eyebrow">ACCOUNT SECURITY</p>
         <h1>Change password</h1>
         <p className="admin-login-description">
-          Enter your current password and choose a new one with at least 12
-          characters.
+          Enter your current password and choose a new password that follows
+          the 6 to 8 character rule, including an uppercase letter, a number,
+          and one of # $ % & * !.
         </p>
         <div className="mt-6">
           <ChangePasswordForm

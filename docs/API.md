@@ -195,8 +195,9 @@ routes require `apps/web/supabase/newsletter-migration.sql`.
   `/verify-email?email=...&code=...`; recovery links open
   `/reset-password?email=...&code=...`. Unsupported actions are rejected.
 - `POST /api/auth/reset-password` requires the recovery session established by
-  `verifyOtp({ type: "recovery" })`, validates `newPassword` with Zod (12 to 128
-  characters), updates the Supabase Auth user with the server secret key, then
+  `verifyOtp({ type: "recovery" })`, validates `newPassword` with Zod (6 to 8
+  characters, including an uppercase letter, a number and one of `#$%&*!`),
+  updates the Supabase Auth user with the server secret key, then
   clears `must_change_password` on the profile and audits `auth.password_reset`.
   Missing sessions return 401; incomplete resets return 502 with
   `PASSWORD_RESET_FAILED` or `PASSWORD_RESET_INCOMPLETE`.
@@ -236,12 +237,14 @@ Class updates and assignments require the student's department and level.
   required. The Supabase Auth user is removed and the profile row cascades.
 - `POST /api/auth/reset-password` completes a password reset after Supabase has
   verified a recovery session. It requires a signed-in session and
-  `{ newPassword }` (12 to 128 characters), updates the Supabase Auth password,
+  `{ newPassword }` (6 to 8 characters, including an uppercase letter, a
+  number and one of `#$%&*!`), updates the Supabase Auth password,
   clears `must_change_password`, writes an audit entry for `auth.password_reset`
   and returns `{ message, redirectTo }`. The reset page reaches it after
   verifying the recovery code with Supabase `verifyOtp`.
 - `PATCH /api/auth/password` changes the signed-in user's password with
-  `{ currentPassword, newPassword }` (new password at least 12 characters),
+  `{ currentPassword, newPassword }` (new password 6 to 8 characters, including
+  an uppercase letter, a number and one of `#$%&*!`),
   clears `must_change_password` and writes an audit entry. The same endpoint
   powers the forced first-login change and Account settings change password.
 - `POST /api/student/feedback` sends feedback to the HOD, Faculty, School and

@@ -31,6 +31,9 @@ import {
   getSupabaseAdminConfig,
 } from '@/lib/supabase/config';
 import {
+  loadCampusCoordinates,
+} from '@/lib/student/places';
+import {
   eventLocationLabel,
   hasClassScope,
   loadStudentClassUpdates,
@@ -69,6 +72,10 @@ export default async function HomePage() {
   let announcements: StudentAnnouncement[] = [];
   let events: StudentEvent[] = [];
   let classUpdates: StudentClassUpdate[] = [];
+  let campusCoordinates: Array<{
+    lat: number;
+    lng: number;
+  }> = [];
   let announcementsFailed = false;
   let eventsFailed = false;
   let classesFailed = false;
@@ -80,11 +87,13 @@ export default async function HomePage() {
       hasClassScope(user)
         ? loadStudentClassUpdates(config, user)
         : Promise.resolve(null),
+      loadCampusCoordinates(config, schoolId),
     ]);
     const [
       announcementsResult,
       eventsResult,
       classesResult,
+      placesResult,
     ] = results;
 
     if (announcementsResult.ok) {
@@ -103,6 +112,10 @@ export default async function HomePage() {
       classUpdates = classesResult.items;
     } else if (classesResult) {
       classesFailed = true;
+    }
+
+    if (placesResult.ok) {
+      campusCoordinates = placesResult.coordinates;
     }
   }
 
@@ -137,7 +150,10 @@ export default async function HomePage() {
             <p>{greeting}, {firstName}</p>
             <h1>Find your way around.</h1>
           </div>
-          <HomeLocationLine schoolName={user?.school ?? ''} />
+          <HomeLocationLine
+            campusCoordinates={campusCoordinates}
+            schoolName={user?.school ?? ''}
+          />
         </header>
 
         <form action="/search" className="home-search" method="get">
@@ -160,34 +176,34 @@ export default async function HomePage() {
             {[
               {
                 label: 'Faculties',
-                query: 'faculty',
+                href: '/faculties',
                 Icon: Building2,
                 tone: 'coral',
               },
               {
                 label: 'Classrooms',
-                query: 'classroom',
+                href: '/classrooms',
                 Icon: BookOpen,
                 tone: 'blue',
               },
               {
                 label: 'Offices',
-                query: 'office',
+                href: '/search?query=office',
                 Icon: UserRound,
                 tone: 'purple',
               },
               {
                 label: 'Essentials',
-                query: 'essential',
+                href: '/search?query=essential',
                 Icon: Compass,
                 tone: 'green',
               },
             ].map(({
-              label, query, Icon, tone,
+              label, href, Icon, tone,
             }) => (
               <Link
                 className="home-explore-card"
-                href={`/search?query=${query}`}
+                href={href}
                 key={label}
               >
                 <span className={`home-explore-icon ${tone}`}>

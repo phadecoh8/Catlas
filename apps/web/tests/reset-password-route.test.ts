@@ -64,14 +64,14 @@ describe('password reset route', () => {
   it('requires a verified recovery session', async () => {
     mocks.getSession.mockResolvedValue(null);
     const response = await POST(resetRequest({
-      newPassword: 'a-new-long-password',
+      newPassword: 'Ab3#$x',
     }));
 
     expect(response.status).toBe(401);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('requires a new password of at least twelve characters', async () => {
+  it('rejects a password that does not meet the new policy', async () => {
     const response = await POST(resetRequest({
       newPassword: 'short',
     }));
@@ -89,7 +89,7 @@ describe('password reset route', () => {
         status: 204,
       }));
     const response = await POST(resetRequest({
-      newPassword: 'a-new-long-password',
+      newPassword: 'Ab3#$x',
     }));
     const body = (await response.json()) as {
       message: string;
@@ -116,7 +116,7 @@ describe('password reset route', () => {
     expect(updateOptions.method).toBe('PUT');
     expect(updateOptions.headers.Authorization).toBe('Bearer sb_secret_test');
     expect(JSON.parse(updateOptions.body)).toEqual({
-      password: 'a-new-long-password',
+      password: 'Ab3#$x',
     });
 
     const [profileUrl, profileOptions] = fetchMock.mock.calls[1] as [
@@ -166,7 +166,7 @@ describe('password reset route', () => {
         status: 204,
       }));
     const response = await POST(resetRequest({
-      newPassword: 'a-new-long-password',
+      newPassword: 'Ab3#$x',
     }));
     const body = (await response.json()) as {
       redirectTo: string;
@@ -185,7 +185,7 @@ describe('password reset route', () => {
         status: 500,
       }));
     const response = await POST(resetRequest({
-      newPassword: 'a-new-long-password',
+      newPassword: 'Ab3#$x',
     }));
     const body = (await response.json()) as {
       error: {
@@ -203,7 +203,7 @@ describe('password reset route', () => {
       status: 500,
     }));
     const response = await POST(resetRequest({
-      newPassword: 'a-new-long-password',
+      newPassword: 'Ab3#$x',
     }));
     const body = (await response.json()) as {
       error: {
@@ -220,7 +220,7 @@ describe('password reset route', () => {
   it('reports when the password service is unreachable', async () => {
     fetchMock.mockRejectedValueOnce(new Error('network down'));
     const response = await POST(resetRequest({
-      newPassword: 'a-new-long-password',
+      newPassword: 'Ab3#$x',
     }));
     const body = (await response.json()) as {
       error: {

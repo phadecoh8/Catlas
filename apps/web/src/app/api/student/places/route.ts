@@ -18,6 +18,12 @@ export async function GET() {
   const config = getSupabaseAdminConfig();
 
   if (!config) {
+    if (process.env.NODE_ENV === 'development') {
+      return Response.json({
+        places: [],
+      });
+    }
+
     return apiError(
       503,
       'PLACES_NOT_CONFIGURED',
@@ -28,6 +34,15 @@ export async function GET() {
   const access = await requireStudentApiAccess();
 
   if (!access.ok) {
+    if (
+      process.env.NODE_ENV === 'development'
+      && access.response.status === 401
+    ) {
+      return Response.json({
+        places: [],
+      });
+    }
+
     return access.response;
   }
 

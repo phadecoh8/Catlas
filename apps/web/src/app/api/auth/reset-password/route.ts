@@ -17,13 +17,15 @@ import {
   getSupabaseAdminConfig,
   getSupabaseConfig,
 } from '@/lib/supabase/config';
+import {
+  PASSWORD_POLICY_MESSAGE,
+  passwordSchema as passwordValueSchema,
+} from '@/lib/auth/password-policy';
 
 export const dynamic = 'force-dynamic';
 
 const resetPasswordSchema = z.object({
-  newPassword: z.string()
-    .min(12)
-    .max(128),
+  newPassword: passwordValueSchema,
 });
 
 export async function POST(request: Request) {
@@ -66,7 +68,7 @@ export async function POST(request: Request) {
     return apiError(
       400,
       'INVALID_INPUT',
-      'Your new password must be at least 12 characters.',
+      PASSWORD_POLICY_MESSAGE,
     );
   }
 

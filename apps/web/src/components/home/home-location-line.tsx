@@ -7,6 +7,13 @@ import {
 import {
   MapPin,
 } from 'lucide-react';
+import {
+  distanceInMetres,
+  type Coordinate,
+} from '@/lib/geo';
+import {
+  formatDistanceMetres,
+} from '@/lib/student/place-data';
 
 type LocationLabelState =
   | {
@@ -41,8 +48,10 @@ function labelForState(state: LocationLabelState): string {
 
 export function HomeLocationLine({
   schoolName,
+  campusCoordinates,
 }: {
   schoolName: string;
+  campusCoordinates: Coordinate[];
 }) {
   const [state, setState] = useState<LocationLabelState>({
     status: 'loading',
@@ -63,14 +72,32 @@ export function HomeLocationLine({
     let active = true;
 
     navigator.geolocation.getCurrentPosition(
-      () => {
+      (position) => {
         if (!active) {
           return;
         }
 
+        const currentPosition = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        };
+        const nearestCampusDistance = campusCoordinates
+          .map((coordinate) => {
+            return distanceInMetres(currentPosition, coordinate);
+          })
+          .sort((first, second) => {
+            return first - second;
+          })[0];
+        const coordinatesLabel = `${currentPosition.lat.toFixed(5)}, `
+          + currentPosition.lng.toFixed(5);
+        const distanceLabel = nearestCampusDistance === undefined
+          ? ''
+          : ` · ${formatDistanceMetres(nearestCampusDistance)} to `
+            + `${trimmedSchoolName || 'campus'}`;
+
         setState({
           status: 'ready',
-          label: trimmedSchoolName || 'Your current location',
+          label: `${coordinatesLabel}${distanceLabel}`,
         });
       },
       (error) => {
@@ -90,8 +117,8 @@ export function HomeLocationLine({
         });
       },
       {
-        enableHighAccuracy: false,
-        maximumAge: 60_000,
+        enableHighAccuracy: true,
+        maximumAge: 10_000,
         timeout: 10_000,
       },
     );
@@ -99,7 +126,7 @@ export function HomeLocationLine({
     return () => {
       active = false;
     };
-  }, [trimmedSchoolName]);
+  }, [campusCoordinates, trimmedSchoolName]);
 
   return (
     <div className="campus-line">

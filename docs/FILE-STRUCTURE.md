@@ -1027,6 +1027,9 @@ Notes:
   data. Bookmarks are stored in Supabase; student recent searches stay in
   `catlas:recent-searches` in `localStorage`. Guest access is deferred; `/guest`
   redirects to `/login`.
+- The Home Faculties and Classrooms cards open `/faculties` and `/classrooms`.
+  `components/location/campus-place-collection.tsx` loads school places and
+  displays matching faculty and classroom entries as cards.
 - Auth entry uses `hooks/use-school-options.ts`, the `(auth)/forgot-password`
   and `(auth)/reset-password` pages with `forgot-password-form.tsx` and
   `reset-password-form.tsx`, and the `/api/auth/reset-password` route.

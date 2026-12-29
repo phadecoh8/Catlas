@@ -16,6 +16,7 @@ import {
   formatLagosDateTime,
   formatLagosLongDate,
   formatLagosTime,
+  lagosDateKey,
 } from '@/lib/format-date';
 import {
   getSupabaseAdminConfig,
@@ -24,9 +25,14 @@ import {
   hasClassScope,
   loadStudentAssignments,
   loadStudentClassUpdates,
+  loadStudentWeeklySchedule,
   type StudentAssignment,
   type StudentClassUpdate,
 } from '@/lib/student/content';
+import {
+  WEEKDAY_NAMES,
+  type WeeklyScheduleEntry,
+} from '@/lib/weekly-schedule';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,14 +60,21 @@ export default async function ClassroomPage() {
     : null;
   let classUpdates: StudentClassUpdate[] = [];
   let assignments: StudentAssignment[] = [];
+  let weeklySchedule: WeeklyScheduleEntry[] = [];
   let classFailed = false;
   let assignmentFailed = false;
+  let scheduleFailed = false;
   const hasScope = user ? hasClassScope(user) : false;
 
   if (config && user && hasScope) {
-    const [classResult, assignmentResult] = await Promise.all([
+    const [
+      classResult,
+      assignmentResult,
+      scheduleResult,
+    ] = await Promise.all([
       loadStudentClassUpdates(config, user),
       loadStudentAssignments(config, user),
+      loadStudentWeeklySchedule(config, user),
     ]);
 
     if (classResult.ok) {
@@ -75,13 +88,30 @@ export default async function ClassroomPage() {
     } else {
       assignmentFailed = true;
     }
+
+    if (scheduleResult.ok) {
+      weeklySchedule = scheduleResult.items;
+    } else {
+      scheduleFailed = true;
+    }
   }
 
   const now = new Date();
-  const mondayOffset = (now.getDay() + 6) % 7;
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - mondayOffset);
-  monday.setHours(12, 0, 0, 0);
+  const [
+    currentYear,
+    currentMonth,
+    currentDay,
+  ] = lagosDateKey(now).split('-')
+    .map(Number);
+  const today = new Date(Date.UTC(
+    currentYear,
+    currentMonth - 1,
+    currentDay,
+  ));
+  today.setUTCHours(12, 0, 0, 0);
+  const mondayOffset = (today.getUTCDay() + 6) % 7;
+  const monday = new Date(today);
+  monday.setUTCDate(today.getUTCDate() - mondayOffset);
   const weekDays = Array.from({
     length: 5,
   }, (_, index) => {
@@ -130,11 +160,89 @@ export default async function ClassroomPage() {
           </div>
         </section>
 
+        <section
+          aria-labelledby="weekly-timetable-heading"
+          className="class-section"
+        >
+          <p className="page-eyebrow">REPEATS WEEKLY</p>
+          <h2 id="weekly-timetable-heading">Weekly timetable</h2>
+          {!user ? (
+            <p className="location-state">
+              Sign in with a student account to see your timetable.
+            </p>
+          ) : !config ? (
+            <p className="location-state">
+              Timetables are not available yet. Your school has not connected
+              the classroom service.
+            </p>
+          ) : !hasScope ? (
+            <p className="location-state">
+              Your account is missing department or level details.
+            </p>
+          ) : scheduleFailed ? (
+            <p className="location-state">
+              Your timetable is unavailable right now. Try again shortly.
+            </p>
+          ) : weeklySchedule.length === 0 ? (
+            <p className="location-state">
+              Your class governor has not uploaded a weekly timetable yet.
+            </p>
+          ) : (
+            <div className="grid gap-3">
+              {WEEKDAY_NAMES.map((day, index) => {
+                const dayEntries = weeklySchedule.filter((entry) => {
+                  return entry.dayOfWeek === index + 1;
+                });
+
+                if (dayEntries.length === 0) {
+                  return null;
+                }
+
+                return (
+                  <section
+                    aria-label={`${day} classes`}
+                    className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
+                    key={day}
+                  >
+                    <h3 className="font-semibold">{day}</h3>
+                    <div className="mt-3 grid gap-3">
+                      {dayEntries.map((entry, entryIndex) => (
+                        <article
+                          className="grid gap-1 border-t border-[var(--color-border)] pt-3"
+                          key={`${day}-${entry.startTime}-${entry.courseCode}-${entryIndex}`}
+                        >
+                          <div className="flex flex-wrap justify-between gap-2">
+                            <strong className="text-sm">
+                              {entry.courseCode} · {entry.courseTitle}
+                            </strong>
+                            <span className="text-sm text-[var(--color-muted)]">
+                              {entry.startTime}
+                              {entry.endTime ? `–${entry.endTime}` : ''}
+                            </span>
+                          </div>
+                          <p className="text-sm text-[var(--color-muted)]">
+                            {entry.venue}
+                          </p>
+                          {entry.notes ? (
+                            <p className="text-sm text-[var(--color-muted)]">
+                              {entry.notes}
+                            </p>
+                          ) : null}
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
         <section aria-labelledby="class-updates-heading" className="class-section">
           <p className="page-eyebrow">
-            TODAY · {classUpdates.length} {classUpdates.length === 1 ? 'CLASS' : 'CLASSES'}
+            CLASS POSTS · {classUpdates.length} {classUpdates.length === 1 ? 'CLASS' : 'CLASSES'}
           </p>
-          <h2 id="class-updates-heading">Today’s schedule</h2>
+          <h2 id="class-updates-heading">Class updates</h2>
           {!user ? (
             <p className="location-state">
               Sign in with a student account to see your classes.

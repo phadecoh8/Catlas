@@ -10,6 +10,10 @@ import type {
 import {
   adminRestHeaders,
 } from '@/lib/admin/places';
+import {
+  weeklyScheduleSchema,
+  type WeeklyScheduleEntry,
+} from '@/lib/weekly-schedule';
 
 export type StudentAnnouncement = {
   id: string;
@@ -422,6 +426,55 @@ export async function loadStudentClassUpdates(
   return {
     ok: true,
     items: result.rows.map(mapClassUpdate),
+  };
+}
+
+export async function loadStudentWeeklySchedule(
+  config: SupabaseConfig,
+  user: AuthUser,
+): Promise<StudentContentResult<WeeklyScheduleEntry>> {
+  if (!hasClassScope(user) || !user.schoolId || !user.departmentId) {
+    return {
+      ok: false,
+      error: 'missing_scope',
+    };
+  }
+
+  const params = new URLSearchParams({
+    select: 'schedule',
+    school_id: `eq.${user.schoolId}`,
+    department_id: `eq.${user.departmentId}`,
+    level: `eq.${user.level}`,
+    limit: '1',
+  });
+  const result = await fetchRows<{
+    schedule: unknown;
+  }>(
+    config,
+    'weekly_class_schedules',
+    params,
+  );
+
+  if (!result.ok) {
+    return result;
+  }
+
+  const rows = result.rows[0]?.schedule ?? [];
+  const parsed = weeklyScheduleSchema.safeParse(rows);
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: 'query_failed',
+    };
+  }
+
+  return {
+    ok: true,
+    items: parsed.data.sort((first, second) => {
+      return first.dayOfWeek - second.dayOfWeek
+        || first.startTime.localeCompare(second.startTime);
+    }),
   };
 }
 

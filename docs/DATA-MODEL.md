@@ -51,13 +51,17 @@ updates, assignments and event campus locations may point to either a building
 or a location in the same school, so those columns do not keep a single-table
 foreign key and the server validates school ownership. Profile rows also keep
 `avatar_public_id` so replaced Cloudinary avatars can be removed. These tables
-and columns are applied by the existing SQL migrations plus
-`apps/web/supabase/role-hierarchy-enrollment-migration.sql` and
+and columns include `weekly_class_schedules` (school_id, faculty_id,
+department_id, level, recurring schedule JSON array, uploaded_by, timestamps;
+one replaceable row per school, department and level) and are applied by the
+existing SQL migrations
+plus `apps/web/supabase/role-hierarchy-enrollment-migration.sql` and
 `apps/web/supabase/newsletter-migration.sql` (mirrored in
 `apps/web/supabase/schema.sql`). The future app PostgreSQL database will contain
 the same `AcademicSession`, `GraduationBatch` and `GraduationBatchStudent`
 (status, recommended_at, decided_by, decided_at, grace_until), `ClassUpdate`,
-`Assignment`, `Announcement`, `Event`, `Bookmark`, `RecentSearch`,
+`Assignment`, `WeeklyClassSchedule`, `Announcement`, `Event`, `Bookmark`,
+`RecentSearch`,
 `Notification`, `Report` (school_id, type, location_id, note, status,
 reporter_id), `Feedback` (school_id, faculty_id, department_id, user_id,
 message, status), `BulkImport` (school_id, kind, status, row_errors,

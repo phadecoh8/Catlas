@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import {
-  ArrowUpRight, Users,
+  ArrowUpRight,
+  CalendarDays,
+  Users,
 } from 'lucide-react';
 import {
   RoleAdminPageLayout,
@@ -56,6 +58,21 @@ export default async function ClassGovernorDashboardPage() {
           </span>
           <p className="mt-2 text-sm text-[var(--color-muted)]">
             View students in your department and level.
+          </p>
+        </Link>
+        <Link
+          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 hover:border-[var(--color-primary)]"
+          href="/admin/governor/schedule"
+        >
+          <span className="flex items-center justify-between">
+            <span className="flex items-center gap-2 font-semibold">
+              <CalendarDays aria-hidden="true" className="h-5 w-5" />
+              Weekly timetable
+            </span>
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+          </span>
+          <p className="mt-2 text-sm text-[var(--color-muted)]">
+            Upload or replace the recurring timetable for your class.
           </p>
         </Link>
       </section>

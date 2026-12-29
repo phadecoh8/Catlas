@@ -262,11 +262,10 @@ layout.
   always shows the same generic confirmation, so it never reveals whether an
   account exists. The auth email sends a code and a
   `/reset-password?email=...&code=...` link. Opening the link verifies the
-  recovery code automatically, then asks for a new password of 6 to 8
-  characters with an uppercase letter, a number and one of `#$%&*!`. The
-  authenticated reset route updates the password, clears
-  `must_change_password` and writes an audit entry. Rate limiting shows a clear
-  cooldown message.
+  recovery code automatically, then asks for a new password of 6 to 8 characters
+  with an uppercase letter, a number and one of `#$%&*!`. The authenticated
+  reset route updates the password, clears `must_change_password` and writes an
+  audit entry. Rate limiting shows a clear cooldown message.
 - **Admin delete confirmations:** deleting posted content, class updates or
   assignments opens an in-app confirmation dialog instead of a browser confirm
   prompt, showing the same confirmation message and cancel/delete actions.
@@ -331,13 +330,16 @@ layout.
   cache map tiles or routing responses, because the providers' terms restrict
   that. A fully offline turn-by-turn route needs Catlas's own campus path data,
   which is a later phase.
-- **Next class button:** the homepage shows the soonest upcoming class that a
-  class governor has posted (time, course, venue) with a button that opens the
-  map straight to that venue. If no class is posted, show the calm cat empty
-  state.
+- **Next class button:** the homepage shows the soonest upcoming class from the
+  weekly timetable or individual class posts (time, course, venue). A linked
+  campus venue opens its map route, and the timetable link opens Classroom. If
+  there is no upcoming class, show the calm cat empty state.
 - **Classroom:** time, venue and course, scoped to the user's department and
-  level. Classes are posted one at a time, because lessons can be impromptu.
-  There is no recurring timetable.
+  level. Class governors can upload a CSV weekly timetable that repeats every
+  week until replaced; students in the matching school, department and level see
+  it on Home and Classroom. Uploading replaces the full timetable for that class
+  and validates every row before saving. Individual class posts remain available
+  for impromptu lessons and changes.
 - **Class changes:** a class governor can mark a class as cancelled or moved
   (new time or venue). Students get an in-app notification (email notifications
   are deferred future work), and the classroom list shows a "cancelled" or
@@ -476,8 +478,8 @@ records.
 4. **Department (HOD):** each level 100 to 500 as a section, creation of class
    governor accounts, user feedback; department announcements and events. Cannot
    post classes.
-5. **Class governor:** own department and level; post class updates and
-   assignments, one at a time.
+5. **Class governor:** own department and level; upload or replace the weekly
+   timetable, and post individual class updates and assignments.
 
 ## Pilot scope and demo
 

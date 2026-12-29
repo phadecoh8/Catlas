@@ -6,6 +6,9 @@ import {
   useState,
 } from 'react';
 import {
+  createPortal,
+} from 'react-dom';
+import {
   BookOpen,
   House,
   Map,
@@ -92,82 +95,85 @@ export function AppNavigationMenu() {
       >
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
       </button>
-      {open ? (
-        <>
-          <button
-            aria-label="Close navigation menu"
-            className="app-navigation-backdrop"
-            onClick={() => setOpen(false)}
-            type="button"
-          />
-          <aside
-            aria-label="Main navigation"
-            aria-modal="true"
-            className="app-navigation-drawer"
-            id="app-navigation-drawer"
-            role="dialog"
-          >
-            <div className="app-navigation-heading">
-              <Link
-                aria-label="Catlas home"
-                className="app-navigation-brand"
-                href="/home"
-                onClick={() => setOpen(false)}
-              >
-                <CatlasLogo className="app-navigation-logo" />
-                <span>
-                  <strong>Catlas</strong>
-                  <small>Campus, mapped.</small>
-                </span>
-              </Link>
-              <button
-                aria-label="Close navigation menu"
-                className="app-navigation-close"
-                onClick={() => setOpen(false)}
-                type="button"
-              >
-                <X aria-hidden="true" />
-              </button>
-            </div>
-            <nav className="app-navigation-links">
-              {links.map(({
-                href, label, Icon,
-              }) => (
+      {open && typeof document !== 'undefined'
+        ? createPortal(
+          <>
+            <button
+              aria-label="Close navigation menu"
+              className="app-navigation-backdrop"
+              onClick={() => setOpen(false)}
+              type="button"
+            />
+            <aside
+              aria-label="Main navigation"
+              aria-modal="true"
+              className="app-navigation-drawer"
+              id="app-navigation-drawer"
+              role="dialog"
+            >
+              <div className="app-navigation-heading">
                 <Link
-                  aria-current={isActive(href) ? 'page' : undefined}
-                  className={isActive(href) ? 'active' : ''}
-                  href={href}
-                  key={href}
+                  aria-label="Catlas home"
+                  className="app-navigation-brand"
+                  href="/home"
                   onClick={() => setOpen(false)}
                 >
-                  <Icon aria-hidden="true" />
-                  <span>{label}</span>
+                  <CatlasLogo className="app-navigation-logo" />
+                  <span>
+                    <strong>Catlas</strong>
+                    <small>Campus, mapped.</small>
+                  </span>
                 </Link>
-              ))}
-            </nav>
-            <div className="app-navigation-footer">
-              <Link
-                aria-current={isActive('/catline') ? 'page' : undefined}
-                className={isActive('/catline')
-                  ? 'app-navigation-assistant active'
-                  : 'app-navigation-assistant'}
-                href="/catline"
-                onClick={() => setOpen(false)}
-              >
-                <PawPrint aria-hidden="true" />
-                <span>Meet your Catlas assistant</span>
-              </Link>
-              <Link
-                className="app-navigation-feedback"
-                href="/settings/feedback"
-                onClick={() => setOpen(false)}
-              >
-                Share feedback
-              </Link>
-            </div>
-          </aside>
-        </>
-      ) : null}
+                <button
+                  aria-label="Close navigation menu"
+                  className="app-navigation-close"
+                  onClick={() => setOpen(false)}
+                  type="button"
+                >
+                  <X aria-hidden="true" />
+                </button>
+              </div>
+              <nav className="app-navigation-links">
+                {links.map(({
+                  href, label, Icon,
+                }) => (
+                  <Link
+                    aria-current={isActive(href) ? 'page' : undefined}
+                    className={isActive(href) ? 'active' : ''}
+                    href={href}
+                    key={href}
+                    onClick={() => setOpen(false)}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                ))}
+              </nav>
+              <div className="app-navigation-footer">
+                <Link
+                  aria-current={isActive('/catline') ? 'page' : undefined}
+                  className={isActive('/catline')
+                    ? 'app-navigation-assistant active'
+                    : 'app-navigation-assistant'}
+                  href="/catline"
+                  onClick={() => setOpen(false)}
+                >
+                  <PawPrint aria-hidden="true" />
+                  <span>Meet your Catlas assistant</span>
+                </Link>
+                <Link
+                  className="app-navigation-feedback"
+                  href="/settings/feedback"
+                  onClick={() => setOpen(false)}
+                >
+                  Share feedback
+                </Link>
+              </div>
+            </aside>
+          </>,
+          document.body,
+        )
+        : null}
     </>
   );
 }

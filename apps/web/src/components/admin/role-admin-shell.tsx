@@ -219,6 +219,11 @@ const ROLE_CONFIG: Record<AdminRoleKey, RoleConfig> = {
         Icon: BookOpen,
       },
       {
+        label: 'Weekly timetable',
+        href: '/admin/governor/schedule',
+        Icon: CalendarDays,
+      },
+      {
         label: 'Assignments',
         href: '/admin/governor/assignments',
         Icon: ClipboardList,

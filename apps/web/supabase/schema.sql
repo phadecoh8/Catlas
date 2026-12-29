@@ -485,6 +485,28 @@ create table if not exists public.class_updates (
     references public.departments (id, school_id, faculty_id)
 );
 
+create table if not exists public.weekly_class_schedules (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references public.schools (id)
+    on delete cascade,
+  faculty_id uuid not null,
+  department_id uuid not null,
+  level smallint not null
+    check (level between 100 and 800 and level % 100 = 0),
+  schedule jsonb not null
+    check (
+      jsonb_typeof(schedule) = 'array'
+      and jsonb_array_length(schedule) between 1 and 100
+    ),
+  uploaded_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (school_id, department_id, level),
+  foreign key (department_id, school_id, faculty_id)
+    references public.departments (id, school_id, faculty_id)
+    on delete cascade
+);
+
 create table if not exists public.assignments (
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null references public.schools (id)
@@ -813,6 +835,12 @@ create trigger class_updates_updated_at
   before update on public.class_updates
   for each row execute function public.touch_updated_at();
 
+drop trigger if exists weekly_class_schedules_updated_at
+  on public.weekly_class_schedules;
+create trigger weekly_class_schedules_updated_at
+  before update on public.weekly_class_schedules
+  for each row execute function public.touch_updated_at();
+
 drop trigger if exists assignments_updated_at on public.assignments;
 create trigger assignments_updated_at
   before update on public.assignments
@@ -848,6 +876,7 @@ alter table public.academic_sessions enable row level security;
 alter table public.announcements enable row level security;
 alter table public.events enable row level security;
 alter table public.class_updates enable row level security;
+alter table public.weekly_class_schedules enable row level security;
 alter table public.assignments enable row level security;
 alter table public.bookmarks enable row level security;
 alter table public.feedback enable row level security;
@@ -895,6 +924,7 @@ revoke all on public.academic_sessions from public, anon, authenticated;
 revoke all on public.announcements from public, anon, authenticated;
 revoke all on public.events from public, anon, authenticated;
 revoke all on public.class_updates from public, anon, authenticated;
+revoke all on public.weekly_class_schedules from public, anon, authenticated;
 revoke all on public.assignments from public, anon, authenticated;
 revoke all on public.bookmarks from public, anon, authenticated;
 revoke all on public.feedback from public, anon, authenticated;
@@ -924,6 +954,7 @@ grant all on public.academic_sessions to service_role;
 grant all on public.announcements to service_role;
 grant all on public.events to service_role;
 grant all on public.class_updates to service_role;
+grant all on public.weekly_class_schedules to service_role;
 grant all on public.assignments to service_role;
 grant all on public.bookmarks to service_role;
 grant all on public.feedback to service_role;

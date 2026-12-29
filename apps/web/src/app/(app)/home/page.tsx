@@ -37,12 +37,17 @@ import {
   eventLocationLabel,
   hasClassScope,
   loadStudentClassUpdates,
+  loadStudentWeeklySchedule,
   loadStudentAnnouncements,
   loadStudentEvents,
   type StudentClassUpdate,
   type StudentAnnouncement,
   type StudentEvent,
 } from '@/lib/student/content';
+import {
+  getUpcomingWeeklyClass,
+  type WeeklyScheduleEntry,
+} from '@/lib/weekly-schedule';
 
 function getGreeting(): string {
   const hour = Number(new Intl.DateTimeFormat('en', {
@@ -72,6 +77,7 @@ export default async function HomePage() {
   let announcements: StudentAnnouncement[] = [];
   let events: StudentEvent[] = [];
   let classUpdates: StudentClassUpdate[] = [];
+  let weeklySchedule: WeeklyScheduleEntry[] = [];
   let campusCoordinates: Array<{
     lat: number;
     lng: number;
@@ -87,12 +93,16 @@ export default async function HomePage() {
       hasClassScope(user)
         ? loadStudentClassUpdates(config, user)
         : Promise.resolve(null),
+      hasClassScope(user)
+        ? loadStudentWeeklySchedule(config, user)
+        : Promise.resolve(null),
       loadCampusCoordinates(config, schoolId),
     ]);
     const [
       announcementsResult,
       eventsResult,
       classesResult,
+      scheduleResult,
       placesResult,
     ] = results;
 
@@ -114,12 +124,18 @@ export default async function HomePage() {
       classesFailed = true;
     }
 
+    if (scheduleResult?.ok) {
+      weeklySchedule = scheduleResult.items;
+    } else if (scheduleResult) {
+      classesFailed = true;
+    }
+
     if (placesResult.ok) {
       campusCoordinates = placesResult.coordinates;
     }
   }
 
-  const nextClass = classUpdates
+  const nextPostedClass = classUpdates
     .filter((item) => (
       item.status !== 'cancelled'
       && new Date(item.startsAt).getTime() >= Date.now()
@@ -128,6 +144,30 @@ export default async function HomePage() {
       new Date(first.startsAt).getTime()
       - new Date(second.startsAt).getTime()
     ))[0];
+  const nextWeeklyClass = getUpcomingWeeklyClass(
+    weeklySchedule,
+    new Date(),
+  );
+  const nextClass = nextWeeklyClass
+    && (
+      !nextPostedClass
+      || Date.parse(nextWeeklyClass.startsAt)
+        < Date.parse(nextPostedClass.startsAt)
+    )
+    ? {
+      courseCode: nextWeeklyClass.entry.courseCode,
+      courseTitle: nextWeeklyClass.entry.courseTitle,
+      startsAt: nextWeeklyClass.startsAt,
+      venue: nextWeeklyClass.entry.venue,
+      locationId: null,
+      source: 'weekly',
+    }
+    : nextPostedClass
+      ? {
+        ...nextPostedClass,
+        source: 'posted',
+      }
+      : null;
   const now = Date.now();
   const featuredEvent = events
     .filter((event) => Date.parse(event.startsAt) >= now)
@@ -232,7 +272,11 @@ export default async function HomePage() {
                 <strong>{formatLagosTime(nextClass.startsAt)}</strong>
               </time>
               <div>
-                <span className="home-next-class-status">Starts soon</span>
+                <span className="home-next-class-status">
+                  {nextClass.source === 'weekly'
+                    ? 'Weekly timetable'
+                    : 'Starts soon'}
+                </span>
                 <h3>{nextClass.courseCode} · {nextClass.courseTitle}</h3>
                 <p><MapPin aria-hidden="true" />{nextClass.venue}</p>
               </div>

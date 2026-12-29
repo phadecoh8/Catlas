@@ -7,6 +7,25 @@ Changelog, and versions follow Semantic Versioning.
 
 ### Added
 
+- Catline AI assistant at `/catline`: the Customer service agent answers
+  questions about Catlas from the curated knowledge files in
+  `apps/api/src/modules/assistant/knowledge/`, and the General assistant agent
+  answers any other question; messages go to `POST /api/assistant/chat`, which
+  calls Gemini REST with the server-only `GEMINI_API_KEY` and falls back to
+  matching FAQ entries and a clear FAQ-sourced label when the key is missing,
+  the free tier is busy or Gemini fails; known personal details in messages are
+  redacted before any Gemini request, the reply shows a privacy notice when a
+  detail was removed, requests are rate limited per student, and the chat labels
+  Catline as an AI assistant with a thinking state and clear send state
+- Catline chat upgrades: the mic button now turns browser speech recognition
+  into editable message text, the plus button asks whether to attach Pictures,
+  Files or Videos and filters the file picker to match, and the empty chat shows
+  short suggested prompts for the current agent; attachments stay on the device
+  and are not sent yet
+- Tests for assistant personal-data redaction, knowledge loading, FAQ fallback,
+  Gemini request handling, validation, local development previews, rate limits,
+  agent definitions, the assistant client, voice input helpers and the Catline
+  chat composer
 - Dedicated card-list pages for Faculties and Classrooms from the Home explore
   cards
 - Local development Search preview now shows the empty state without requiring
@@ -17,13 +36,6 @@ Changelog, and versions follow Semantic Versioning.
   nearest school-mapped building
 - Automatic email verification when the final code digit is entered or a full
   code is pasted
-
-### Changed
-
-- Replaced the malformed Search clear mark with the icon package's close icon
-- Passwords now require 6 to 8 characters, an uppercase letter, a number and
-  one of `#$%&*!`; generated admin temporary passwords follow the same rule
-
 - Role hierarchy and parent-created dashboard accounts: Founder creates School
   accounts, School creates Faculty accounts, Faculty creates HOD accounts and
   HOD creates class governor accounts from their Accounts pages via
@@ -164,6 +176,12 @@ Changelog, and versions follow Semantic Versioning.
   `apps/web/public/logo-light.png` and `logo-dark.png`, shown in the header,
   footer and join page brand marks; the light variant is the favicon and app
   icon
+
+### Changed
+
+- Replaced the malformed Search clear mark with the icon package's close icon
+- Passwords now require 6 to 8 characters, an uppercase letter, a number and one
+  of `#$%&*!`; generated admin temporary passwords follow the same rule
 
 ### Decided
 

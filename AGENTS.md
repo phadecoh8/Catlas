@@ -113,7 +113,7 @@ and Faculty of CIESA, with departments listed in `README.md`.
 | Waitlist database                                              | A separate Supabase PostgreSQL project, also used for Supabase Auth profiles                                                                  |
 | Validation                                                     | Zod                                                                                                                                           |
 | Auth                                                           | Supabase Auth for all roles with email and password; Next.js route handlers own admin business rules and scope checks until Express is set up |
-| Email                                                          | Sendliberty (via Supabase Send Email Hook)                                                                      |
+| Email                                                          | Sendliberty (via Supabase Send Email Hook)                                                                                                    |
 | Image storage                                                  | Cloudinary                                                                                                                                    |
 | AI assistant (graduation advice, customer service, onboarding) | Gemini API, free tier to start                                                                                                                |
 | Maps and routing                                               | OpenStreetMap tiles (Leaflet) with OSRM or OpenRouteService walking routes, 2D only                                                           |
@@ -149,20 +149,20 @@ business logic) so moving to Railway or a VPS later is simple.
 `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `SITE_URL`,
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
 `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY`, `FOUNDER_EMAIL`, `SL_API_KEY`,
-`SL_FROM_EMAIL`, `SEND_EMAIL_HOOK_SECRET`
+`SUPABASE_SERVICE_ROLE_KEY`, `FOUNDER_EMAIL`, `SL_API_KEY`, `SL_FROM_EMAIL`,
+`SEND_EMAIL_HOOK_SECRET`, `GEMINI_API_KEY`
 
 Only the OSM tile URL, the Cloudinary cloud name, and the Supabase project URL
 and publishable key may use the `NEXT_PUBLIC_` prefix. The routing key
 (`OPENROUTE_SERVICE_API_KEY`), Cloudinary API key and API secret, Sendliberty
-API key and Cloudinary secret stay server-side in Next.js route handlers. `@supabase/ssr` stores Supabase sessions
-in httpOnly cookies and refreshes them in the proxy; no Auth.js secret is
-needed. Keep the Supabase secret key server-side for waitlist reads. The legacy
-anon and service-role variables are supported as fallbacks. Restrict any
-tile-provider key to Catlas domains. Image uploads go through the backend using
-signed uploads, never with the Cloudinary secret in the browser. Create the
-founder account in Supabase Auth before launch; its password is not stored in
-`.env`.
+API key, Gemini API key and Cloudinary secret stay server-side in Next.js route
+handlers. `@supabase/ssr` stores Supabase sessions in httpOnly cookies and
+refreshes them in the proxy; no Auth.js secret is needed. Keep the Supabase
+secret key server-side for waitlist reads. The legacy anon and service-role
+variables are supported as fallbacks. Restrict any tile-provider key to Catlas
+domains. Image uploads go through the backend using signed uploads, never with
+the Cloudinary secret in the browser. Create the founder account in Supabase
+Auth before launch; its password is not stored in `.env`.
 
 ## 5. Code conventions
 

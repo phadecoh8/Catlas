@@ -1,13 +1,17 @@
 'use client';
 
 import {
-  useEffect, useState,
+  useEffect,
+  useRef,
+  useState,
 } from 'react';
 import {
   Menu,
 } from 'lucide-react';
 import {
   getAgentName,
+  getAgentSuggestions,
+  toAssistantAgentId,
 } from '@/components/assistant/catline-agents';
 import {
   CatlineChat,
@@ -15,6 +19,13 @@ import {
 import {
   CatlineSidebar,
 } from '@/components/assistant/catline-sidebar';
+import {
+  askCatline,
+} from '@/lib/assistant/client';
+import type {
+  AssistantAgentId,
+  AssistantChatMessage,
+} from '@/lib/assistant/types';
 import {
   type CatlineConversation,
   type CatlineStoredMessage,
@@ -28,6 +39,40 @@ type CatlineWorkspaceProps = {
   userName: string;
 };
 
+const MAX_REQUEST_MESSAGES = 12;
+const ATTACHMENTS_NOT_SUPPORTED = [
+  'Catline cannot read attachments yet.',
+  'Please type your question so I can help.',
+].join(' ');
+
+function buildRequestMessages(
+  messages: CatlineStoredMessage[],
+): AssistantChatMessage[] {
+  return messages
+    .filter((message) => {
+      return message.text.trim().length > 0;
+    })
+    .slice(-MAX_REQUEST_MESSAGES)
+    .map((message) => {
+      return {
+        role: message.role,
+        content: message.text.trim(),
+      };
+    });
+}
+
+function rateLimitMessage(message: string, retryAfterSeconds: number): string {
+  if (retryAfterSeconds <= 0) {
+    return message;
+  }
+
+  const wait = retryAfterSeconds === 1
+    ? '1 second'
+    : `${retryAfterSeconds} seconds`;
+
+  return `${message} Try again in about ${wait}.`;
+}
+
 export function CatlineWorkspace({
   userName,
 }: CatlineWorkspaceProps) {
@@ -35,14 +80,26 @@ export function CatlineWorkspace({
     CatlineConversation[]
   >([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [agentId, setAgentId] = useState('assistant');
+  const [agentId, setAgentId] = useState<AssistantAgentId>(
+    'customer-service',
+  );
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const sendingRef = useRef(false);
 
   useEffect(() => {
-    const stored = loadConversations();
+    const stored = loadConversations()
+      .map((conversation) => {
+        return {
+          ...conversation,
+          agentId: toAssistantAgentId(conversation.agentId),
+        };
+      });
+    const first = stored[0];
 
     setConversations(stored);
-    setActiveId(stored[0]?.id ?? null);
+    setActiveId(first?.id ?? null);
+    setAgentId(toAssistantAgentId(first?.agentId ?? 'customer-service'));
   }, []);
 
   const activeConversation = conversations.find(
@@ -54,52 +111,138 @@ export function CatlineWorkspace({
     saveConversations(next);
   }
 
-  function handleSend(text: string, attachments: string[]) {
+  function updateConversations(
+    update: (current: CatlineConversation[]) => CatlineConversation[],
+  ) {
+    setConversations((current) => {
+      const next = update(current);
+
+      saveConversations(next);
+      return next;
+    });
+  }
+
+  async function handleSend(text: string, attachments: string[]) {
+    const trimmed = text.trim();
+
+    if (sendingRef.current) {
+      return;
+    }
+
+    if (!trimmed && attachments.length === 0) {
+      return;
+    }
+
+    sendingRef.current = true;
+    setIsSending(true);
+
     const now = Date.now();
     const userMessage: CatlineStoredMessage = {
       id: createId(),
       role: 'user',
-      text,
+      text: trimmed,
       ...(attachments.length > 0 ? {
         attachments,
       } : {
       }),
     };
+    const requestAgentId = toAssistantAgentId(agentId);
+    const conversationId = activeConversation?.id ?? createId();
+    const requestMessages = buildRequestMessages([
+      ...(activeConversation?.messages ?? []),
+      userMessage,
+    ]);
+    const baseConversation: CatlineConversation = activeConversation
+      ? {
+        ...activeConversation,
+        agentId: requestAgentId,
+        updatedAt: now,
+        messages: [
+          ...activeConversation.messages,
+          userMessage,
+        ],
+      }
+      : {
+        id: conversationId,
+        title: buildConversationTitle(trimmed || attachments[0] || ''),
+        agentId: requestAgentId,
+        updatedAt: now,
+        messages: [
+          userMessage,
+        ],
+      };
+
+    updateConversations((current) => {
+      return [
+        baseConversation,
+        ...current.filter((item) => item.id !== baseConversation.id),
+      ];
+    });
+
+    if (!activeConversation) {
+      setActiveId(conversationId);
+    }
+
+    let assistantText: string;
+
+    try {
+      if (requestMessages.length === 0) {
+        assistantText = ATTACHMENTS_NOT_SUPPORTED;
+      } else {
+        const result = await askCatline({
+          agentId: requestAgentId,
+          messages: requestMessages,
+        });
+
+        if (result.ok) {
+          assistantText = result.reply;
+        } else if (result.code === 'RATE_LIMITED') {
+          assistantText = rateLimitMessage(
+            result.message,
+            result.retryAfterSeconds,
+          );
+        } else {
+          assistantText = result.message;
+        }
+      }
+    } catch {
+      assistantText = [
+        'Catline is unavailable right now.',
+        'Check your connection and try again.',
+      ].join(' ');
+    }
+
     const assistantMessage: CatlineStoredMessage = {
       id: createId(),
       role: 'assistant',
-      text: 'Catline is not connected yet. Your message stayed on this device and was not sent.',
+      text: assistantText,
     };
+    const finishedAt = Date.now();
 
-    if (!activeConversation) {
-      const conversation: CatlineConversation = {
-        id: createId(),
-        title: buildConversationTitle(text),
-        agentId,
-        updatedAt: now,
-        messages: [userMessage, assistantMessage],
+    updateConversations((current) => {
+      const target = current.find((item) => item.id === conversationId);
+
+      if (!target) {
+        return current;
+      }
+
+      const updated: CatlineConversation = {
+        ...target,
+        updatedAt: finishedAt,
+        messages: [
+          ...target.messages,
+          assistantMessage,
+        ],
       };
 
-      persist([conversation, ...conversations]);
-      setActiveId(conversation.id);
-      return;
-    }
+      return [
+        updated,
+        ...current.filter((item) => item.id !== conversationId),
+      ];
+    });
 
-    const updated: CatlineConversation = {
-      ...activeConversation,
-      agentId,
-      updatedAt: now,
-      messages: [
-        ...activeConversation.messages,
-        userMessage,
-        assistantMessage,
-      ],
-    };
-
-    persist([
-      updated,
-      ...conversations.filter((conversation) => conversation.id !== updated.id),
-    ]);
+    sendingRef.current = false;
+    setIsSending(false);
   }
 
   function handleClear() {
@@ -128,21 +271,23 @@ export function CatlineWorkspace({
     setActiveId(conversationId);
 
     if (conversation) {
-      setAgentId(conversation.agentId);
+      setAgentId(toAssistantAgentId(conversation.agentId));
     }
 
     setSidebarOpen(false);
   }
 
   function handleAgentChange(nextId: string) {
-    setAgentId(nextId);
+    const normalizedId = toAssistantAgentId(nextId);
+
+    setAgentId(normalizedId);
 
     if (activeConversation) {
       persist(conversations.map((conversation) =>
         conversation.id === activeConversation.id
           ? {
             ...conversation,
-            agentId: nextId,
+            agentId: normalizedId,
           }
           : conversation));
     }
@@ -198,9 +343,11 @@ export function CatlineWorkspace({
         <div className="catline-main">
           <CatlineChat
             agentName={getAgentName(agentId)}
+            isSending={isSending}
             messages={activeConversation?.messages ?? []}
             onClear={handleClear}
             onSend={handleSend}
+            suggestions={getAgentSuggestions(agentId)}
           />
         </div>
       </div>

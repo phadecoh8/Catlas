@@ -57,17 +57,16 @@ navigate page only, with the OSM attribution kept visible.
   profile reads and updates. `@supabase/ssr` stores session cookies and
   refreshes them in the Next.js proxy. Supabase's Send Email Hook calls
   `/api/auth/email-hook`, which verifies the hook signature and sends auth
-  verification and recovery emails through Sendliberty using server-only keys. The
-  newsletter routes use the same Supabase project and a separate Sendliberty
-  template for double opt-in confirmations
-  and founder sends. Next.js reads waitlist entries with server-side `fetch` and
-  a server-only Supabase secret key. Legacy anon and service-role keys are
-  supported as fallbacks. The project also holds the interim buildings,
-  locations, indoor places, announcements, events, class updates, assignments
-  and bookmarks used by the School dashboard and student app until the Express
-  API is set up. Next.js route handlers read and write those tables: student
-  reads require a signed-in student session and filter by the session's school
-  and scope.
+  verification and recovery emails through Sendliberty using server-only keys.
+  The newsletter routes use the same Supabase project and a separate Sendliberty
+  template for double opt-in confirmations and founder sends. Next.js reads
+  waitlist entries with server-side `fetch` and a server-only Supabase secret
+  key. Legacy anon and service-role keys are supported as fallbacks. The project
+  also holds the interim buildings, locations, indoor places, announcements,
+  events, class updates, assignments and bookmarks used by the School dashboard
+  and student app until the Express API is set up. Next.js route handlers read
+  and write those tables: student reads require a signed-in student session and
+  filter by the session's school and scope.
 - **Jobs:** level rollover, session lock, graduation recommendation, reminders,
   retention cleanup. All are safe to run twice.
 - **Images:** stored on Cloudinary. The database keeps the `public_id` and URL.
@@ -87,9 +86,21 @@ navigate page only, with the OSM attribution kept visible.
   also change their password at `/admin/account/password` and use forgot
   password from `/meh/login`. School's Verification page handles student-list
   CSV uploads and enrollment review.
-- **Catlas AI assistant:** answers from the knowledge files in
-  `apps/api/src/modules/assistant/knowledge/`. It never sees personal data and
-  cannot perform actions.
+- **Catlas AI assistant (Catline):** the student page at `/catline` sends the
+  selected agent (`customer-service` or `general`) and recent messages to
+  `POST /api/assistant/chat`, a Next.js route handler until the Express API is
+  set up. The route verifies the student session (local development previews are
+  allowed), rate limits per user, redacts known personal details, loads the
+  curated knowledge files from `apps/api/src/modules/assistant/knowledge/`
+  (included in the Next build via `outputFileTracingIncludes`) for Customer
+  service only, and calls Gemini through REST with the server-only
+  `GEMINI_API_KEY`. Customer service answers only from the knowledge base;
+  General assistant answers any other question using general knowledge. When the
+  key is missing or Gemini is unavailable, it falls back to matching FAQ entries
+  and labels the answer as FAQ-sourced, or says the General assistant is
+  unavailable for non-Catlas questions. Chats stay in browser storage. The
+  assistant never sees account records, cannot perform actions, and treats user
+  messages as untrusted text.
 
 ## Multi-school model
 
@@ -134,9 +145,9 @@ Summarised from `docs/PRODUCT.md` (Login and session flow): Supabase Auth
 verifies email addresses, manages passwords and rotates refresh tokens for
 students and dashboard accounts. It sends signup and recovery emails through the
 Send Email Hook route, which delivers a 6 to 10 digit code and one-click link
-with Sendliberty. The signup link opens `/verify-email` with the code filled in and
-verifies automatically, then sends accepted students to `/home`; typing the code
-on the page does the same. Pending or declined students are held at
+with Sendliberty. The signup link opens `/verify-email` with the code filled in
+and verifies automatically, then sends accepted students to `/home`; typing the
+code on the page does the same. Pending or declined students are held at
 `/enrollment-status`. Student signups are auto-accepted when their details match
 an uploaded student-list entry, or when the School later uploads a matching
 list; the School reviews other signups. `@supabase/ssr` keeps the session in

@@ -46,8 +46,8 @@ get guided there on a live 2D map.
   newsletters to confirmed subscribers with unsubscribe links.
 - **Low data mode.** Small images, no animations and the map loads on tap, for
   slow connections.
-- **Catlas AI assistant.** Answers questions, teaches new users how to use the
-  site, and knows what Catlas is.
+- **Catlas AI assistant.** Customer service answers questions about Catlas, and
+  General assistant answers any other question.
 - **Cat messages.** A crying cat for errors, a happy cat for arrival, account
   created and email verified, and a cat on the 404 and empty screens.
 - **Extras:** bookmarks ("most bookmarked" ranking), in-app notifications, dark
@@ -117,8 +117,14 @@ declined students cannot enter the student app.
 - **Homepage:** Near me, Central Library, Labs by faculty and Saved shortcuts;
   Events and Announcements sections. Near me searches nearby campus buildings
   from the user's device location.
-- **Catline:** an AI assistant page opened from the final paw-print footer icon;
-  Gemini API connection will be added later
+- **Catline:** an AI assistant page opened from the final paw-print footer icon.
+  It has two agents: Customer service answers questions about Catlas from the
+  curated knowledge base, and General assistant answers any other question. It
+  offers suggested prompts, voice input where the browser supports it, and a
+  Pictures, Files or Videos attachment picker (attachments stay on the device
+  and are not sent yet). It redacts known personal details before calling Gemini
+  and falls back to matching FAQ answers when `GEMINI_API_KEY` is not set or
+  Gemini is unavailable.
 - **Search:** category filter chips (most bookmarked, mini mart, and so on), in
   the style of Spotify's search page
 - **Classroom:** class details and assignments for the user's department and
@@ -163,7 +169,7 @@ offline campus paths, email notifications (Sendliberty limits), and payments.
 | Backend             | Node.js + Express                                                                                                                  |
 | Database            | PostgreSQL with Drizzle ORM for the app; Supabase PostgreSQL for the separate waitlist database                                    |
 | Auth                | Supabase Auth for students and all admin roles; Next.js route handlers own business rules and scope checks until Express is set up |
-| Email               | Sendliberty (via Supabase Send Email Hook and newsletter)                                                                                |
+| Email               | Sendliberty (via Supabase Send Email Hook and newsletter)                                                                          |
 | Images              | Cloudinary                                                                                                                         |
 | AI assistant        | Gemini API, free tier to start (graduation advice, customer service, onboarding)                                                   |
 | Maps and routing    | OpenStreetMap tiles (Leaflet) with OSRM or OpenRouteService walking routes (2D only)                                               |
@@ -298,6 +304,7 @@ FOUNDER_EMAIL=
 SL_API_KEY=
 SL_FROM_EMAIL=
 SEND_EMAIL_HOOK_SECRET=
+GEMINI_API_KEY=
 ```
 
 The base OpenStreetMap tiles need no key. Set `NEXT_PUBLIC_OSM_TILE_URL` only
@@ -305,6 +312,8 @@ when you move to a tile provider or self-host. The routing key
 (`OPENROUTE_SERVICE_API_KEY`) stays server-side. Restrict any tile-provider key
 to the Catlas domains. Sendliberty uses `SL_API_KEY` for auth emails and
 newsletter sends; custom sender-domain, SPF, DKIM and DMARC work is deferred.
+`GEMINI_API_KEY` stays server-side and powers Catline when set. When it is
+missing, Catline answers from matching FAQ entries and says so.
 
 ## Security
 

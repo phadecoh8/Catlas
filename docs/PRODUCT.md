@@ -384,31 +384,53 @@ layout.
 - **Extras:** bookmarks, campus events, class reminders, and Light (Sepia) and
   Dark (Midnight) themes.
 
-## Future Catlas AI assistant (Catline)
+## Catlas AI assistant (Catline)
 
-Catline is deferred to a future update. When work on it begins, one assistant,
-powered by the Gemini API (free tier to start), is planned for four jobs:
+Catline lives in the student app at `/catline`. The student page has two agents,
+chosen from the Agents menu in the sidebar:
 
-1. **Graduation advice** for the admin side (see Academic session).
-2. **Customer service:** answer questions about Catlas and common problems.
-3. **Teach new users** how to use the website (a first-run guide).
-4. **Know Catlas:** what it is, its features, who it is for, how it helps, and
-   the FAQ.
+1. **Customer service:** answers questions about Catlas from the curated Catlas
+   knowledge base (`apps/api/src/modules/assistant/knowledge/`), not from the
+   open web. This covers what Catlas is, its features, who it is for, how it
+   helps, how to use the app, common problems, fixes and the FAQ.
+2. **General assistant:** answers any other question on any topic using Gemini's
+   general knowledge. If asked about Catlas, it points to Customer service.
+
+Graduation advice for the admin side (see Academic session) is still planned for
+a future update.
 
 Rules:
 
-- It answers only from a curated Catlas knowledge base
-  (`apps/api/src/modules/assistant/knowledge/`), not from the open web.
-- It has no access to student data, accounts or any action. It never changes
-  anything.
-- Send it no personal data (see Academic session).
-- If it cannot help, it points to Report a problem or the user's school.
-- Label it clearly as an AI assistant. Rate limit it, and fall back to the FAQ
-  when the free tier is unavailable.
-- Treat everything users type as untrusted (prompt injection). Chats stay on the
-  user's device (browser storage only) and are never sent to the server.
-- Catline will have its own footer tab. The assistant page must not send
-  messages until the Gemini service and the privacy safeguards are ready.
+- Customer service answers only from the curated knowledge files, never from the
+  open web or general knowledge.
+- General assistant may use general knowledge for questions outside Catlas, but
+  must be honest when it does not know and must not present legal, medical or
+  financial information as professional advice.
+- Both agents have no access to student data, accounts or any action. They never
+  change anything.
+- Personal details such as names, emails, phone numbers, passwords, verification
+  codes, JAMB registration numbers, matric numbers and student IDs are not sent
+  to Gemini. Known details in a message are removed before the request is sent
+  and the reply shows a short privacy notice.
+- If Customer service cannot help, it points to Report a problem for place, map,
+  photo, office, room or app issues, or to Feedback to reach the user's school.
+- Catline is labelled as AI. Requests are rate limited per account.
+- It uses the Gemini API (free tier to start) when `GEMINI_API_KEY` is set. When
+  the key is missing, the free tier is busy or Gemini fails, Customer service
+  answers from matching FAQ entries and says so, and General assistant says it
+  is unavailable right now.
+- Everything users type is treated as untrusted (prompt injection). Chats stay
+  on the user's device in browser storage. Message text is sent to the server
+  route only to get a reply.
+- The chat box has a mic button for voice input where the browser supports it.
+  Speech becomes editable text in the message box before sending.
+- The plus button asks whether to attach Pictures, Files or Videos. Attachment
+  names stay on the device and are not uploaded or read by Catline yet.
+- The empty chat offers short suggested prompts for the selected agent.
+- Catline has its own footer tab.
+- Local development may preview the student route and send messages without a
+  session, like the other student previews. Production requires an accepted
+  student session.
 
 ## Routing, navigation and indoor mapping
 
@@ -513,9 +535,9 @@ Electrical, Systems Engineering) come later. Keep the data model general.
   current location beyond the campus boundary and navigate to a campus
   destination, such as a school gate. Do not limit future route starts to the
   campus area.
-- **Catline AI assistant:** answer Catlas questions, help with customer service
-  and onboarding, and provide graduation advice. This work is deferred until the
-  core app is further along.
+- **Catline graduation advice:** answer graduation questions for the admin side
+  from the Catline knowledge base once the graduation flow is further along. The
+  student-facing Customer service and General assistant agents are live.
 - **School contributions:** add a contribution page to the website where other
   schools can add themselves to the Catlas school list and take care of the
   setup work for their school. Plan the contribution flow later.

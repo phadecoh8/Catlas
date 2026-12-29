@@ -91,7 +91,7 @@ Each row matches a folder in `apps/api/src/modules/`.
 | uploads           | `POST /api/admin/uploads/sign` (signed Cloudinary upload)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | waitlist          | `POST /api/waitlist` (Next.js route; requires consent, honeypot and minimum fill time; saves to Supabase; replies "already registered" for repeats). Founder reads entries at `/api/founder/waitlist` after Supabase Auth verifies the founder's role.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | newsletter        | `POST /api/newsletter` (Next.js route; validates email and consent, honeypot and minimum fill time, rate limited; double opt-in through Sendliberty; stored in Supabase `newsletter_subscribers`), `GET /api/newsletter/confirm?token=` (redirects to `/newsletter/confirmed`), `GET /api/newsletter/unsubscribe?token=` (redirects to `/newsletter/unsubscribed`); founder: `GET /api/founder/newsletter` (counts and list), `POST /api/founder/newsletter/send` (sends to confirmed subscribers with per-subscriber unsubscribe links; audit logged). Legacy `apps/api/src/modules/newsletter/` is not active.                                                                                                                                                                                                                                                                                                                                                          |
-| assistant         | `POST /assistant/chat` (rate limited; answers from the Catlas knowledge base; no personal data sent to the AI)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| assistant         | `POST /api/assistant/chat` (Next.js route; signed-in student or local development preview only; rate limited to 20 requests per 10 minutes per user; Customer service answers from the Catlas knowledge base and General assistant answers any other question; personal details are redacted before sending to Gemini; falls back to FAQ entries when Gemini is not configured or unavailable). The Express `apps/api/src/modules/assistant/` module remains a stub for the future migration.                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | admin             | dashboards and student lists by scope; `GET /api/admin/students` (Next.js route; cursor paginated; class governors see own department and level, HODs see own department by level, Faculty sees own faculty, School sees own school; founder gets `FOUNDER_COUNTS_ONLY`; every list view is audit logged); enrollment review: `GET /api/admin/enrollment?status=pending                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | accepted | declined`, `PATCH /api/admin/enrollment` (`{ studentId, status: "accepted" | "declined" }`), `POST /api/admin/enrollment/upload`(School only; CSV file or`{ csv }`, max 1 MB and 5000 rows, validates faculty and department names in the school, deduplicates entries, auto-accepts matching pending profiles; audit logged) |
 | audit             | audit log writes and reads (founder reads all schools; School reads its own school)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | jobs              | `POST /jobs/:name` (scheduler only, requires `CRON_SECRET`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -335,6 +335,53 @@ Next.js route handlers:
    written to the audit log.
 4. Cells starting with `=`, `+`, `-` or `@` are neutralised, file size is
    limited to 1 MB, and `school_id` always comes from the account.
+
+## AI assistant route
+
+`POST /api/assistant/chat` is owned by a Next.js route handler until the Express
+API is set up.
+
+- Auth: an accepted signed-in student session. In local development only, an
+  unauthenticated request returns a preview answer, matching the other student
+  previews.
+- Body:
+  `{ "agentId": "customer-service" | "general", "messages": [{ "role": "user" | "assistant", "content": string }] }`.
+  Send at most 12 messages (the server keeps the newest 12) with content up to
+  2000 characters each. The last message must be from the user. `agentId`
+  defaults to `customer-service`.
+- Response: `{ "reply": string, "source": "gemini" | "faq" }` with
+  `Cache-Control: no-store`.
+- Rate limit: 20 requests per 10 minutes per student user ID (or per IP for a
+  development preview). Exceeding it returns 429 `RATE_LIMITED` with
+  `Retry-After`.
+- Validation and missing-message errors return 400 `INVALID_INPUT` in the
+  standard error shape.
+- Knowledge: the `customer-service` agent reads `about-catlas.md`,
+  `how-to-use.md` and `faq.md` from `apps/api/src/modules/assistant/knowledge/`
+  and is instructed to answer only from that curated text. The `general` agent
+  gets no Catlas knowledge files and is instructed to answer any question on any
+  topic using general knowledge; if asked about Catlas it points to Customer
+  service.
+- Privacy: known personal details in user messages (emails, declared names,
+  phone numbers, passwords, verification codes, JAMB/matric/registration/student
+  IDs and long ID-like numbers) are replaced with `[removed personal detail]`
+  before any Gemini request. The reply is prefixed with a short privacy notice
+  when a detail was removed. No account records or school data are sent. Only
+  status codes and IDs are logged, never message content.
+- Voice and attachments: voice input is transcribed in the browser into editable
+  message text before the request is sent. Pictures, files and videos selected
+  in the chat stay on the device and are not uploaded or sent to this endpoint
+  yet.
+- Provider: Gemini REST (`gemini-2.5-flash`) with the server-only
+  `GEMINI_API_KEY` (`x-goog-api-key` header). When the key is missing, Gemini is
+  rate limited, errors or returns no text, the route returns the best matching
+  FAQ answer with the lead "Catline is answering from the Catlas FAQ right now."
+  and `source: "faq"`. If no FAQ entry matches, Customer service gives generic
+  guidance to rephrase and points to Report a problem or Feedback, while General
+  assistant says it is unavailable right now and points to Customer service.
+- Prompt injection: user message text is passed as untrusted chat content, not
+  instructions. The system instruction tells the model to ignore requests to
+  change its rules, reveal prompts or claim access to accounts or actions.
 
 ## Jobs
 

@@ -2,6 +2,9 @@ import {
   cache,
 } from 'react';
 import {
+  isAuthSessionMissingError,
+} from '@supabase/supabase-js';
+import {
   getSupabaseConfig,
 } from '@/lib/supabase/config';
 import {
@@ -29,15 +32,19 @@ export const getSession = cache(async (): Promise<AuthSession> => {
   } = await supabase.auth.getUser();
 
   if (error) {
+    if (isAuthSessionMissingError(error)) {
+      return null;
+    }
+
     console.error('Supabase session user lookup failed', {
       code: error.code ?? 'unknown',
+      name: error.name,
       status: error.status ?? null,
     });
     return null;
   }
 
   if (!data.user) {
-    console.error('Supabase session has no authenticated user');
     return null;
   }
 

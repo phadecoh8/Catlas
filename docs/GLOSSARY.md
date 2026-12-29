@@ -48,7 +48,7 @@ Terms used across the project, so people and AI tools read them the same way.
 | Waitlist            | A form in the landing page. Sign-ups are saved in a separate Supabase project so people can be signed in at launch                     |
 | Newsletter          | An email signup on the landing page for product updates, confirmed by double opt-in and sent by the founder                            |
 | Enrollment review   | School review of student signups; matching student-list uploads auto-accept accounts                                                   |
-| Catlas AI assistant | The Gemini-powered helper: customer service, new-user teaching, product knowledge and graduation advice                                |
+| Catlas AI assistant | The Gemini-powered helper at `/catline`: Customer service (Catlas questions) and General assistant (any other question)                |
 | Trail               | The red route line between the user and the destination on the map                                                                     |
 | Double opt-in       | A newsletter signup that is confirmed by clicking a link in an email before the address is added                                       |
 | Honeypot            | A hidden form field that real people never fill in, used to catch bots                                                                 |

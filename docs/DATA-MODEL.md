@@ -30,8 +30,10 @@ photo_public_id, lat, lng, opening_hours), `locations` (building_id, name,
 category, description, photo_url, photo_public_id, lat, lng,
 visitor_accessible), `indoor_places` (building_id, floor, name, type,
 description, photo_url, photo_public_id), `academic_sessions` (school_id, name,
-ends_on, next_starts_on, status), `announcements` and `events` (school_id,
-scope, faculty_id, department_id, author_role, author_id, content, times; events
+semester_one_starts_on, semester_one_ends_on, semester_two_starts_on,
+semester_two_ends_on, ends_on, next_starts_on, status), `announcements` and
+`events` (school_id, scope, faculty_id, department_id, author_role, author_id,
+content, times; announcements also store an optional `ends_on` date; events
 also store optional banner URL and public ID plus `location_type` (`none`,
 `campus` or `outside`), validated campus location ID and name snapshot,
 outside-campus location and optional venue details), `class_updates` and

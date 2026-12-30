@@ -169,6 +169,7 @@ export async function PATCH(
         body: JSON.stringify({
           title: parsed.data.title,
           body: parsed.data.body,
+          ends_on: parsed.data.endsOn,
           banner_url: parsed.data.bannerUrl,
           banner_public_id: parsed.data.bannerPublicId,
         }),

@@ -20,6 +20,7 @@ export type StudentAnnouncement = {
   title: string;
   body: string;
   bannerUrl: string | null;
+  endsOn: string;
   author: string;
   createdAt: string;
 };
@@ -99,6 +100,7 @@ type AnnouncementRow = {
   title: string;
   body: string;
   banner_url: string | null;
+  ends_on: string | null;
   author_role: string;
   faculty_id: string | null;
   department_id: string | null;
@@ -258,6 +260,29 @@ async function fetchRows<T>(
   };
 }
 
+function lagosDateString(date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
+function setUpcomingFilter(
+  params: URLSearchParams,
+  startColumn: string,
+  endColumn: string,
+): void {
+  const now = new Date().toISOString();
+
+  params.set(
+    'and',
+    `(or(${endColumn}.gte.${now},and(${endColumn}.is.null,` +
+    `${startColumn}.gte.${now})))`,
+  );
+}
+
 export async function loadStudentAnnouncements(
   config: SupabaseConfig,
   user: AuthUser,
@@ -271,13 +296,17 @@ export async function loadStudentAnnouncements(
 
   const params = new URLSearchParams({
     select:
-      'id,scope,title,body,banner_url,author_role,faculty_id,' +
+      'id,scope,title,body,banner_url,ends_on,author_role,faculty_id,' +
       'department_id,created_at',
     school_id: `eq.${user.schoolId}`,
     or: audienceFilter(user),
     order: 'created_at.desc,id.desc',
     limit: '100',
   });
+  params.set(
+    'and',
+    `(or(ends_on.is.null,ends_on.gte.${lagosDateString()}))`,
+  );
   const result = await fetchRows<AnnouncementRow>(
     config,
     'announcements',
@@ -300,6 +329,7 @@ export async function loadStudentAnnouncements(
           title: row.title,
           body: row.body,
           bannerUrl: row.banner_url ?? null,
+          endsOn: row.ends_on ?? '',
           author: authorLabel(row.author_role),
           createdAt: row.created_at,
         };
@@ -331,7 +361,7 @@ export async function loadStudentEvents(
   });
 
   if (upcomingOnly) {
-    params.set('starts_at', `gte.${new Date().toISOString()}`);
+    setUpcomingFilter(params, 'starts_at', 'ends_at');
   }
 
   const result = await fetchRows<EventRow>(config, 'events', params);
@@ -413,6 +443,7 @@ export async function loadStudentClassUpdates(
     order: 'starts_at.asc,id.asc',
     limit: '100',
   });
+  setUpcomingFilter(params, 'starts_at', 'ends_at');
   const result = await fetchRows<ClassUpdateRow>(
     config,
     'class_updates',
@@ -520,6 +551,7 @@ export async function loadStudentClassUpdate(
     level: `eq.${user.level}`,
     limit: '1',
   });
+  setUpcomingFilter(params, 'starts_at', 'ends_at');
   const result = await fetchRows<ClassUpdateRow>(
     config,
     'class_updates',

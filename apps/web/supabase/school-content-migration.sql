@@ -70,6 +70,10 @@ create table if not exists public.academic_sessions (
     on delete cascade,
   name text not null default 'Current session',
   ends_on date not null,
+  semester_one_starts_on date,
+  semester_one_ends_on date,
+  semester_two_starts_on date,
+  semester_two_ends_on date,
   next_starts_on date not null,
   status text not null default 'active'
     check (status in ('active', 'closed')),
@@ -88,6 +92,7 @@ create table if not exists public.announcements (
   body text not null,
   banner_url text,
   banner_public_id text,
+  ends_on date,
   author_role text not null,
   posted_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
@@ -248,6 +253,9 @@ create index if not exists announcements_school_scope_idx
 create index if not exists events_school_starts_idx
   on public.events (school_id, starts_at);
 
+create index if not exists events_school_ends_idx
+  on public.events (school_id, ends_at);
+
 create index if not exists events_school_scope_idx
   on public.events (school_id, faculty_id, department_id);
 
@@ -258,6 +266,17 @@ create index if not exists class_updates_scope_starts_idx
     level,
     starts_at
   );
+
+create index if not exists class_updates_scope_ends_idx
+  on public.class_updates (
+    school_id,
+    department_id,
+    level,
+    ends_at
+  );
+
+create index if not exists announcements_school_ends_idx
+  on public.announcements (school_id, ends_on);
 
 create index if not exists assignments_scope_deadline_idx
   on public.assignments (

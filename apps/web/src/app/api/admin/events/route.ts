@@ -165,7 +165,7 @@ export async function POST(request: Request) {
     banner_public_id: parsed.data.bannerPublicId,
     ...location.fields,
     starts_at: parsed.data.startsAt,
-    ends_at: parsed.data.endsAt ?? null,
+    ends_at: parsed.data.endsAt,
     posted_by: access.session.user.id,
   };
   let response: Response;

@@ -55,6 +55,9 @@ import {
   DELETE as deleteClassUpdate,
   PATCH as updateClassUpdate,
 } from '@/app/api/admin/class-updates/[id]/route';
+import {
+  PUT as updateSession,
+} from '@/app/api/admin/session/route';
 
 type FetchCall = [
   string,
@@ -157,6 +160,66 @@ beforeEach(() => {
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 });
 
+describe('school academic sessions', () => {
+  it('requires ordered dates for both semesters', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'school',
+      facultyId: null,
+      departmentId: null,
+    }));
+    const response = await updateSession(jsonRequest({
+      semesterOneStartsOn: '2027-01-10',
+      semesterOneEndsOn: '2027-05-30',
+      semesterTwoStartsOn: '2027-05-01',
+      semesterTwoEndsOn: '2027-10-30',
+      nextStartsOn: '2027-11-01',
+    }, 'PUT'));
+
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('saves the semester ranges and locks the session through semester two', async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({
+      role: 'school',
+      facultyId: null,
+      departmentId: null,
+    }));
+    fetchMock.mockResolvedValueOnce(Response.json([
+      {
+        id: recordId,
+        name: '2027/2028 session',
+        ends_on: '2027-10-30',
+        semester_one_starts_on: '2027-01-10',
+        semester_one_ends_on: '2027-05-30',
+        semester_two_starts_on: '2027-06-10',
+        semester_two_ends_on: '2027-10-30',
+        next_starts_on: '2027-11-01',
+        status: 'active',
+        updated_at: '2026-12-30T09:00:00Z',
+      },
+    ]));
+    const response = await updateSession(jsonRequest({
+      name: '2027/2028 session',
+      semesterOneStartsOn: '2027-01-10',
+      semesterOneEndsOn: '2027-05-30',
+      semesterTwoStartsOn: '2027-06-10',
+      semesterTwoEndsOn: '2027-10-30',
+      nextStartsOn: '2027-11-01',
+    }, 'PUT'));
+
+    expect(response.status).toBe(200);
+    expect(callBody(0)).toMatchObject({
+      ends_on: '2027-10-30',
+      semester_one_starts_on: '2027-01-10',
+      semester_one_ends_on: '2027-05-30',
+      semester_two_starts_on: '2027-06-10',
+      semester_two_ends_on: '2027-10-30',
+      next_starts_on: '2027-11-01',
+    });
+  });
+});
+
 describe('admin content access', () => {
   it('requires a signed-in user', async () => {
     mocks.getSession.mockResolvedValue(null);
@@ -185,6 +248,16 @@ describe('admin content access', () => {
 });
 
 describe('admin announcements', () => {
+  it('requires an announcement end date', async () => {
+    const response = await createAnnouncement(jsonRequest({
+      title: 'Department notice',
+      body: 'Read this.',
+    }));
+
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('uses the poster session scope and ignores client scope fields', async () => {
     fetchMock
       .mockResolvedValueOnce(mockAcademicSession())
@@ -194,6 +267,7 @@ describe('admin announcements', () => {
           scope: 'department',
           title: 'Department notice',
           body: 'Read this.',
+          ends_on: '2027-01-15',
           author_role: 'hod',
           faculty_id: facultyId,
           department_id: departmentId,
@@ -208,6 +282,7 @@ describe('admin announcements', () => {
     const response = await createAnnouncement(jsonRequest({
       title: 'Department notice',
       body: 'Read this.',
+      endsOn: '2027-01-15',
       schoolId: otherSchoolId,
       facultyId: otherFacultyId,
       departmentId: otherFacultyId,
@@ -234,6 +309,7 @@ describe('admin announcements', () => {
       author_role: 'hod',
       title: 'Department notice',
       body: 'Read this.',
+      ends_on: '2027-01-15',
       posted_by: userId,
     });
     expect(callBody(1)).not.toHaveProperty('schoolId');
@@ -253,6 +329,7 @@ describe('admin announcements', () => {
     const response = await createAnnouncement(jsonRequest({
       title: 'Late notice',
       body: 'Too late.',
+      endsOn: '2027-01-15',
     }));
     const body = (await response.json()) as {
       error: {
@@ -296,6 +373,16 @@ describe('admin events', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('requires events to have an end date and time', async () => {
+    const response = await createEvent(jsonRequest({
+      title: 'Event without end',
+      startsAt: '2027-01-10T10:00:00+01:00',
+    }));
+
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('posts Faculty events as faculty announcements and events', async () => {
     mocks.getSession.mockResolvedValue(sessionFor({
       role: 'faculty',
@@ -312,7 +399,7 @@ describe('admin events', () => {
           description: 'Details',
           venue: 'Main Hall',
           starts_at: '2026-12-24T10:00:00+01:00',
-          ends_at: null,
+          ends_at: '2026-12-24T12:00:00+01:00',
           author_role: 'faculty',
           created_at: '2026-12-23T09:00:00Z',
           updated_at: '2026-12-23T09:00:00Z',
@@ -325,6 +412,7 @@ describe('admin events', () => {
       description: 'Details',
       venue: 'Main Hall',
       startsAt: '2026-12-24T10:00:00+01:00',
+      endsAt: '2026-12-24T12:00:00+01:00',
       schoolId: otherSchoolId,
     }));
 
@@ -449,6 +537,7 @@ describe('admin assignments and class updates', () => {
       courseTitle: 'Engineering Mathematics',
       venue: 'Hall A',
       startsAt: '2026-12-24T10:00:00+01:00',
+      endsAt: '2026-12-24T12:00:00+01:00',
       status: 'moved',
     }));
 
@@ -476,6 +565,7 @@ describe('admin assignments and class updates', () => {
           body: JSON.stringify({
             venue: 'Hall B',
             startsAt: '2026-12-24T11:00:00+01:00',
+            endsAt: '2026-12-24T12:00:00+01:00',
             status: 'scheduled',
           }),
         },
@@ -510,9 +600,16 @@ describe('admin content edit and delete', () => {
       .mockResolvedValueOnce(Response.json([
         {
           id: recordId,
+          banner_public_id: null,
+        },
+      ]))
+      .mockResolvedValueOnce(Response.json([
+        {
+          id: recordId,
           scope: 'department',
           title: 'Updated notice',
           body: 'Updated body.',
+          ends_on: '2027-01-15',
           author_role: 'hod',
           faculty_id: facultyId,
           department_id: departmentId,
@@ -526,6 +623,7 @@ describe('admin content edit and delete', () => {
       jsonRequest({
         title: 'Updated notice',
         body: 'Updated body.',
+        endsOn: '2027-01-15',
         schoolId: otherSchoolId,
         scope: 'school',
       }, 'PATCH'),
@@ -537,19 +635,22 @@ describe('admin content edit and delete', () => {
         title: string;
       };
     };
-    const query = callUrl(1).searchParams;
+    const query = callUrl(2).searchParams;
 
     expect(response.status).toBe(200);
     expect(body.announcement.id).toBe(recordId);
     expect(body.announcement.title).toBe('Updated notice');
-    expect(callInit(1)?.method).toBe('PATCH');
+    expect(callInit(2)?.method).toBe('PATCH');
     expect(query.get('id')).toBe(`eq.${recordId}`);
     expect(query.get('school_id')).toBe(`eq.${schoolId}`);
     expect(query.get('scope')).toBe('eq.department');
     expect(query.get('department_id')).toBe(`eq.${departmentId}`);
-    expect(callBody(1)).toEqual({
+    expect(callBody(2)).toEqual({
       title: 'Updated notice',
       body: 'Updated body.',
+      banner_url: null,
+      banner_public_id: null,
+      ends_on: '2027-01-15',
     });
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith({
       category: 'admin_action',
@@ -612,7 +713,7 @@ describe('admin content edit and delete', () => {
           description: null,
           venue: null,
           starts_at: '2026-12-24T10:00:00+01:00',
-          ends_at: null,
+          ends_at: '2026-12-24T12:00:00+01:00',
           author_role: 'faculty',
           created_at: '2026-12-23T09:00:00Z',
           updated_at: '2026-12-23T10:00:00Z',
@@ -624,7 +725,7 @@ describe('admin content edit and delete', () => {
         description: '   ',
         venue: '',
         startsAt: '2026-12-24T10:00:00+01:00',
-        endsAt: null,
+        endsAt: '2026-12-24T12:00:00+01:00',
       }, 'PATCH'),
       contextFor(),
     );
@@ -653,7 +754,7 @@ describe('admin content edit and delete', () => {
       campus_location_id: null,
       campus_location_name: null,
       outside_location: null,
-      ends_at: null,
+      ends_at: '2026-12-24T12:00:00+01:00',
     });
     expect(mocks.writeAuditEntry).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -686,7 +787,7 @@ describe('admin content edit and delete', () => {
           campus_location_name: 'Main Hall',
           outside_location: null,
           starts_at: '2026-12-24T10:00:00+01:00',
-          ends_at: null,
+          ends_at: '2026-12-24T12:00:00+01:00',
           author_role: 'hod',
           created_at: '2026-12-23T09:00:00Z',
           updated_at: '2026-12-23T09:00:00Z',
@@ -704,6 +805,7 @@ describe('admin content edit and delete', () => {
       campusLocationId: locationId,
       outsideLocation: 'Ignored outside place',
       startsAt: '2026-12-24T10:00:00+01:00',
+      endsAt: '2026-12-24T12:00:00+01:00',
     }));
     const body = (await response.json()) as {
       event: {
@@ -743,6 +845,7 @@ describe('admin content edit and delete', () => {
       locationType: 'campus',
       campusLocationId: locationId,
       startsAt: '2026-12-24T10:00:00+01:00',
+      endsAt: '2026-12-24T12:00:00+01:00',
     }));
     const body = (await response.json()) as {
       error: {
@@ -761,6 +864,7 @@ describe('admin content edit and delete', () => {
       locationType: 'outside',
       outsideLocation: '   ',
       startsAt: '2026-12-24T10:00:00+01:00',
+      endsAt: '2026-12-24T12:00:00+01:00',
     }));
 
     expect(response.status).toBe(400);

@@ -32,9 +32,7 @@ export const classUpdateSchema = z.object({
     .trim()
     .datetime({
       offset: true,
-    })
-    .optional()
-    .nullable(),
+    }),
   status: z.enum([
     'scheduled',
     'cancelled',
@@ -70,13 +68,7 @@ export const classUpdateSchema = z.object({
     .optional()
     .nullable(),
 })
-  .refine((value) => {
-    if (!value.endsAt) {
-      return true;
-    }
-
-    return Date.parse(value.endsAt) > Date.parse(value.startsAt);
-  }, {
+  .refine((value) => Date.parse(value.endsAt) > Date.parse(value.startsAt), {
     message: 'The class must end after it starts.',
     path: [
       'endsAt',
@@ -251,7 +243,7 @@ export function classUpdateBody(
     venue: input.venue,
     location_id: input.locationId ?? null,
     starts_at: input.startsAt,
-    ends_at: input.endsAt ?? null,
+    ends_at: input.endsAt,
     status: input.status,
     previous_starts_at: isMoved ? input.previousStartsAt ?? null : null,
     previous_ends_at: isMoved ? input.previousEndsAt ?? null : null,

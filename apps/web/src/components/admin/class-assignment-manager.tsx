@@ -372,7 +372,7 @@ export function ClassManager({
       return;
     }
 
-    if (endsAt && !endsAtIso) {
+    if (!endsAtIso) {
       setFormError('Choose a valid class end date and time.');
       return;
     }
@@ -676,6 +676,7 @@ export function ClassManager({
                   className={fieldClass}
                   id="class-ends-at"
                   onChange={(event) => setEndsAt(event.target.value)}
+                  required
                   type="datetime-local"
                   value={endsAt}
                 />

@@ -22,9 +22,10 @@ export const dynamic = 'force-dynamic';
 const dateSchema = z.string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine((value) => {
-    const parsed = Date.parse(`${value}T00:00:00Z`);
+    const parsed = new Date(`${value}T00:00:00Z`);
 
-    return Number.isFinite(parsed);
+    return Number.isFinite(parsed.getTime())
+      && parsed.toISOString().slice(0, 10) === value;
   }, 'Enter a valid date.');
 
 const sessionInputSchema = z.object({
@@ -32,11 +33,38 @@ const sessionInputSchema = z.object({
     .trim()
     .max(120)
     .optional(),
-  endsOn: dateSchema,
+  semesterOneStartsOn: dateSchema,
+  semesterOneEndsOn: dateSchema,
+  semesterTwoStartsOn: dateSchema,
+  semesterTwoEndsOn: dateSchema,
   nextStartsOn: dateSchema,
 })
-  .refine((value) => value.nextStartsOn > value.endsOn, {
-    message: 'The next session must start after this session ends.',
+  .refine((value) => {
+    return value.semesterOneEndsOn >= value.semesterOneStartsOn;
+  }, {
+    message: 'The first semester must end on or after it starts.',
+    path: [
+      'semesterOneEndsOn',
+    ],
+  })
+  .refine((value) => {
+    return value.semesterTwoStartsOn > value.semesterOneEndsOn;
+  }, {
+    message: 'The second semester must start after the first semester ends.',
+    path: [
+      'semesterTwoStartsOn',
+    ],
+  })
+  .refine((value) => {
+    return value.semesterTwoEndsOn >= value.semesterTwoStartsOn;
+  }, {
+    message: 'The second semester must end on or after it starts.',
+    path: [
+      'semesterTwoEndsOn',
+    ],
+  })
+  .refine((value) => value.nextStartsOn > value.semesterTwoEndsOn, {
+    message: 'The next session must start after the second semester ends.',
     path: [
       'nextStartsOn',
     ],
@@ -46,6 +74,10 @@ type SessionRow = {
   id: string;
   name: string;
   ends_on: string;
+  semester_one_starts_on: string | null;
+  semester_one_ends_on: string | null;
+  semester_two_starts_on: string | null;
+  semester_two_ends_on: string | null;
   next_starts_on: string;
   status: string;
   updated_at: string;
@@ -60,6 +92,10 @@ function mapSession(row: SessionRow | null) {
     id: row.id,
     name: row.name,
     endsOn: row.ends_on,
+    semesterOneStartsOn: row.semester_one_starts_on ?? '',
+    semesterOneEndsOn: row.semester_one_ends_on ?? '',
+    semesterTwoStartsOn: row.semester_two_starts_on ?? '',
+    semesterTwoEndsOn: row.semester_two_ends_on ?? '',
     nextStartsOn: row.next_starts_on,
     status: row.status,
     updatedAt: row.updated_at,
@@ -84,7 +120,10 @@ export async function GET() {
   }
 
   const params = new URLSearchParams({
-    select: 'id,name,ends_on,next_starts_on,status,updated_at',
+    select:
+      'id,name,ends_on,semester_one_starts_on,semester_one_ends_on,' +
+      'semester_two_starts_on,semester_two_ends_on,next_starts_on,status,' +
+      'updated_at',
     school_id: `eq.${access.schoolId}`,
     limit: '1',
   });
@@ -171,7 +210,11 @@ export async function PUT(request: Request) {
   const body = {
     school_id: access.schoolId,
     name: parsed.data.name || 'Current session',
-    ends_on: parsed.data.endsOn,
+    ends_on: parsed.data.semesterTwoEndsOn,
+    semester_one_starts_on: parsed.data.semesterOneStartsOn,
+    semester_one_ends_on: parsed.data.semesterOneEndsOn,
+    semester_two_starts_on: parsed.data.semesterTwoStartsOn,
+    semester_two_ends_on: parsed.data.semesterTwoEndsOn,
     next_starts_on: parsed.data.nextStartsOn,
     status: 'active',
   };
@@ -180,7 +223,9 @@ export async function PUT(request: Request) {
   try {
     response = await fetch(
       `${config.url}/rest/v1/academic_sessions` +
-      '?on_conflict=school_id&select=id,name,ends_on,next_starts_on,' +
+      '?on_conflict=school_id&select=id,name,ends_on,' +
+      'semester_one_starts_on,semester_one_ends_on,' +
+      'semester_two_starts_on,semester_two_ends_on,next_starts_on,' +
       'status,updated_at',
       {
         method: 'POST',
@@ -226,7 +271,10 @@ export async function PUT(request: Request) {
     actorRole: access.session.user.role,
     actorId: access.session.user.id,
     action: 'academic_session.updated',
-    summary: `Updated session dates to ${row.ends_on} / ${row.next_starts_on}`,
+    summary:
+      `Updated semester dates to ${row.semester_one_starts_on} - ` +
+      `${row.semester_one_ends_on} and ${row.semester_two_starts_on} - ` +
+      `${row.semester_two_ends_on}`,
   });
 
   if (!logged) {

@@ -143,6 +143,7 @@ export async function POST(request: Request) {
     ...scopeInsertFields(access.scope),
     title: parsed.data.title,
     body: parsed.data.body,
+    ends_on: parsed.data.endsOn,
     banner_url: parsed.data.bannerUrl,
     banner_public_id: parsed.data.bannerPublicId,
     posted_by: access.session.user.id,

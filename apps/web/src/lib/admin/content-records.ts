@@ -14,6 +14,14 @@ export const announcementSchema = z.object({
     .trim()
     .min(1)
     .max(160),
+  endsOn: z.string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .refine((value) => {
+      const parsed = new Date(`${value}T00:00:00Z`);
+
+      return Number.isFinite(parsed.getTime())
+        && parsed.toISOString().slice(0, 10) === value;
+    }, 'Enter a valid announcement end date.'),
   body: z.string()
     .trim()
     .min(1)
@@ -53,6 +61,7 @@ export type AnnouncementRow = {
   body: string;
   banner_url: string | null;
   banner_public_id: string | null;
+  ends_on: string | null;
   author_role: string;
   faculty_id: string | null;
   department_id: string | null;
@@ -63,7 +72,7 @@ export type AnnouncementRow = {
 };
 
 export const ANNOUNCEMENT_SELECT =
-  'id,scope,title,body,banner_url,banner_public_id,' +
+  'id,scope,title,body,banner_url,banner_public_id,ends_on,' +
   'author_role,faculty_id,department_id,' +
   'created_at,updated_at,faculties(name),departments(name)';
 
@@ -75,6 +84,7 @@ export function mapAnnouncement(row: AnnouncementRow) {
     body: row.body,
     bannerUrl: row.banner_url ?? null,
     bannerPublicId: row.banner_public_id ?? null,
+    endsOn: row.ends_on ?? '',
     authorRole: row.author_role,
     facultyId: row.faculty_id,
     facultyName: relationName(row.faculties ?? null),
@@ -155,15 +165,10 @@ export const eventSchema = z.object({
     .trim()
     .datetime({
       offset: true,
-    })
-    .optional()
-    .nullable(),
+    }),
 })
   .superRefine((value, context) => {
-    if (
-      value.endsAt
-      && Date.parse(value.endsAt) <= Date.parse(value.startsAt)
-    ) {
+    if (Date.parse(value.endsAt) <= Date.parse(value.startsAt)) {
       context.addIssue({
         code: 'custom',
         message: 'The event must end after it starts.',

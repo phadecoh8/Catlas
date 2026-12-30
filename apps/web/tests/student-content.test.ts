@@ -71,6 +71,7 @@ describe('student announcement and event loaders', () => {
         scope: 'school',
         title: 'School notice',
         body: 'Everyone.',
+        ends_on: null,
         author_role: 'school',
         faculty_id: null,
         department_id: null,
@@ -81,6 +82,7 @@ describe('student announcement and event loaders', () => {
         scope: 'faculty',
         title: 'Faculty notice',
         body: 'My faculty.',
+        ends_on: null,
         author_role: 'faculty',
         faculty_id: facultyId,
         department_id: null,
@@ -91,6 +93,7 @@ describe('student announcement and event loaders', () => {
         scope: 'department',
         title: 'Department notice',
         body: 'My department.',
+        ends_on: null,
         author_role: 'hod',
         faculty_id: facultyId,
         department_id: departmentId,
@@ -101,6 +104,7 @@ describe('student announcement and event loaders', () => {
         scope: 'faculty',
         title: 'Other faculty notice',
         body: 'Not for me.',
+        ends_on: null,
         author_role: 'faculty',
         faculty_id: otherFacultyId,
         department_id: null,
@@ -111,6 +115,7 @@ describe('student announcement and event loaders', () => {
         scope: 'department',
         title: 'Other department notice',
         body: 'Not for me.',
+        ends_on: null,
         author_role: 'hod',
         faculty_id: facultyId,
         department_id: otherDepartmentId,
@@ -140,6 +145,7 @@ describe('student announcement and event loaders', () => {
       'Head of Department',
     ]);
     expect(callUrl(0).searchParams.get('school_id')).toBe(`eq.${schoolId}`);
+    expect(callUrl(0).searchParams.get('and')).toContain('ends_on.gte.');
   });
 
   it('filters events to the student audience and trims optional text', async () => {
@@ -241,6 +247,21 @@ describe('student announcement and event loaders', () => {
     });
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it('filters ended events from upcoming event lists', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json([]));
+    const result = await loadStudentEvents(config, student, true);
+
+    expect(result).toEqual({
+      ok: true,
+      items: [],
+    });
+    expect(callUrl(0).searchParams.get('and')).toContain('ends_at.gte.');
+    expect(callUrl(0).searchParams.get('and'))
+      .toContain('ends_at.is.null');
+    expect(callUrl(0).searchParams.get('and'))
+      .toContain('starts_at.gte.');
+  });
 });
 
 describe('student class and assignment loaders', () => {
@@ -299,6 +320,7 @@ describe('student class and assignment loaders', () => {
     expect(callUrl(0).searchParams.get('department_id'))
       .toBe(`eq.${departmentId}`);
     expect(callUrl(0).searchParams.get('level')).toBe('eq.300');
+    expect(callUrl(0).searchParams.get('and')).toContain('ends_at.gte.');
   });
 
   it('loads one class update only inside the student scope', async () => {
@@ -345,6 +367,7 @@ describe('student class and assignment loaders', () => {
     expect(query.get('school_id')).toBe(`eq.${schoolId}`);
     expect(query.get('department_id')).toBe(`eq.${departmentId}`);
     expect(query.get('level')).toBe('eq.300');
+    expect(query.get('and')).toContain('ends_at.gte.');
 
     fetchMock.mockResolvedValueOnce(Response.json([]));
     expect(await loadStudentClassUpdate(config, student, recordId)).toEqual({

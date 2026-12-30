@@ -191,7 +191,7 @@ export async function PATCH(
           banner_public_id: parsed.data.bannerPublicId,
           ...location.fields,
           starts_at: parsed.data.startsAt,
-          ends_at: parsed.data.endsAt ?? null,
+          ends_at: parsed.data.endsAt,
         }),
         cache: 'no-store',
         signal: AbortSignal.timeout(12_000),

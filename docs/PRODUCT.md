@@ -139,7 +139,10 @@ Rules:
   maintenance). Class governors cannot post them. Event forms include a banner
   image and a choice of no location, an on-campus building or location, or an
   outside-campus location with address or directions. Dashboard forms guide
-  admins to explain content clearly for students. Student Events and Home show
+  admins to explain content clearly for students and require an event end date
+  and time. Announcements have an end date and stop appearing to students after
+  that date. Finished events are removed from upcoming events; finished class
+  updates are removed from student class lists. Student Events and Home show
   event banners and locations; notifications fall back to campus, outside or
   venue text.
 - **Feedback** sent by users from Settings goes to the HOD, Faculty and School
@@ -151,8 +154,9 @@ Rules:
 
 ## Academic session, levels and graduation
 
-- The **School sets the session end date** per school. After that date, uploads
-  of events, classes, assignments and announcements are blocked for that school.
+- The **School sets the start and end dates for both semesters** per school.
+  The second semester end date is the session end date. After that date,
+  uploads of events, classes, assignments and announcements are blocked.
 - The **School sets the new session start date.** On that day a scheduled job
   moves every student up one level (100 to 200, and so on). The job must be safe
   to run twice.

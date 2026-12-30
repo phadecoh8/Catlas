@@ -69,9 +69,7 @@ const classPatchSchema = z.object({
     .trim()
     .datetime({
       offset: true,
-    })
-    .optional()
-    .nullable(),
+    }),
   status: z.enum([
     'scheduled',
     'cancelled',
@@ -107,13 +105,7 @@ const classPatchSchema = z.object({
     .optional()
     .nullable(),
 })
-  .refine((value) => {
-    if (!value.endsAt) {
-      return true;
-    }
-
-    return Date.parse(value.endsAt) > Date.parse(value.startsAt);
-  }, {
+  .refine((value) => Date.parse(value.endsAt) > Date.parse(value.startsAt), {
     message: 'The class must end after it starts.',
     path: [
       'endsAt',
@@ -222,7 +214,7 @@ export async function PATCH(
     venue: parsed.data.venue,
     location_id: locationId,
     starts_at: parsed.data.startsAt,
-    ends_at: parsed.data.endsAt ?? null,
+    ends_at: parsed.data.endsAt,
     status: parsed.data.status,
     previous_starts_at: isMoved
       ? parsed.data.previousStartsAt ?? null

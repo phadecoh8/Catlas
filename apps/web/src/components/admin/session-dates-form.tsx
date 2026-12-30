@@ -15,7 +15,10 @@ import {
 
 type SessionItem = {
   name: string;
-  endsOn: string;
+  semesterOneStartsOn: string;
+  semesterOneEndsOn: string;
+  semesterTwoStartsOn: string;
+  semesterTwoEndsOn: string;
   nextStartsOn: string;
   status: string;
 };
@@ -35,7 +38,10 @@ export function SessionDatesManager({
   previewMode?: boolean;
 }) {
   const [name, setName] = useState('');
-  const [endsOn, setEndsOn] = useState('');
+  const [semesterOneStartsOn, setSemesterOneStartsOn] = useState('');
+  const [semesterOneEndsOn, setSemesterOneEndsOn] = useState('');
+  const [semesterTwoStartsOn, setSemesterTwoStartsOn] = useState('');
+  const [semesterTwoEndsOn, setSemesterTwoEndsOn] = useState('');
   const [nextStartsOn, setNextStartsOn] = useState('');
   const [isLoading, setIsLoading] = useState(!previewMode);
   const [isSaving, setIsSaving] = useState(false);
@@ -76,7 +82,14 @@ export function SessionDatesManager({
 
         if (result?.session) {
           setName(result.session.name);
-          setEndsOn(result.session.endsOn);
+          setSemesterOneStartsOn(
+            result.session.semesterOneStartsOn ?? '',
+          );
+          setSemesterOneEndsOn(result.session.semesterOneEndsOn ?? '');
+          setSemesterTwoStartsOn(
+            result.session.semesterTwoStartsOn ?? '',
+          );
+          setSemesterTwoEndsOn(result.session.semesterTwoEndsOn ?? '');
           setNextStartsOn(result.session.nextStartsOn);
         }
       } catch {
@@ -113,7 +126,10 @@ export function SessionDatesManager({
         },
         body: JSON.stringify({
           name,
-          endsOn,
+          semesterOneStartsOn,
+          semesterOneEndsOn,
+          semesterTwoStartsOn,
+          semesterTwoEndsOn,
           nextStartsOn,
         }),
       });
@@ -133,7 +149,10 @@ export function SessionDatesManager({
       }
 
       setName(result.session.name);
-      setEndsOn(result.session.endsOn);
+      setSemesterOneStartsOn(result.session.semesterOneStartsOn);
+      setSemesterOneEndsOn(result.session.semesterOneEndsOn);
+      setSemesterTwoStartsOn(result.session.semesterTwoStartsOn);
+      setSemesterTwoEndsOn(result.session.semesterTwoEndsOn);
       setNextStartsOn(result.session.nextStartsOn);
       setSuccessMessage('Session dates saved.');
     } catch {
@@ -147,7 +166,7 @@ export function SessionDatesManager({
     <RoleAdminPageLayout
       previewMode={previewMode}
       role="school"
-      subtitle="Set when the session ends and when the next session starts."
+      subtitle="Enter start and end dates for both semesters."
       title="Session dates"
     >
       {previewMode ? (
@@ -176,15 +195,62 @@ export function SessionDatesManager({
                   value={name}
                 />
               </label>
-              <label className={labelClass} htmlFor="session-ends-on">
-                Session ends on
+              <h2 className="text-base font-semibold">
+                First semester
+              </h2>
+              <label className={labelClass} htmlFor="semester-one-starts-on">
+                Starts on
                 <input
                   className={fieldClass}
-                  id="session-ends-on"
-                  onChange={(event) => setEndsOn(event.target.value)}
+                  id="semester-one-starts-on"
+                  onChange={(event) => {
+                    setSemesterOneStartsOn(event.target.value);
+                  }}
                   required
                   type="date"
-                  value={endsOn}
+                  value={semesterOneStartsOn}
+                />
+              </label>
+              <label className={labelClass} htmlFor="semester-one-ends-on">
+                Ends on
+                <input
+                  className={fieldClass}
+                  id="semester-one-ends-on"
+                  onChange={(event) => {
+                    setSemesterOneEndsOn(event.target.value);
+                  }}
+                  required
+                  type="date"
+                  value={semesterOneEndsOn}
+                />
+              </label>
+              <h2 className="mt-2 text-base font-semibold">
+                Second semester
+              </h2>
+              <label className={labelClass} htmlFor="semester-two-starts-on">
+                Starts on
+                <input
+                  className={fieldClass}
+                  id="semester-two-starts-on"
+                  onChange={(event) => {
+                    setSemesterTwoStartsOn(event.target.value);
+                  }}
+                  required
+                  type="date"
+                  value={semesterTwoStartsOn}
+                />
+              </label>
+              <label className={labelClass} htmlFor="semester-two-ends-on">
+                Ends on
+                <input
+                  className={fieldClass}
+                  id="semester-two-ends-on"
+                  onChange={(event) => {
+                    setSemesterTwoEndsOn(event.target.value);
+                  }}
+                  required
+                  type="date"
+                  value={semesterTwoEndsOn}
                 />
               </label>
               <label className={labelClass} htmlFor="session-next-starts">
@@ -197,6 +263,9 @@ export function SessionDatesManager({
                   type="date"
                   value={nextStartsOn}
                 />
+                <span className="text-xs font-normal text-[var(--color-muted)]">
+                  The session ends on the second semester end date.
+                </span>
               </label>
               {loadError ? (
                 <p

@@ -44,6 +44,7 @@ type AnnouncementItem = {
   body: string;
   bannerUrl: string | null;
   bannerPublicId: string | null;
+  endsOn: string;
   scope: string;
   authorRole: string;
   createdAt: string;
@@ -207,6 +208,7 @@ export function ContentManager({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [titleValue, setTitleValue] = useState('');
+  const [endsOnValue, setEndsOnValue] = useState('');
   const [bodyValue, setBodyValue] = useState('');
   const [descriptionValue, setDescriptionValue] = useState('');
   const [venueValue, setVenueValue] = useState('');
@@ -275,6 +277,7 @@ export function ContentManager({
   function resetForm() {
     setEditingId(null);
     setTitleValue('');
+    setEndsOnValue('');
     setBodyValue('');
     setDescriptionValue('');
     setVenueValue('');
@@ -290,6 +293,7 @@ export function ContentManager({
   function startEditAnnouncement(item: AnnouncementItem) {
     setEditingId(item.id);
     setTitleValue(item.title);
+    setEndsOnValue(item.endsOn ?? '');
     setBodyValue(item.body);
     setBannerUrl(item.bannerUrl ?? null);
     setBannerPublicId(item.bannerPublicId ?? null);
@@ -416,23 +420,22 @@ export function ContentManager({
     if (isAnnouncements) {
       payload = {
         title: titleValue,
+        endsOn: endsOnValue,
         body: bodyValue,
         bannerUrl,
         bannerPublicId,
       };
     } else {
       const startsAt = toLagosIsoFromLocalInput(startsAtValue);
-      const endsAt = endsAtValue
-        ? toLagosIsoFromLocalInput(endsAtValue)
-        : null;
+      const endsAt = toLagosIsoFromLocalInput(endsAtValue);
 
       if (!startsAt) {
         setFormError('Choose the event start date and time.');
         return;
       }
 
-      if (endsAt === null && endsAtValue) {
-        setFormError('Choose a valid event end date and time.');
+      if (!endsAt) {
+        setFormError('Choose the event end date and time.');
         return;
       }
 
@@ -798,6 +801,25 @@ export function ContentManager({
               </label>
               {isAnnouncements ? (
                 <>
+                  <label
+                    className={labelClass}
+                    htmlFor="announcement-ends-on"
+                  >
+                    Announcement ends on
+                    <input
+                      className={fieldClass}
+                      id="announcement-ends-on"
+                      onChange={(event) => {
+                        setEndsOnValue(event.target.value);
+                      }}
+                      required
+                      type="date"
+                      value={endsOnValue}
+                    />
+                    <span className="text-xs font-normal text-[var(--color-muted)]">
+                      The announcement stays visible through this date.
+                    </span>
+                  </label>
                   <PlacePhotoField
                     helpText="Optional image for the announcement card on Home. JPEG, PNG or WebP, up to 5 MB."
                     kind="announcement-banners"
@@ -990,6 +1012,7 @@ export function ContentManager({
                       onChange={(event) => {
                         return setEndsAtValue(event.target.value);
                       }}
+                      required
                       type="datetime-local"
                       value={endsAtValue}
                     />

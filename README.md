@@ -250,6 +250,7 @@ pnpm dev
 Create a Supabase project for auth, profiles, enrollment, newsletter and the
 waitlist, then run `apps/web/supabase/schema.sql` in its SQL editor. Existing
 projects run `apps/web/supabase/school-content-migration.sql`,
+`apps/web/supabase/semester-content-expiry-migration.sql`, then
 `feedback-migration.sql`, `student-features-migration.sql`,
 `notification-dismissals-migration.sql`,
 `role-hierarchy-enrollment-migration.sql` and `newsletter-migration.sql` as

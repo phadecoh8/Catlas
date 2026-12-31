@@ -898,6 +898,7 @@ catlas/
 ?       ?   ??? proxy.ts
 ?       ??? supabase/
 ?       ?   ??? admin-details-migration.sql
+?       ?   ??? announcement-banners-migration.sql
 ?       ?   ??? audit-log-migration.sql
 ?       ?   ??? buildings-locations-migration.sql
 ?       ?   ??? enrollment-status-migration.sql
@@ -1064,9 +1065,18 @@ Notes:
   data. Bookmarks are stored in Supabase; student recent searches stay in
   `catlas:recent-searches` in `localStorage`. Guest access is deferred; `/guest`
   redirects to `/login`.
-- The Home Faculties and Classrooms cards open `/faculties` and `/classrooms`.
+- The Home Faculties, Classrooms and Essentials cards open `/faculties`,
+  `/classrooms` and `/essentials`. `components/location/faculty-directory.tsx`
+  lists the student's school faculties with the student's own faculty in its
+  own section. It reads `/api/student/faculties`, which requires a signed-in
+  student session and loads only that student's school faculties and
+  departments through `lib/student/faculties.ts`.
   `components/location/campus-place-collection.tsx` loads school places and
-  displays matching faculty and classroom entries as cards.
+  displays matching classroom entries as cards.
+  `components/location/essentials-directory.tsx` filters school locations by
+  the categories in `lib/places/essentials.ts` and shows them as cards. The
+  School dashboard's `/admin/school/essentials` page uses the shared
+  `components/admin/location-editor.tsx` with the essential category options.
 - Auth entry uses `hooks/use-school-options.ts`, the `(auth)/forgot-password`
   and `(auth)/reset-password` pages with `forgot-password-form.tsx` and
   `reset-password-form.tsx`, and the `/api/auth/reset-password` route.

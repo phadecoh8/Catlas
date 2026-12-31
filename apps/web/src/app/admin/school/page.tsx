@@ -4,6 +4,7 @@ import {
   Building2,
   DoorOpen,
   MapPin,
+  ShoppingBag,
   Users,
 } from 'lucide-react';
 import {
@@ -87,6 +88,21 @@ export default async function SchoolDashboardPage() {
         </Link>
         <Link
           className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 hover:border-[var(--color-primary)]"
+          href="/admin/school/essentials"
+        >
+          <span className="flex items-center justify-between">
+            <span className="flex items-center gap-2 font-semibold">
+              <ShoppingBag aria-hidden="true" className="h-5 w-5" />
+              Essentials
+            </span>
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+          </span>
+          <p className="mt-2 text-sm text-[var(--color-muted)]">
+            Add CBT centres, ICT centres, mini marts and relaxation centres.
+          </p>
+        </Link>
+        <Link
+          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 hover:border-[var(--color-primary)]"
           href="/admin/school/indoor-places"
         >
           <span className="flex items-center justify-between">
@@ -107,8 +123,9 @@ export default async function SchoolDashboardPage() {
           School updates
         </h2>
         <p className="mt-2 text-sm text-[var(--color-muted)]">
-          Post school-wide announcements and events, manage session dates and
-          upload buildings, locations and indoor places in bulk.
+          Post school-wide announcements and events, manage session dates,
+          manage essential places and upload buildings, locations and indoor
+          places in bulk.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link

@@ -75,8 +75,10 @@ navigate page only, with the OSM attribution kept visible.
   uploads, founder newsletter-cover uploads and signed-in user avatar uploads
   from a Next.js route handler; the Cloudinary API secret stays server-side.
 - **Admin place editors:** the School dashboard at `/admin/school/buildings`,
-  `/admin/school/locations` and `/admin/school/indoor-places` manages campus
-  buildings, locations and indoor places. The building and location editors
+  `/admin/school/locations`, `/admin/school/essentials` and
+  `/admin/school/indoor-places` manages campus buildings, locations, essential
+  places and indoor places. Essential places use the shared location editor
+  with the four fixed essential categories. The building and location editors
   share a map-click coordinate picker that loads OpenStreetMap tiles only after
   a tap and can also use the device location.
 - **Dashboards and accounts:** Founder creates School accounts, School creates

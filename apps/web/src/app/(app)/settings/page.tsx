@@ -9,7 +9,6 @@ import {
   CircleHelp,
   Download,
   UserRoundPlus,
-  UserRound,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -21,9 +20,6 @@ import {
 import {
   getSession,
 } from '@/lib/auth/session';
-import {
-  SignOutButton,
-} from '@/components/auth/sign-out-button';
 
 function PreferenceRow({
   Icon,
@@ -125,22 +121,6 @@ export default async function SettingsPage() {
               Icon={Accessibility}
               label="Step-free routes"
             />
-            <Link
-              className="settings-link-row account-preference-row"
-              href="/settings/account"
-            >
-              <span className="preference-icon blue">
-                <UserRound aria-hidden="true" />
-              </span>
-              <span className="preference-copy">
-                <strong>Account</strong>
-                <span>Manage your account details</span>
-              </span>
-              <ChevronRight
-                aria-hidden="true"
-                className="settings-chevron"
-              />
-            </Link>
           </div>
         </section>
 
@@ -183,25 +163,11 @@ export default async function SettingsPage() {
               title="Offline campus map"
             />
             <SettingsLink
-              color="orange"
-              description="Get help using Catlas"
-              href="/help"
-              Icon={CircleHelp}
-              title="Help"
-            />
-            <SettingsLink
               color="purple"
               description="Learn about Catlas"
               href="/settings/about"
               Icon={BookOpen}
               title="About Catlas"
-            />
-            <SettingsLink
-              color="blue"
-              description="Send feedback to your school"
-              href="/settings/feedback"
-              Icon={CircleHelp}
-              title="Feedback"
             />
             <SettingsLink
               color="purple"
@@ -214,13 +180,15 @@ export default async function SettingsPage() {
         </section>
 
         <div className="settings-meta">
-          <span>CNS · Campus Navigation System</span>
-          <span>v1.0</span>
+          <span aria-hidden="true" className="settings-meta-mark">CNS</span>
+          <p className="settings-meta-copy">
+            The system behind Catlas is called{' '}
+            <strong>CNS - Campus Navigation System</strong>.
+          </p>
         </div>
         <div className="settings-legal-links">
           <Link href="/settings/privacy-policy">Privacy policy</Link>
           <Link href="/settings/terms-of-service">Terms of service</Link>
-          <SignOutButton />
         </div>
       </main>
     </StudentPageFrame>

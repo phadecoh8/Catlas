@@ -234,7 +234,7 @@ export default async function HomePage() {
               },
               {
                 label: 'Essentials',
-                href: '/search?query=essential',
+                href: '/essentials',
                 Icon: Compass,
                 tone: 'green',
               },

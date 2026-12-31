@@ -1,7 +1,16 @@
 import {
-  CampusPlaceCollection,
-} from '@/components/location/campus-place-collection';
+  FacultyDirectory,
+} from '@/components/location/faculty-directory';
+import {
+  getSession,
+} from '@/lib/auth/session';
 
-export default function FacultiesPage() {
-  return <CampusPlaceCollection kind="faculties" />;
+export default async function FacultiesPage() {
+  const session = await getSession();
+
+  return (
+    <FacultyDirectory
+      facultyId={session?.user.facultyId ?? null}
+    />
+  );
 }

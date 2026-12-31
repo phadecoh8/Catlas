@@ -284,9 +284,16 @@ layout.
   Legend row of faculty tiles, and Category cards of building types. HODs post
   for their department, Faculty for their faculty, and the School for the whole
   school. Students see items scoped to their school and academic scope.
-- **Explore cards:** Faculties and Classrooms open dedicated pages of matching
-  school-mapped places, shown as cards that open place details. Offices and
-  Essentials remain search shortcuts.
+- **Explore cards:** Faculties opens `/faculties` for signed-in students and
+  lists every faculty in the student's school with its departments, keeping the
+  student's own faculty in a separate **Your faculty** section above the other
+  faculties. The school comes from the student's session, never from a browser
+  request. Classrooms opens
+  `/classrooms` and lists matching school-mapped places as cards that open place
+  details. Offices remains a search shortcut. Essentials opens `/essentials` and
+  lists the school's essential places in four categories (CBT centre, ICT
+  centre, Mini mart and Relaxation centre), with category tabs and cards that
+  open place details.
 - **Home location label:** after location permission is granted, use the actual
   device coordinates. Show the coordinates and distance to the nearest
   school-mapped building, using the school name in the distance label. Do not
@@ -365,8 +372,10 @@ layout.
   loads the map only after a tap, and avoids prefetching. Use Cloudinary
   automatic format and quality in every mode.
 - **Bulk upload (School dashboard):** CSV upload for locations, buildings and
-  indoor places. Provide a downloadable template. Validate every row with Zod
-  and show a preview with row-level errors before anything is saved. Import
+  indoor places. Location rows whose category is one of the four essential
+  categories appear on Essentials. Provide a downloadable template. Validate
+  every row with Zod and show a preview with row-level errors before anything
+  is saved. Import
   all-or-nothing, set `school_id` from the uploader's account and never from the
   file, neutralise spreadsheet formulas (cells starting with `=`, `+`, `-` or
   `@`), limit file size to 1 MB, and write the import to the audit log.
@@ -440,9 +449,11 @@ Rules:
 
 - Outdoor routes use OpenStreetMap tiles for the map and OSRM or
   OpenRouteService for walking routes. Setup is in `docs/MAP.md`.
-- **Who edits what:** schools add and edit locations and buildings (including
-  photos and visitor access) in the School dashboard. The owner maps building
-  interiors by hand for now; the School dashboard may later get the same editor.
+- **Who edits what:** schools add and edit locations, essential places (CBT
+  centres, ICT centres, mini marts and relaxation centres) and buildings
+  (including photos and visitor access) in the School dashboard. The owner maps
+  building interiors by hand for now; the School dashboard may later get the
+  same editor.
 - **Indoor, phase 1 (now): directory.** Building, then floor, then offices and
   rooms, each with a photo, description and "how to reach it from the entrance"
   steps. The owner maps interiors by hand. Do not auto-generate them.

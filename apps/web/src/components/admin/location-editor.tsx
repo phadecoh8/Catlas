@@ -113,11 +113,32 @@ function formatCoordinates(location: Location): string {
   return `${location.lat}, ${location.lng}`;
 }
 
+function normalizeCategoryOption(
+  value: string,
+  options: readonly string[] | null,
+): string {
+  if (!options) {
+    return value;
+  }
+
+  const normalized = value.trim()
+    .toLowerCase();
+  const match = options.find((option) => {
+    return option.toLowerCase() === normalized;
+  });
+
+  return match ?? value;
+}
+
 export function LocationEditor({
+  categoryOptions,
   previewMode = false,
 }: {
+  categoryOptions?: readonly string[];
   previewMode?: boolean;
 }) {
+  const options = categoryOptions ?? null;
+  const isCategoryMode = options !== null;
   const [buildings, setBuildings] = useState<BuildingOption[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -210,11 +231,22 @@ export function LocationEditor({
     setFormError('');
   }
 
+  const visibleLocations = options
+    ? locations.filter((location) => {
+      const normalized = location.category.trim()
+        .toLowerCase();
+
+      return options.some((option) => {
+        return option.toLowerCase() === normalized;
+      });
+    })
+    : locations;
+
   function startEdit(location: Location) {
     setEditingId(location.id);
     setBuildingId(location.buildingId);
     setName(location.name);
-    setCategory(location.category);
+    setCategory(normalizeCategoryOption(location.category, options));
     setDescription(location.description);
     setLat(location.lat === null ? '' : String(location.lat));
     setLng(location.lng === null ? '' : String(location.lng));
@@ -232,7 +264,16 @@ export function LocationEditor({
     setSuccessMessage('');
 
     if (!buildingId) {
-      setFormError('Choose a building for this location.');
+      setFormError(
+        isCategoryMode
+          ? 'Choose a building for this essential place.'
+          : 'Choose a building for this location.',
+      );
+      return;
+    }
+
+    if (options && !options.includes(category)) {
+      setFormError('Choose a category for this essential place.');
       return;
     }
 
@@ -277,7 +318,11 @@ export function LocationEditor({
       if (!response.ok || !result?.location) {
         setFormError(
           result?.error?.message
-          ?? 'We could not save the location. Check the details and try again.',
+          ?? (
+            isCategoryMode
+              ? 'We could not save the essential place. Check the details and try again.'
+              : 'We could not save the location. Check the details and try again.'
+          ),
         );
         return;
       }
@@ -296,11 +341,19 @@ export function LocationEditor({
       });
       resetForm();
       setSuccessMessage(
-        wasEditing ? 'Location updated.' : 'Location added.',
+        isCategoryMode
+          ? wasEditing
+            ? 'Essential place updated.'
+            : 'Essential place added.'
+          : wasEditing
+            ? 'Location updated.'
+            : 'Location added.',
       );
     } catch {
       setFormError(
-        'Campus locations are unavailable right now. Try again shortly.',
+        isCategoryMode
+          ? 'Essential places are unavailable right now. Try again shortly.'
+          : 'Campus locations are unavailable right now. Try again shortly.',
       );
     } finally {
       setIsSaving(false);
@@ -322,7 +375,11 @@ export function LocationEditor({
       if (!response.ok) {
         setFormError(
           result?.error?.message
-          ?? 'We could not delete the location. Try again.',
+          ?? (
+            isCategoryMode
+              ? 'We could not delete the essential place. Try again.'
+              : 'We could not delete the location. Try again.'
+          ),
         );
         return;
       }
@@ -336,10 +393,14 @@ export function LocationEditor({
         resetForm();
       }
 
-      setSuccessMessage('Location deleted.');
+      setSuccessMessage(
+        isCategoryMode ? 'Essential place deleted.' : 'Location deleted.',
+      );
     } catch {
       setFormError(
-        'Campus locations are unavailable right now. Try again shortly.',
+        isCategoryMode
+          ? 'Essential places are unavailable right now. Try again shortly.'
+          : 'Campus locations are unavailable right now. Try again shortly.',
       );
     } finally {
       setDeletingId(null);
@@ -350,12 +411,18 @@ export function LocationEditor({
     <RoleAdminPageLayout
       previewMode={previewMode}
       role="school"
-      subtitle="Add and edit places inside campus buildings, photos and visitor access."
-      title="Locations"
+      subtitle={
+        isCategoryMode
+          ? 'Add and manage essential places such as CBT centres, ICT centres, mini marts and relaxation centres.'
+          : 'Add and edit places inside campus buildings, photos and visitor access.'
+      }
+      title={isCategoryMode ? 'Essentials' : 'Locations'}
     >
       {previewMode ? (
         <p className="mt-8 rounded-lg border border-[var(--color-border)] p-6 text-sm text-[var(--color-muted)]">
-          Campus locations are not loaded in dashboard preview mode.
+          {isCategoryMode
+            ? 'Essential places are not loaded in dashboard preview mode.'
+            : 'Campus locations are not loaded in dashboard preview mode.'}
         </p>
       ) : (
         <>
@@ -378,12 +445,20 @@ export function LocationEditor({
                   className="font-[var(--font-heading)] text-xl font-bold"
                   id="location-list-heading"
                 >
-                  Campus locations
+                  {isCategoryMode ? 'Essential places' : 'Campus locations'}
                 </h2>
                 <span className="text-sm text-[var(--color-muted)]">
                   {isLoading
                     ? 'Loading...'
-                    : `${locations.length} ${locations.length === 1 ? 'location' : 'locations'}`}
+                    : `${visibleLocations.length} ${
+                      isCategoryMode
+                        ? visibleLocations.length === 1
+                          ? 'essential place'
+                          : 'essential places'
+                        : visibleLocations.length === 1
+                          ? 'location'
+                          : 'locations'
+                    }`}
                 </span>
               </div>
 
@@ -399,16 +474,19 @@ export function LocationEditor({
                   className="p-5 text-sm text-[var(--color-muted)]"
                   role="status"
                 >
-                  Loading campus locations...
+                  {isCategoryMode
+                    ? 'Loading essential places...'
+                    : 'Loading campus locations...'}
                 </p>
-              ) : locations.length === 0 ? (
+              ) : visibleLocations.length === 0 ? (
                 <p className="p-6 text-sm text-[var(--color-muted)]">
-                  No locations have been added yet. Use the form to add the
-                  first location for a building.
+                  {isCategoryMode
+                    ? 'No essential places have been added yet. Use the form to add the first one.'
+                    : 'No locations have been added yet. Use the form to add the first location for a building.'}
                 </p>
               ) : (
                 <ul className="grid gap-4 p-4">
-                  {locations.map((location) => (
+                  {visibleLocations.map((location) => (
                     <li
                       className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
                       key={location.id}
@@ -490,7 +568,9 @@ export function LocationEditor({
                           {confirmDeleteId === location.id ? (
                             <div className="mt-3 rounded-lg border border-[var(--color-error)] p-3">
                               <p className="text-sm">
-                                Delete this location?
+                                {isCategoryMode
+                                  ? 'Delete this essential place?'
+                                  : 'Delete this location?'}
                               </p>
                               <div className="mt-3 flex flex-wrap gap-2">
                                 <button
@@ -503,7 +583,9 @@ export function LocationEditor({
                                 >
                                   {deletingId === location.id
                                     ? 'Deleting...'
-                                    : 'Delete location'}
+                                    : isCategoryMode
+                                      ? 'Delete essential place'
+                                      : 'Delete location'}
                                 </button>
                                 <button
                                   className="min-h-10 rounded-md border border-[var(--color-border)] px-4 py-2 text-sm font-semibold hover:bg-[var(--color-bg)]"
@@ -537,14 +619,22 @@ export function LocationEditor({
                   />
                 )}
                 <h2 className="font-[var(--font-heading)] text-xl font-bold">
-                  {editingId ? 'Edit location' : 'Add a location'}
+                  {editingId
+                    ? isCategoryMode
+                      ? 'Edit essential place'
+                      : 'Edit location'
+                    : isCategoryMode
+                      ? 'Add an essential place'
+                      : 'Add a location'}
                 </h2>
               </div>
 
               {!isLoading && buildings.length === 0 ? (
                 <div className="mt-4 grid gap-3 text-sm text-[var(--color-muted)]">
                   <p>
-                    Add a building before adding locations.
+                    {isCategoryMode
+                      ? 'Add a building before adding essential places.'
+                      : 'Add a building before adding locations.'}
                   </p>
                   <Link
                     className="inline-flex min-h-10 w-fit items-center gap-2 rounded-md border border-[var(--color-border)] px-4 py-2 font-semibold text-[var(--color-text)] hover:bg-[var(--color-bg)]"
@@ -582,7 +672,7 @@ export function LocationEditor({
                     className="admin-login-field"
                     htmlFor="location-name"
                   >
-                    Location name
+                    {isCategoryMode ? 'Place name' : 'Location name'}
                     <input
                       autoComplete="off"
                       id="location-name"
@@ -593,20 +683,44 @@ export function LocationEditor({
                     />
                   </label>
 
-                  <label
-                    className="admin-login-field"
-                    htmlFor="location-category"
-                  >
-                    Category (optional)
-                    <input
-                      autoComplete="off"
-                      id="location-category"
-                      maxLength={80}
-                      onChange={(event) => setCategory(event.target.value)}
-                      placeholder="For example, Laboratory or Office"
-                      value={category}
-                    />
-                  </label>
+                  {options ? (
+                    <label
+                      className="admin-login-field"
+                      htmlFor="location-category"
+                    >
+                      Category
+                      <OptionMenuSelect
+                        id="location-category"
+                        onChange={(event) => setCategory(
+                          event.target.value,
+                        )}
+                        required
+                        value={category}
+                      >
+                        <option value="">Choose a category</option>
+                        {options.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </OptionMenuSelect>
+                    </label>
+                  ) : (
+                    <label
+                      className="admin-login-field"
+                      htmlFor="location-category"
+                    >
+                      Category (optional)
+                      <input
+                        autoComplete="off"
+                        id="location-category"
+                        maxLength={80}
+                        onChange={(event) => setCategory(event.target.value)}
+                        placeholder="For example, Laboratory or Office"
+                        value={category}
+                      />
+                    </label>
+                  )}
 
                   <label
                     className="admin-login-field"
@@ -722,7 +836,9 @@ export function LocationEditor({
                         ? 'Saving...'
                         : editingId
                           ? 'Save changes'
-                          : 'Add location'}
+                          : isCategoryMode
+                            ? 'Add essential place'
+                            : 'Add location'}
                     </button>
                     {editingId ? (
                       <button

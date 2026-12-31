@@ -1,13 +1,17 @@
 import {
+  Armchair,
   BookOpen,
   Building2,
   FlaskConical,
   MapPin,
+  MonitorCheck,
   Presentation,
+  ShoppingBasket,
+  Wifi,
   type LucideIcon,
 } from 'lucide-react';
 
-export type PlaceIconTone = 'blue' | 'orange' | 'purple';
+export type PlaceIconTone = 'blue' | 'green' | 'orange' | 'purple';
 
 export type PlaceIconChoice = {
   Icon: LucideIcon;
@@ -30,6 +34,34 @@ export function placeIconFor(
   if (normalized.includes('librar')) {
     return {
       Icon: BookOpen,
+      tone: 'purple',
+    };
+  }
+
+  if (normalized.includes('cbt')) {
+    return {
+      Icon: MonitorCheck,
+      tone: 'green',
+    };
+  }
+
+  if (normalized.includes('ict')) {
+    return {
+      Icon: Wifi,
+      tone: 'blue',
+    };
+  }
+
+  if (normalized.includes('mini mart') || normalized.includes('mart')) {
+    return {
+      Icon: ShoppingBasket,
+      tone: 'orange',
+    };
+  }
+
+  if (normalized.includes('relax')) {
+    return {
+      Icon: Armchair,
       tone: 'purple',
     };
   }

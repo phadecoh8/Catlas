@@ -25,6 +25,7 @@ import {
   Megaphone,
   Menu,
   MessageSquare,
+  ShoppingBag,
   Upload,
   UserRoundPlus,
   Users,
@@ -89,6 +90,11 @@ const ROLE_CONFIG: Record<AdminRoleKey, RoleConfig> = {
         label: 'Locations',
         href: '/admin/school/locations',
         Icon: Building2,
+      },
+      {
+        label: 'Essentials',
+        href: '/admin/school/essentials',
+        Icon: ShoppingBag,
       },
       {
         label: 'Buildings',

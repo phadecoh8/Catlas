@@ -237,6 +237,9 @@ written to the audit log.
 - `GET /api/student/places` requires a signed-in student session; the school
   always comes from the session, never the client. It returns that school's
   buildings and locations as places.
+- `GET /api/student/faculties` requires a signed-in student session and returns
+  only that student's school faculties and departments. The school always comes
+  from the session, never the request.
 - `GET /api/student/places/:id` returns a building with its locations and indoor
   places, or a location with its sibling locations and indoor places in the same
   building. Invalid or cross-school IDs return 404 `PLACE_NOT_FOUND`.
@@ -297,7 +300,9 @@ Clearing notifications also requires
 
 All student place routes return 503 `PLACES_NOT_CONFIGURED` when the Supabase
 server config is missing, 503 `PLACES_UNAVAILABLE` when Supabase cannot be
-reached, and 502 `PLACES_QUERY_FAILED` when a query fails. Student routes also
+reached, and 502 `PLACES_QUERY_FAILED` when a query fails. The student faculties
+route follows the same pattern with `FACULTIES_NOT_CONFIGURED`,
+`FACULTIES_UNAVAILABLE` and `FACULTIES_QUERY_FAILED`. Student routes also
 reject non-student roles (`FORBIDDEN_ROLE`) and accounts still required to
 change their password (`PASSWORD_CHANGE_REQUIRED`).
 

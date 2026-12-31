@@ -22,7 +22,9 @@ export type StudentRouteAccess =
     response: Response;
   };
 
-export async function requireStudentApiAccess(): Promise<StudentRouteAccess> {
+export async function requireStudentApiAccess(
+  resource = 'campus places',
+): Promise<StudentRouteAccess> {
   const session = await getSession();
 
   if (!session?.user.id || session.user.provider !== 'supabase') {
@@ -31,7 +33,7 @@ export async function requireStudentApiAccess(): Promise<StudentRouteAccess> {
       response: apiError(
         401,
         'UNAUTHENTICATED',
-        'Sign in to view campus places.',
+        `Sign in to view ${resource}.`,
       ),
     };
   }
@@ -42,7 +44,7 @@ export async function requireStudentApiAccess(): Promise<StudentRouteAccess> {
       response: apiError(
         403,
         'PASSWORD_CHANGE_REQUIRED',
-        'Change your temporary password before viewing campus places.',
+        `Change your temporary password before viewing ${resource}.`,
       ),
     };
   }
@@ -53,7 +55,7 @@ export async function requireStudentApiAccess(): Promise<StudentRouteAccess> {
       response: apiError(
         403,
         'FORBIDDEN_ROLE',
-        'Only a student account can view campus places.',
+        `Only a student account can view ${resource}.`,
       ),
     };
   }

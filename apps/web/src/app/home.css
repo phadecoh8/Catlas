@@ -661,6 +661,10 @@
   background: #ff8c3b;
 }
 
+.place-icon.green {
+  background: #38bd86;
+}
+
 .place-icon svg {
   width: 23px;
   height: 23px;
@@ -1634,20 +1638,45 @@
   color: var(--color-text);
 }
 
-.account-preference-row {
-  text-decoration: none;
-}
-
 .settings-link-list {
   display: grid;
 }
 
 .settings-meta {
   display: flex;
-  justify-content: space-between;
-  padding: 22px 0 8px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
   color: var(--color-muted);
   font-size: 12px;
+  line-height: 1.55;
+}
+
+.settings-meta-mark {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
+  background: rgb(50 140 242 / 15%);
+  color: #62a6ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.settings-meta-copy {
+  margin: 0;
+}
+
+.settings-meta-copy strong {
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 .settings-legal-links {
@@ -3934,6 +3963,7 @@
 
 [data-theme='sepia'] .search-tab.selected,
 [data-theme='sepia'] .filter-chip.selected,
+[data-theme='sepia'] .essentials-category-chip.selected,
 [data-theme='sepia'] .catline-message.user {
   background: #dcecff;
   color: #17427a;
@@ -5837,10 +5867,6 @@
   border-bottom: 0;
 }
 
-.settings-screen .settings-meta {
-  padding-top: 28px;
-}
-
 .map-page-heading {
   display: flex;
   align-items: center;
@@ -6898,6 +6924,78 @@
   line-height: 1.5;
 }
 
+.faculty-directory {
+  display: grid;
+  gap: 22px;
+}
+
+.faculty-directory-section {
+  display: grid;
+  gap: 10px;
+}
+
+.faculty-directory-heading h2 {
+  font-size: 16px;
+}
+
+.faculty-directory-heading p {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.faculty-directory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.faculty-directory-card {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.faculty-directory-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 12px;
+  background: rgb(50 140 242 / 15%);
+  color: #62a6ff;
+}
+
+.faculty-directory-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.faculty-directory-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.faculty-directory-copy strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.faculty-directory-copy span {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .campus-collection-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -6938,6 +7036,26 @@
   color: var(--color-primary);
 }
 
+.campus-collection-image.tone-blue {
+  background: rgb(50 140 242 / 15%);
+  color: #62a6ff;
+}
+
+.campus-collection-image.tone-purple {
+  background: rgb(163 99 255 / 17%);
+  color: #b487ff;
+}
+
+.campus-collection-image.tone-orange {
+  background: rgb(255 140 59 / 16%);
+  color: #ff9f5c;
+}
+
+.campus-collection-image.tone-green {
+  background: rgb(56 189 134 / 16%);
+  color: #41d39b;
+}
+
 .campus-collection-image > svg {
   width: 28px;
   height: 28px;
@@ -6976,6 +7094,33 @@
   font-size: 12px;
 }
 
+.essentials-category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.essentials-category-chip {
+  min-height: 33px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.essentials-category-chip.selected {
+  border-color: #80baff;
+  background: #1b2d40;
+  color: #80baff;
+}
+
 .campus-collection-chevron {
   width: 18px;
   height: 18px;
@@ -6984,7 +7129,8 @@
 }
 
 @media (min-width: 640px) {
-  .campus-collection-grid {
+  .campus-collection-grid,
+  .faculty-directory-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

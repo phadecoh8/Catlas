@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catlas | Next-Gen Campus Navigation</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+
+        :root {
+            --blue: #1D4ED8;
+            --blue-hover: #2563EB;
+            --cream: #FFF1E6;
+            --coconut: #F5F1D6;
+            --black: #000000;
+            --text-muted: #625b54;
+            --glass-white: rgba(255, 255, 255, 0.4);
+            --border: rgba(0,0,0,0.08);
+        }
+
+        /* --- Custom Cursor --- */
+        #cursor { position: fixed; top: 0; left: 0; width: 8px; height: 8px; background: var(--blue); border-radius: 50%; pointer-events: none; z-index: 10000; }
+        #cursor-follower { position: fixed; top: 0; left: 0; width: 40px; height: 40px; border: 1px solid var(--blue); border-radius: 50%; pointer-events: none; z-index: 10000; }
+
+        /* --- Base Styles --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none !important; -webkit-font-smoothing: antialiased; }
+        
+        body { 
+            background: var(--cream); 
+            color: var(--black);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.2;
+        }
+
+        #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        /* --- Header --- */
+        header {
+            position: fixed; top: 32px; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 64px); max-width: 1300px; z-index: 1000;
+            background: var(--glass-white); backdrop-filter: blur(30px);
+            border: 1px solid var(--border); border-radius: 100px;
+            padding: 16px 32px; display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .logo-wrap { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--black); font-weight: 900; font-size: 1.4rem; letter-spacing: -1px; }
+        .logo-mark { width: 40px; height: 40px; background: var(--blue); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; }
+        
+        nav { display: flex; gap: 48px; }
+        nav a { text-decoration: none; color: var(--black); font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; opacity: 0.5; transition: 0.4s; }
+        nav a:hover { opacity: 1; color: var(--blue); }
+
+        /* --- Hero --- */
+        .hero { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 20px; }
+        .eyebrow { font-size: 0.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: 6px; color: var(--blue); margin-bottom: 40px; opacity: 0.7; }
+        h1 { font-family: 'Playfair Display', serif; font-size: clamp(4rem, 15vw, 10rem); line-height: 0.8; margin-bottom: 56px; font-style: italic; letter-spacing: -6px; }
+        h1 span { display: block; font-family: 'Inter', sans-serif; font-style: normal; font-weight: 900; color: var(--black); margin-top: 10px; letter-spacing: -10px; }
+        .hero p { max-width: 700px; font-size: 1.5rem; color: var(--text-muted); margin: 0 auto 64px; font-weight: 400; line-height: 1.2; letter-spacing: -0.5px; }
+
+        .waitlist-form {
+            display: flex; gap: 16px; background: white; padding: 12px; border-radius: 100px;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.08); border: 1px solid var(--border); width: 100%; max-width: 600px;
+        }
+        .waitlist-input { flex: 1; border: none; padding: 0 32px; font-size: 1.1rem; outline: none; background: transparent; font-weight: 600; }
+        .waitlist-btn { background: var(--blue); color: white; border: none; padding: 20px 48px; border-radius: 100px; font-weight: 800; transition: 0.4s; }
+
+        /* --- Section Styles --- */
+        section { padding: 200px 5%; position: relative; }
+        .reveal-header { margin-bottom: 120px; overflow: hidden; }
+        .reveal-header h2 { font-family: 'Playfair Display', serif; font-size: clamp(3.5rem, 10vw, 8rem); font-style: italic; letter-spacing: -4px; line-height: 0.9; }
+
+        /* --- Stats Bar --- */
+        .stats-bar { background: var(--black); color: white; padding: 100px 5%; display: flex; justify-content: space-around; text-align: center; }
+        .stat-item h2 { font-size: 5rem; font-weight: 900; color: var(--blue); margin-bottom: 16px; letter-spacing: -4px; }
+        .stat-item p { text-transform: uppercase; letter-spacing: 3px; font-size: 0.8rem; opacity: 0.5; font-weight: 800; }
+
+        /* --- Features --- */
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+        .feature-card {
+            background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(20px); border: 1px solid var(--border);
+            padding: 80px 60px; border-radius: 80px; transition: 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .feature-card:hover { background: var(--blue); color: white; transform: translateY(-30px); border-color: transparent; }
+        .feature-card h3 { font-size: 2.8rem; margin-bottom: 24px; font-weight: 900; letter-spacing: -2px; line-height: 1; }
+
+        /* --- About --- */
+        .about-layout { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 100px; align-items: center; }
+        .about-text { font-size: 2.5rem; font-weight: 800; letter-spacing: -2px; line-height: 1.1; color: var(--text-muted); }
+        .about-visual { height: 600px; background: rgba(0,0,0,0.03); border-radius: 100px; position: relative; overflow: hidden; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+
+        /* --- Pilot Campus --- */
+        .pilot-section { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
+        .mock-container { position: relative; width: 100%; max-width: 400px; aspect-ratio: 9/19; background: #111; border-radius: 40px; border: 8px solid #222; overflow: hidden; box-shadow: 0 60px 120px rgba(0,0,0,0.2); }
+        .mock-screen { width: 100%; height: 100%; background: var(--cream); padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .mock-map { flex: 1; background: #eee; border-radius: 20px; position: relative; overflow: hidden; }
+        .mock-route { position: absolute; top: 30%; left: 20%; width: 60%; height: 40%; border-left: 3px dashed var(--blue); border-bottom: 3px dashed var(--blue); border-radius: 0 0 0 20px; }
+
+        /* --- FAQ --- */
+        .faq-wrap { max-width: 1000px; margin: 0 auto; }
+        .faq-item { border-bottom: 1px solid var(--border); }
+        .faq-trigger {
+            width: 100%; padding: 48px 0; display: flex; justify-content: space-between; align-items: center;
+            background: none; border: none; text-align: left; transition: 0.4s;
+        }
+        .faq-trigger h3 { font-size: 2rem; font-weight: 900; letter-spacing: -1.5px; }
+        .faq-trigger:hover h3 { color: var(--blue); transform: translateX(30px); }
+        .faq-content { max-height: 0; overflow: hidden; transition: 0.8s cubic-bezier(0.19, 1, 0.22, 1); opacity: 0; }
+        .faq-item.active .faq-content { max-height: 300px; opacity: 1; padding-bottom: 48px; }
+
+        /* --- Ripple --- */
+        .ripple { position: fixed; width: 0; height: 0; background: var(--blue); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); opacity: 0.5; animation: ripple-anim 0.8s ease-out forwards; }
+        @keyframes ripple-anim { to { width: 500px; height: 500px; opacity: 0; border: 2px solid var(--blue); background: transparent; } }
+
+        /* --- Footer --- */
+        footer { background: var(--black); color: white; padding: 180px 5% 100px; }
+        .footer-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 120px; }
+
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div id="cursor-follower"></div>
+    <div id="canvas-container"></div>
+
+    <header>
+        <a href="#" class="logo-wrap magnetic-item">
+            <div class="logo-mark"><i data-lucide="map-pin" size="22"></i></div>
+            Catlas.
+        </a>
+        <nav>
+            <a href="#features" class="magnetic-item">Features</a>
+            <a href="#about" class="magnetic-item">Mission</a>
+            <a href="#pilot" class="magnetic-item">Pilot</a>
+            <a href="#faq" class="magnetic-item">FAQ</a>
+        </nav>
+        <a href="#" class="waitlist-btn magnetic-item" style="padding: 12px 28px; font-size: 0.8rem;">Join Waitlist</a>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section class="hero">
+            <span class="eyebrow" data-reveal>Redefining Campus Mobility</span>
+            <h1 data-reveal>Follow the<span>Blue Trail.</span></h1>
+            <p data-reveal>Precision navigation engineered for the next generation of Nigerian students. Every hall, every office, absolute clarity.</p>
+            <div class="waitlist-form" data-reveal>
+                <input type="email" placeholder="student@university.edu.ng" class="waitlist-input">
+                <button class="waitlist-btn magnetic-item">Join Now</button>
+            </div>
+        </section>
+
+        <!-- STATS -->
+        <div class="stats-bar">
+            <div class="stat-item" data-reveal>
+                <h2>100%</h2>
+                <p>Campus Coverage</p>
+            </div>
+            <div class="stat-item" data-reveal>
+                <h2>814m</h2>
+                <p>Average Path</p>
+            </div>
+            <div class="stat-item" data-reveal>
+                <h2>< 2s</h2>
+                <p>Search Speed</p>
+            </div>
+        </div>
+
+        <!-- FEATURES -->
+        <section id="features">
+            <div class="reveal-header">
+                <h2 data-reveal>Engineered <br>for Speed.</h2>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card" data-reveal>
+                    <h3>01. <br>Smart Core</h3>
+                    <p>Fuzzy-search core built for Nigerian campus nuances. Find any block in under 2 seconds.</p>
+                </div>
+                <div class="feature-card" data-reveal>
+                    <h3>02. <br>Live Route</h3>
+                    <p>High-fidelity 2D trail system providing sub-meter accuracy across every academic block.</p>
+                </div>
+                <div class="feature-card" data-reveal>
+                    <h3>03. <br>Venue Sync</h3>
+                    <p>Real-time updates from class governors. If the venue changes, your map updates instantly.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about">
+            <div class="about-layout">
+                <div data-reveal>
+                    <div class="reveal-header">
+                        <h2>The Mission.</h2>
+                    </div>
+                    <p class="about-text">
+                        Campus navigation is broken. We are building the infrastructure to fix it—block by block, school by school. One precise blue trail at a time.
+                    </p>
+                </div>
+                <div class="about-visual" data-reveal>
+                    <i data-lucide="compass" size="120" color="var(--blue)"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- PILOT -->
+        <section id="pilot">
+            <div class="pilot-section">
+                <div data-reveal>
+                    <div class="reveal-header">
+                        <h2>First Stop: <br>FUOYE.</h2>
+                    </div>
+                    <p style="font-size: 1.5rem; color: var(--text-muted); margin-bottom: 40px;">Starting our journey at Ikole Campus. Covering Faculty of Engineering and CIESA.</p>
+                    <ul style="list-style:none; display:grid; gap:24px; font-weight:800; font-size:1.1rem; text-transform:uppercase; letter-spacing:1px;">
+                        <li style="display:flex; gap:16px; align-items:center;"><i data-lucide="check-circle" color="var(--blue)"></i> GPS Real-time</li>
+                        <li style="display:flex; gap:16px; align-items:center;"><i data-lucide="check-circle" color="var(--blue)"></i> Offline Cache</li>
+                        <li style="display:flex; gap:16px; align-items:center;"><i data-lucide="check-circle" color="var(--blue)"></i> Student Sync</li>
+                    </ul>
+                </div>
+                <div style="display:flex; justify-content:center;" data-reveal>
+                    <div class="mock-container">
+                        <div class="mock-screen">
+                            <div class="mock-map"><div class="mock-route"></div></div>
+                            <div style="height:80px; background:white; border-radius:20px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq">
+            <div class="reveal-header" style="text-align: center;">
+                <h2 data-reveal>Frequently <br>Asked.</h2>
+            </div>
+            <div class="faq-wrap" data-reveal>
+                <div class="faq-item">
+                    <button class="faq-trigger"><h3>Which schools are supported?</h3><i data-lucide="plus"></i></button>
+                    <div class="faq-content"><p style="font-size: 1.5rem; opacity:0.6;">We are piloting at FUOYE Ikole. More schools are being mapped weekly. Join the list to vote for yours.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-trigger"><h3>Does it work offline?</h3><i data-lucide="plus"></i></button>
+                    <div class="faq-content"><p style="font-size: 1.5rem; opacity:0.6;">Core search and routing work offline once cached. Only real-time map tiles require a data connection.</p></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <a href="#" class="logo-wrap" style="color:white; margin-bottom: 40px;">
+                    <div class="logo-mark" style="background:white; color:var(--blue);"><i data-lucide="map-pin" size="22"></i></div>
+                    Catlas.
+                </a>
+                <p style="opacity:0.4; max-width: 350px; font-size: 1.2rem;">Setting the gold standard for institutional navigation in Nigeria.</p>
+            </div>
+            <div><h4>EXPLORE</h4><ul style="list-style:none; margin-top:40px; opacity:0.5; line-height:3;"><li>App</li><li>Security</li><li>Docs</li></ul></div>
+            <div><h4>LEGAL</h4><ul style="list-style:none; margin-top:40px; opacity:0.5; line-height:3;"><li>Privacy</li><li>Terms</li></ul></div>
+            <div>
+                <h3 style="margin-bottom:40px;">Join the list.</h3>
+                <div style="display:flex; gap:16px;">
+                    <input type="email" placeholder="Email" style="background:rgba(255,255,255,0.05); border:none; padding:24px; border-radius:16px; color:white; flex:1;">
+                    <button class="waitlist-btn magnetic-item" style="padding: 24px;"><i data-lucide="arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top:120px; opacity:0.3; font-size:0.9rem; display:flex; justify-content:space-between; max-width:1400px; margin-left:auto; margin-right:auto;">
+            <span>&copy; 2026 Catlas System. All rights reserved.</span>
+            <div style="display:flex; gap:40px;"><i data-lucide="instagram"></i><i data-lucide="twitter"></i><i data-lucide="linkedin"></i></div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- Branded 3D Map Pin ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const pinGroup = new THREE.Group();
+        const head = new THREE.Mesh(new THREE.SphereGeometry(4, 32, 32), new THREE.MeshPhongMaterial({ color: 0x1D4ED8, shininess: 100 }));
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(4, 8, 32), new THREE.MeshPhongMaterial({ color: 0x1D4ED8, shininess: 100 }));
+        tip.position.y = -4; tip.rotation.x = Math.PI;
+        pinGroup.add(head); pinGroup.add(tip);
+        scene.add(pinGroup);
+
+        const light = new THREE.DirectionalLight(0xffffff, 1.5);
+        light.position.set(10, 10, 10); scene.add(light);
+        scene.add(new THREE.AmbientLight(0x404040));
+        camera.position.z = 30;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            pinGroup.rotation.y += 0.01;
+            pinGroup.position.y = Math.sin(Date.now() * 0.001) * 2;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // --- Custom Cursor ---
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX - 4, y: e.clientY - 4, duration: 0.1 });
+            gsap.to(follower, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.3 });
+        });
+
+        // --- Magnetic Effects ---
+        document.querySelectorAll('.magnetic-item').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                gsap.to(btn, { x: x * 0.5, y: y * 0.5, duration: 0.3 });
+            });
+            btn.addEventListener('mouseleave', () => gsap.to(btn, { x: 0, y: 0, duration: 0.6, ease: "elastic.out(1, 0.3)" }));
+        });
+
+        // --- Ripple ---
+        document.addEventListener('mousedown', (e) => {
+            const ripple = document.createElement('div'); ripple.className = 'ripple';
+            ripple.style.left = e.clientX + 'px'; ripple.style.top = e.clientY + 'px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 800);
+        });
+
+        // --- Scroll Animations ---
+        gsap.utils.toArray('[data-reveal]').forEach(el => {
+            gsap.from(el, { scrollTrigger: { trigger: el, start: "top 90%" }, y: 80, opacity: 0, duration: 1.2, ease: "power4.out" });
+        });
+
+        // --- FAQ ---
+        document.querySelectorAll('.faq-trigger').forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const item = trigger.parentElement;
+                item.classList.toggle('active');
+                gsap.to(trigger.querySelector('i'), { rotate: item.classList.contains('active') ? 45 : 0, duration: 0.4 });
+            });
+        });
+
+        const lenis = new Lenis();
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

@@ -578,7 +578,7 @@ export function GuestPage({
               <div className="guest-workspace grid gap-2xl lg:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)] lg:items-start">
                 <section
                   aria-labelledby="guest-places-heading"
-                  className="guest-results order-1 grid content-start gap-lg lg:order-2"
+                  className="guest-results order-1 grid content-start gap-lg lg:order-1"
                 >
                   {selectedPlace ? (
                     <GuestPlaceDetails
@@ -665,7 +665,7 @@ export function GuestPage({
                   </div>
                 </section>
 
-                <div className="guest-map-column order-2 grid gap-md lg:sticky lg:top-lg lg:order-1">
+                <div className="guest-map-column order-2 grid gap-md lg:sticky lg:top-lg lg:order-2">
                   {pins.length > 0 ? (
                     <section
                       aria-labelledby="guest-map-heading"
